@@ -18,10 +18,11 @@ class DeviceCountryProvider @Inject constructor(
 
     override fun getCountryCode(): String {
         return resolveCountryCode(
+            timeZoneCountry = timeZoneCountryCode(),
             configCountry = configurationCountryCode(),
             localeCountry = Locale.getDefault().country.orEmpty().uppercase(Locale.US),
-            telephonyCountryCode { it.networkCountryIso },
-            telephonyCountryCode { it.simCountryIso },
+            networkCountry = telephonyCountryCode { it.networkCountryIso },
+            simCountry = telephonyCountryCode { it.simCountryIso },
         )
     }
 
@@ -44,6 +45,15 @@ class DeviceCountryProvider @Inject constructor(
         return raw.uppercase(Locale.US)
     }
 
+    /**
+     * Country of the phone's time zone (Asia/Kolkata gives IN, Europe/Berlin gives DE).
+     * It follows where the person actually lives far more reliably than the network,
+     * which reports "US" on emulators and changes when roaming.
+     */
+    private fun timeZoneCountryCode(): String = runCatching {
+        android.icu.util.TimeZone.getRegion(java.util.TimeZone.getDefault().id)
+    }.getOrNull().orEmpty().uppercase(Locale.US)
+
     private fun configurationCountryCode(): String {
         val locale = ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: return ""
         return locale.country.orEmpty().uppercase(Locale.US)
@@ -59,10 +69,12 @@ internal fun resolveCountryCode(
     localeCountry: String,
     networkCountry: String,
     simCountry: String,
+    timeZoneCountry: String = "",
 ): String {
     return listOf(
-        networkCountry,
+        timeZoneCountry,
         simCountry,
+        networkCountry,
         configCountry,
         localeCountry,
     ).map(::validCountryCodeOrEmpty)

@@ -4,20 +4,26 @@
 
 package com.moneytrack.profile.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +40,7 @@ import com.moneytrack.home.presentation.ROUTE_HOME
 import com.moneytrack.home.presentation.ROUTE_PROFILE
 import com.moneytrack.home.presentation.ROUTE_TRANSACTION
 import ui.components.calm.CalmCard
+import ui.components.calm.CalmChip
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmListRow
 import ui.components.calm.HeroIcon
@@ -191,16 +198,34 @@ private fun ProfileContent(
                 onClick = actionCallbacks.onClearDataClick,
             )
         }
-        Text(
-            text = stringResource(R.string.profile_privacy_note),
-            style = AppTheme.typography.bodySmall,
-            color = AppTheme.colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .padding(vertical = 8.dp)
                 .enterUp(5),
-        )
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier
+                    .background(AppTheme.colors.successContainer, CircleShape)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Lock,
+                    contentDescription = null,
+                    tint = AppTheme.colors.success,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = stringResource(R.string.profile_privacy_note),
+                    style = AppTheme.typography.labelMedium,
+                    color = AppTheme.colors.success,
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
@@ -211,14 +236,14 @@ private fun ProfileIdentityCard(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    CalmCard(modifier = modifier) {
-        CalmListRow(
-            title = name,
-            subtitle = stringResource(R.string.profile_identity_subtitle),
-            onClick = onEditClick,
-            trailing = { ProfileEditButton(onClick = onEditClick) },
-            leading = { ProfileAvatar(name = name) },
-        )
+    Column(
+        modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        ProfileAvatar(name = name, size = 96.dp)
+        Text(text = name, style = AppTheme.typography.headlineSmall, color = AppTheme.colors.onSurface)
+        ProfileEditButton(onClick = onEditClick)
     }
 }
 
@@ -231,13 +256,38 @@ private fun EditProfileNameBottomSheet(
     isSaveEnabled: Boolean,
 ) {
     MoneyTrackBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        EditProfileNameContent(
+            value = value,
+            onValueChange = onValueChange,
+            onSave = onSave,
+            isSaveEnabled = isSaveEnabled,
+        )
+    }
+}
+
+/** Name sheet with a live avatar preview and a few playful name ideas to tap. */
+@Composable
+internal fun EditProfileNameContent(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onSave: () -> Unit,
+    isSaveEnabled: Boolean,
+) {
+    val suggestions = listOf(
+        stringResource(R.string.profile_name_idea_saver),
+        stringResource(R.string.profile_name_idea_boss),
+        stringResource(R.string.profile_name_idea_smart),
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        ProfileAvatar(name = value, size = 72.dp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(id = R.string.profile_edit_sheet_title),
                 style = AppTheme.typography.titleLarge,
@@ -247,19 +297,28 @@ private fun EditProfileNameBottomSheet(
                 text = stringResource(id = R.string.profile_edit_sheet_desc),
                 style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colors.onSurfaceVariant,
-            )
-            InputField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = stringResource(id = R.string.profile_edit_name_placeholder),
-            )
-            LargeButton(
-                text = stringResource(id = R.string.profile_edit_save),
-                onClick = onSave,
-                enabled = isSaveEnabled,
+                textAlign = TextAlign.Center,
             )
         }
+        InputField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = stringResource(id = R.string.profile_edit_name_placeholder),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        ) {
+            suggestions.forEach { idea ->
+                CalmChip(label = idea, selected = value == idea, onClick = { onValueChange(idea) })
+            }
+        }
+        LargeButton(
+            text = stringResource(id = R.string.profile_edit_save),
+            onClick = onSave,
+            enabled = isSaveEnabled,
+        )
     }
 }
 

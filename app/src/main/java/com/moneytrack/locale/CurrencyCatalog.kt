@@ -20,10 +20,13 @@ class CurrencyCatalog @Inject constructor() {
                 } else {
                     val currency = runCatching { Currency.getInstance(locale) }.getOrNull()
                     currency?.let {
+                        val isEuro = it.currencyCode == EURO_CODE
                         CurrencyOption(
-                            countryName = countryName,
+                            // The euro covers many countries, so it gets one "Eurozone" row.
+                            countryName = if (isEuro) EUROZONE_NAME else countryName,
                             code = it.currencyCode,
                             symbol = it.symbolForDisplay(),
+                            countryCode = if (isEuro) EU_REGION else locale.country,
                         )
                     }
                 }
@@ -85,6 +88,9 @@ class CurrencyCatalog @Inject constructor() {
 
     private companion object {
         private const val DEFAULT_CURRENCY_CODE = "USD"
+        private const val EURO_CODE = "EUR"
+        private const val EUROZONE_NAME = "Eurozone"
+        private const val EU_REGION = "EU"
         private const val DEFAULT_LANGUAGE = "en"
     }
 }
