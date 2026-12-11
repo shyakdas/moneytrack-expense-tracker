@@ -80,6 +80,11 @@ class TransactionViewModel @Inject constructor(
                         currencyFormatter = currencyFormatter,
                         currencyCode = _selectedCurrencyCode.value,
                     ),
+                summary = _transactions.value.toTransactionSummary(
+                    selectedMonth = selectedMonth,
+                    currencyFormatter = currencyFormatter,
+                    currencyCode = _selectedCurrencyCode.value,
+                ),
                 selectedMonth = selectedMonth,
                 monthOptions = transactionMonthOptions(selectedMonth.year),
                 yearOptions = transactionYearOptions(),
@@ -124,6 +129,7 @@ class TransactionViewModel @Inject constructor(
 
 data class TransactionUiState(
     val sections: List<TransactionSectionUiState> = emptyList(),
+    val summary: TransactionSummaryUiState = TransactionSummaryUiState(),
     val selectedMonth: TransactionMonthOption = currentTransactionMonthOption(),
     val monthOptions: List<TransactionMonthOption> = transactionMonthOptions(currentTransactionMonthOption().year),
     val yearOptions: List<Int> = transactionYearOptions(),
@@ -135,6 +141,9 @@ data class TransactionUiState(
 data class TransactionSectionUiState(
     val title: String,
     val items: List<TransactionItemUiState>,
+    val relativeDay: RelativeDay = RelativeDay.OTHER,
+    /** What was spent that day, or null when the day only has income. */
+    val totalText: String? = null,
 )
 
 data class TransactionItemUiState(

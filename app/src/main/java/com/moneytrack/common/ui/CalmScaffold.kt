@@ -29,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.moneytrack.R as AppR
 import com.moneytrack.designsystem.R
@@ -120,9 +123,19 @@ fun SwipeToDeleteRow(
             deleteHandled = false
         }
     }
+    val deleteLabel = stringResource(AppR.string.delete)
     SwipeToDismissBox(
         state = dismissState,
-        modifier = modifier,
+        // Swiping is hard with TalkBack, so delete is also offered as an accessibility action.
+        modifier = modifier.semantics {
+            customActions = listOf(
+                CustomAccessibilityAction(deleteLabel) {
+                    haptics.perform(HapticKind.Reject)
+                    onDelete()
+                    true
+                },
+            )
+        },
         enableDismissFromStartToEnd = false,
         backgroundContent = {
             Box(

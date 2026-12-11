@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,7 +55,6 @@ import ui.components.calm.CalmOptionRow
 import ui.components.calm.EmptyState
 import ui.components.calm.MonthYearPickerSheet
 import ui.components.calm.PageHeader
-import ui.components.calm.SectionLabel
 import ui.components.calm.SelectorPill
 import ui.components.card.transaction.TransactionCard
 import ui.components.card.transaction.TransactionType
@@ -133,6 +132,15 @@ fun TransactionScreen(
                     },
                 )
             }
+            item(key = "pulse") {
+                MonthPulseCard(
+                    summary = uiState.summary,
+                    monthLabel = uiState.selectedMonth.label.ifBlank { uiState.selectedMonth.shortLabel },
+                    selectedCategory = uiState.selectedCategory,
+                    onCategorySelected = onCategorySelected,
+                    modifier = Modifier.enterUp(0),
+                )
+            }
             item(key = "filters") {
                 FilterRow(
                     categories = uiState.categoryOptions,
@@ -155,20 +163,20 @@ fun TransactionScreen(
             } else {
                 uiState.sections.forEachIndexed { sectionIndex, section ->
                     item(key = "section-${section.title}") {
-                        SectionLabel(
-                            text = section.title,
+                        DaySectionHeader(
+                            section = section,
                             modifier = Modifier
                                 .animateItem()
                                 .padding(top = 12.dp)
-                                .enterUp(sectionIndex),
+                                .enterUp(sectionIndex + 1),
                         )
                     }
-                    items(section.items, key = { it.id }) { transaction ->
+                    itemsIndexed(section.items, key = { _, item -> item.id }) { itemIndex, transaction ->
                         SwipeToDeleteRow(
                                 onDelete = { onDeleteTransaction(transaction.id) },
                                 modifier = Modifier
                                     .animateItem()
-                                    .enterUp(sectionIndex + 1),
+                                    .enterUp(sectionIndex + itemIndex + 2),
                             ) {
                                 TransactionCard(
                                     icon = ImageVector.vectorResource(id = transaction.iconRes),
@@ -242,7 +250,11 @@ private fun FilterRow(
         ) {
             categories.forEach { category ->
                 CalmChip(
-                    label = category,
+                    label = if (category == ALL_CATEGORIES_FILTER) {
+                        stringResource(R.string.transaction_filter_all)
+                    } else {
+                        category
+                    },
                     selected = category == selectedCategory,
                     onClick = { onCategorySelected(category) },
                 )
@@ -296,7 +308,7 @@ private fun SortSheet(
                 TransactionSortOption.entries.forEachIndexed { index, option ->
                     if (index > 0) CalmDivider()
                     CalmOptionRow(
-                        title = option.label,
+                        title = stringResource(option.labelRes),
                         selected = option == selected,
                         onClick = { onSelected(option) },
                     )

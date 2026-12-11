@@ -49,3 +49,7 @@ internal fun accentColors(accent: Accent): Pair<Color, Color> {
     val fg = if (dark) accent.dark else accent.light
     return fg.copy(alpha = if (dark) 0.18f else 0.12f) to fg
 }
+
+/** The accent color for a category name, the same hue its icon tile uses, for charts and legends. */
+@Composable
+fun categoryAccentColor(key: String): Color = accentColors(accentFor(key)).second

@@ -264,4 +264,28 @@
     <string name="voice_saved">Saved</string>
     <string name="paid_with_label">Paid with</string>
     <string name="paid_with_add">Add how you paid</string>
+    <!-- Sunday launch: Home brand bar and Activity redesign -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_night">Winding down for the night</string>
+    <string name="a11y_month_picker">Showing %1$s. Double tap to change the month</string>
+    <string name="transaction_pulse_title">Spent in %1$s</string>
+    <string name="transaction_pulse_empty">Nothing spent yet this month</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d expense · about %2$s a day</item>
+        <item quantity="other">%1$d expenses · about %2$s a day</item>
+    </plurals>
+    <string name="transaction_pulse_less">%1$d%% less than last month</string>
+    <string name="transaction_pulse_more">%1$d%% more than last month</string>
+    <string name="transaction_pulse_other">Other</string>
+    <string name="a11y_category_share">%1$s, %2$d percent, %3$s</string>
+    <string name="a11y_filter_by">Show only %1$s</string>
+    <string name="transaction_today">Today</string>
+    <string name="transaction_yesterday">Yesterday</string>
+    <string name="transaction_day_total">%1$s spent</string>
+    <string name="transaction_filter_all">All</string>
+    <string name="transaction_sort_newest">Newest</string>
+    <string name="transaction_sort_highest">Highest</string>
+    <string name="transaction_sort_lowest">Lowest</string>
 </resources>
