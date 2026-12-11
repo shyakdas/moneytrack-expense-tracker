@@ -9,15 +9,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 
+/** ART reports "Dalvik" here; anything else means we are rendering on a desktop JVM (Paparazzi). */
+private val IsHostJvm: Boolean = System.getProperty("java.vm.name")?.contains("Dalvik") != true
+
 /**
  * True when motion should be skipped and content shown in its final state:
- * Compose previews, screenshot tests (rendered in edit mode), and devices where
- * the user turned animations off in accessibility settings.
+ * Compose previews, JVM-hosted screenshot tests, and devices where the user
+ * turned animations off in accessibility settings.
  */
 @Composable
 @ReadOnlyComposable
 fun isMotionReduced(): Boolean {
-    if (LocalInspectionMode.current || LocalView.current.isInEditMode) return true
+    if (IsHostJvm || LocalInspectionMode.current || LocalView.current.isInEditMode) return true
     val resolver = LocalContext.current.contentResolver
     val scale = runCatching {
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
