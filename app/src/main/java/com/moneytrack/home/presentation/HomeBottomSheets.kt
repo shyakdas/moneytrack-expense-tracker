@@ -3,55 +3,48 @@
 
 package com.moneytrack.home.presentation
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.moneytrack.common.ui.LottieAnimationView
-import com.moneytrack.designsystem.R
-import com.moneytrack.R as AppR
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import ui.components.form.control.PrimarySwitch
+import ui.components.calm.CalmCard
+import ui.components.calm.CalmListRow
+import ui.components.calm.CalmSwitch
+import ui.components.navigation.button.ButtonVariant
 import ui.components.navigation.button.LargeButton
 import ui.components.surface.MoneyTrackBottomSheet
 import ui.theme.AppTheme
 import ui.theme.Dimens
 import ui.theme.MoneyTrackTheme
+import com.moneytrack.R as AppR
 
 @Composable
 internal fun NotificationPermissionBottomSheet(
@@ -90,6 +83,7 @@ internal fun NotificationPermissionBottomSheet(
             LargeButton(
                 text = stringResource(id = AppR.string.home_notification_sheet_not_now),
                 onClick = onNotNow,
+                variant = ButtonVariant.GHOST,
             )
         }
     }
@@ -149,307 +143,89 @@ private fun BudgetSetupBottomSheetContent(
             .padding(bottom = Dimens.spacing24),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacing16),
     ) {
-        Text(
-            text = stringResource(id = AppR.string.home_budget_sheet_title),
-            style = AppTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = AppTheme.colors.onSurface,
-        )
-        Text(
-            text = stringResource(id = AppR.string.home_budget_sheet_subtitle),
-            style = AppTheme.typography.bodySmall,
-            color = AppTheme.colors.onSurfaceVariant,
-        )
-        BudgetMonthSelectorRow(monthLabel = state.monthLabel)
-        BudgetHeroCard(formattedAmount = state.formattedAmount)
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacing4)) {
+            Text(
+                text = stringResource(id = AppR.string.home_budget_sheet_title),
+                style = AppTheme.typography.titleLarge,
+                color = AppTheme.colors.onSurface,
+            )
+            Text(
+                text = stringResource(id = AppR.string.home_budget_sheet_subtitle),
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
+            )
+        }
+        CalmCard {
+            CalmListRow(
+                title = stringResource(id = AppR.string.home_budget_sheet_month_label),
+                icon = Icons.Outlined.CalendarMonth,
+                value = state.monthLabel,
+            )
+        }
         Text(
             text = stringResource(id = AppR.string.home_budget_sheet_amount_hint),
-            style = AppTheme.typography.titleSmall,
-            color = AppTheme.colors.onSurface,
+            style = AppTheme.typography.labelLarge,
+            color = AppTheme.colors.onSurfaceVariant,
         )
         BudgetAmountInput(
+            currencySymbol = state.formattedAmount.takeWhile { !it.isDigit() }.trim().ifEmpty { "$" },
             amountInput = state.budgetInput,
             onAmountInputChange = onBudgetInputChange,
         )
-        BudgetRepeatMonthlyRow(
-            checked = state.repeatMonthly,
-            onCheckedChange = onRepeatMonthlyChange,
-        )
-        SaveBudgetButton(
-            enabled = state.canSave,
+        CalmCard {
+            CalmListRow(
+                title = stringResource(id = AppR.string.home_budget_sheet_repeat_title),
+                subtitle = stringResource(id = AppR.string.home_budget_sheet_repeat_subtitle),
+                icon = Icons.Outlined.Repeat,
+                trailing = {
+                    CalmSwitch(checked = state.repeatMonthly, onCheckedChange = onRepeatMonthlyChange)
+                },
+            )
+        }
+        LargeButton(
+            text = stringResource(id = AppR.string.home_budget_sheet_save),
             onClick = onSaveClick,
+            enabled = state.canSave,
         )
-    }
-}
-
-@Composable
-private fun BudgetMonthSelectorRow(monthLabel: String) {
-    Text(
-        text = stringResource(id = AppR.string.home_budget_sheet_month_label),
-        style = AppTheme.typography.titleSmall,
-        color = AppTheme.colors.onSurface,
-    )
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.surface,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(
-                    width = Dimens.spacing1,
-                    color = AppTheme.colors.outline.copy(alpha = 0.32f),
-                    shape = RoundedCornerShape(Dimens.radius16),
-                )
-                .padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing12),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MonthSelectorLeadingIcon()
-            Spacer(modifier = Modifier.size(Dimens.spacing12))
-            Text(
-                text = monthLabel,
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun MonthSelectorLeadingIcon() {
-    Box(
-        modifier = Modifier
-            .size(Dimens.spacing48)
-            .clip(CircleShape)
-            .background(AppTheme.colors.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(id = R.drawable.wallet_3),
-            contentDescription = null,
-            tint = AppTheme.colors.primary,
-        )
-    }
-}
-
-@Composable
-private fun BudgetHeroCard(formattedAmount: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radius24),
-        color = Color.Transparent,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            AppTheme.colors.primaryContainer,
-                            AppTheme.colors.surface,
-                            AppTheme.colors.primaryContainer.copy(alpha = 0.6f),
-                        ),
-                    ),
-                )
-                .padding(Dimens.spacing20),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BudgetHeroText(formattedAmount = formattedAmount, modifier = Modifier.weight(1f))
-            BudgetHeroIcon()
-        }
-    }
-}
-
-@Composable
-private fun BudgetHeroText(
-    formattedAmount: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = stringResource(id = AppR.string.home_budget_sheet_budget_label),
-            style = AppTheme.typography.labelMedium,
-            color = AppTheme.colors.primary,
-        )
-        Spacer(modifier = Modifier.height(Dimens.spacing8))
-        Text(
-            text = formattedAmount,
-            style = AppTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-            color = AppTheme.colors.onSurface,
-        )
-        Spacer(modifier = Modifier.height(Dimens.spacing8))
-        Text(
-            text = stringResource(id = AppR.string.home_budget_sheet_budget_subtitle),
-            style = AppTheme.typography.bodySmall,
-            color = AppTheme.colors.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun BudgetHeroIcon() {
-    Box(contentAlignment = Alignment.TopEnd) {
-        Surface(
-            modifier = Modifier.size(92.dp),
-            shape = CircleShape,
-            color = AppTheme.colors.surface,
-            tonalElevation = Dimens.elevation4,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = R.drawable.wallet_3),
-                    contentDescription = null,
-                    tint = AppTheme.colors.primary,
-                    modifier = Modifier.size(Dimens.spacing32),
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .size(Dimens.spacing20)
-                .clip(CircleShape)
-                .background(AppTheme.colors.success),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "✓",
-                style = AppTheme.typography.labelSmall,
-                color = AppTheme.colors.onPrimary,
-            )
-        }
     }
 }
 
 @Composable
 private fun BudgetAmountInput(
+    currencySymbol: String,
     amountInput: String,
     onAmountInputChange: (String) -> Unit,
 ) {
-    Surface(
+    val focused = remember { mutableStateOf(false) }
+    val borderColor by animateColorAsState(
+        targetValue = if (focused.value) AppTheme.colors.primary else AppTheme.colors.outline,
+        label = "budgetBorder",
+    )
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = Dimens.spacing1,
-                color = AppTheme.colors.primary,
-                shape = RoundedCornerShape(Dimens.radius16),
-            ),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.surface,
+            .background(AppTheme.colors.surface, RoundedCornerShape(Dimens.radius16))
+            .border(width = 1.5.dp, color = borderColor, shape = RoundedCornerShape(Dimens.radius16))
+            .padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing16),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8),
     ) {
-        Row(
+        Text(
+            text = currencySymbol,
+            style = AppTheme.typography.headlineSmall,
+            color = AppTheme.colors.onSurfaceVariant,
+        )
+        BasicTextField(
+            value = amountInput,
+            onValueChange = onAmountInputChange,
+            textStyle = AppTheme.typography.headlineSmall.copy(color = AppTheme.colors.onSurface),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            cursorBrush = SolidColor(AppTheme.colors.primary),
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing10),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                shape = RoundedCornerShape(Dimens.radius12),
-                color = AppTheme.colors.surfaceVariant,
-            ) {
-                Text(
-                    text = "$",
-                    modifier = Modifier.padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing8),
-                    style = AppTheme.typography.titleLarge,
-                    color = AppTheme.colors.onSurfaceVariant,
-                )
-            }
-            Spacer(modifier = Modifier.size(Dimens.spacing12))
-            BasicTextField(
-                value = amountInput,
-                onValueChange = onAmountInputChange,
-                textStyle = AppTheme.typography.titleLarge.copy(color = AppTheme.colors.onSurface),
-                singleLine = true,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                ),
-                cursorBrush = SolidColor(AppTheme.colors.primary),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun BudgetRepeatMonthlyRow(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.surface,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(
-                    width = Dimens.spacing1,
-                    color = AppTheme.colors.outline.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(Dimens.radius16),
-                )
-                .padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing12),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(id = AppR.string.home_budget_sheet_repeat_title),
-                    style = AppTheme.typography.titleSmall,
-                    color = AppTheme.colors.onSurface,
-                )
-                Text(
-                    text = stringResource(id = AppR.string.home_budget_sheet_repeat_subtitle),
-                    style = AppTheme.typography.labelLarge,
-                    color = AppTheme.colors.onSurfaceVariant,
-                )
-            }
-            PrimarySwitch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SaveBudgetButton(
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radius16))
-            .clickable(enabled = enabled, onClick = onClick),
-        color = Color.Transparent,
-        shape = RoundedCornerShape(Dimens.radius16),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = if (enabled) {
-                            listOf(AppTheme.colors.primary, AppTheme.colors.primary.copy(alpha = 0.75f))
-                        } else {
-                            listOf(
-                                AppTheme.colors.outline.copy(alpha = 0.4f),
-                                AppTheme.colors.outline.copy(alpha = 0.4f),
-                            )
-                        },
-                    ),
-                )
-                .padding(horizontal = Dimens.spacing20, vertical = Dimens.spacing16),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = stringResource(id = AppR.string.home_budget_sheet_save),
-                style = AppTheme.typography.titleSmall,
-                color = AppTheme.colors.onPrimary,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-        }
+                .weight(1f)
+                .onFocusChanged { focused.value = it.isFocused },
+        )
     }
 }
 

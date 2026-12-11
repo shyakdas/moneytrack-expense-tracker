@@ -43,8 +43,6 @@
     <string name="home_budget_sheet_title">Set your monthly budget</string>
     <string name="home_budget_sheet_subtitle">Choose a month and set your spending target.</string>
     <string name="home_budget_sheet_month_label">Month</string>
-    <string name="home_budget_sheet_budget_label">MONTHLY BUDGET</string>
-    <string name="home_budget_sheet_budget_subtitle">You’re in control. Plan smart, spend mindfully, and reach your goals.</string>
     <string name="home_budget_sheet_repeat_title">Repeat every month</string>
     <string name="home_budget_sheet_repeat_subtitle">We’ll set this as your monthly budget</string>
     <string name="home_budget_sheet_save">Save Budget</string>
@@ -54,19 +52,17 @@
     <string name="home_notification_sheet_not_now">Not now</string>
     <string name="expense_back_content_desc">Back</string>
     <string name="expense_category_placeholder">Category</string>
-    <string name="expense_add_attachment">Add attachment</string>
+    <string name="expense_add_attachment">Attachment</string>
     <string name="expense_attachment_camera">Camera</string>
     <string name="expense_attachment_image">Image</string>
     <string name="expense_attachment_document">Document</string>
     <string name="expense_attachment_remove">Remove attachment</string>
     <string name="expense_attachment_image_fallback_name">Receipt image</string>
     <string name="expense_attachment_document_fallback_name">Receipt document</string>
-    <string name="expense_repeat_frequency_label">Frequency</string>
-    <string name="expense_repeat_end_after_label">End After</string>
-    <string name="expense_repeat_edit">Edit</string>
-    <string name="expense_repeat_next">Next</string>
-    <string name="expense_continue">Continue</string>
-    <string name="expense_categories_sheet_title">Choose category</string>
+    <string name="expense_repeat_frequency_label">How often</string>
+    <string name="expense_repeat_end_after_label">Ends</string>
+    <string name="expense_repeat_edit">Change</string>
+    <string name="expense_continue">Save</string>
     <string name="transaction_empty_title">No transactions yet</string>
     <string name="transaction_empty_desc">Your saved expenses will appear here.</string>
     <string name="profile_edit_content_desc">Edit profile</string>
@@ -185,4 +181,22 @@
     <string name="notification_one_desc">An evening check-in</string>
     <string name="notification_three_desc">Morning, afternoon and evening</string>
     <string name="notification_five_desc">For busy spending days</string>
+    <string name="expense_title_add">Add expense</string>
+    <string name="expense_title_edit">Edit expense</string>
+    <string name="expense_amount_label">Amount</string>
+    <string name="expense_details_label">Details</string>
+    <string name="expense_description_title">Note</string>
+    <string name="expense_description_hint">Add a short note</string>
+    <string name="expense_attachment_hint">Receipt photo or file</string>
+    <string name="expense_repeat_title">Repeat</string>
+    <string name="expense_repeat_hint">Make this a recurring expense</string>
+    <string name="expense_repeat_until">%1$s, until %2$s</string>
+    <string name="expense_repeat_done">Done</string>
+    <string name="expense_repeat_starts_label">Starts</string>
+    <string name="expense_repeat_end_never">Never</string>
+    <string name="expense_repeat_end_on_date">On a date</string>
+    <plurals name="expense_repeat_end_after_months">
+        <item quantity="one">After %1$d month</item>
+        <item quantity="other">After %1$d months</item>
+    </plurals>
 </resources>

@@ -5,6 +5,7 @@
 package com.moneytrack.pinauth.presentation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -97,16 +99,19 @@ private fun PinAuthPinScreen(
             isError = uiState.showPinError,
             errorKey = errorKey,
         )
-        Box(modifier = Modifier.height(40.dp), contentAlignment = Alignment.Center) {
-            AnimatedVisibility(visible = uiState.showPinError, enter = fadeIn(), exit = fadeOut()) {
-                Text(
-                    text = stringResource(R.string.pin_auth_error),
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.error,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+        val errorAlpha by animateFloatAsState(
+            targetValue = if (uiState.showPinError) 1f else 0f,
+            label = "pinErrorAlpha",
+        )
+        Text(
+            text = stringResource(R.string.pin_auth_error),
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.error,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(top = 16.dp)
+                .graphicsLayer { alpha = errorAlpha },
+        )
         Spacer(modifier = Modifier.weight(1f))
         PinPad(
             onDigit = { onAction(PinAuthAction.EnterDigit(it)) },
