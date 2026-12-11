@@ -57,7 +57,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -113,7 +116,13 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text = text.uppercase(),
         style = AppTheme.typography.labelMedium,
         color = AppTheme.colors.onSurfaceVariant,
-        modifier = modifier.padding(start = 4.dp, top = 4.dp),
+        modifier = modifier
+            .padding(start = 4.dp, top = 4.dp)
+            .semantics {
+                // Read the label in its own case so screen readers don't spell it out letter by letter.
+                contentDescription = text
+                heading()
+            },
     )
 }
 
@@ -130,7 +139,12 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = title, style = AppTheme.typography.titleMedium, color = AppTheme.colors.onSurface)
+        Text(
+            text = title,
+            style = AppTheme.typography.titleMedium,
+            color = AppTheme.colors.onSurface,
+            modifier = Modifier.semantics { heading() },
+        )
         if (actionLabel != null) {
             Text(
                 text = actionLabel,
@@ -276,6 +290,7 @@ fun CalmOptionRow(
         modifier = modifier
             .fillMaxWidth()
             .tactileClickable(haptic = HapticKind.Select, pressedScale = 0.985f, role = Role.RadioButton, onClick = onClick)
+            .semantics(mergeDescendants = true) { this.selected = selected }
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -353,6 +368,7 @@ fun CalmChip(
     Row(
         modifier = modifier
             .tactileClickable(haptic = HapticKind.Select, pressedScale = 0.94f, role = Role.Tab, shape = CircleShape, onClick = onClick)
+            .semantics { this.selected = selected }
             .background(bg)
             .border(1.dp, border, CircleShape)
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -478,6 +494,7 @@ fun CalmTopBar(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
+                    .semantics { heading() }
                     .graphicsLayer { alpha = ((fraction - 0.5f) * 2f).coerceIn(0f, 1f) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -502,6 +519,8 @@ fun CalmTopBar(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
+                        // The small title above already announces this page, so read it only once.
+                        .clearAndSetSemantics { }
                         .graphicsLayer {
                             alpha = (1f - fraction * 1.6f).coerceIn(0f, 1f)
                             translationY = fraction * -12.dp.toPx()
@@ -532,7 +551,12 @@ fun PageHeader(
             if (eyebrow != null) {
                 Text(text = eyebrow, style = AppTheme.typography.bodySmall, color = AppTheme.colors.onSurfaceVariant)
             }
-            Text(text = title, style = AppTheme.typography.headlineSmall, color = AppTheme.colors.onSurface)
+            Text(
+                text = title,
+                style = AppTheme.typography.headlineSmall,
+                color = AppTheme.colors.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
         }
         trailing?.invoke()
     }
