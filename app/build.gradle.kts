@@ -197,6 +197,7 @@ detekt {
 
 dependencies {
     implementation(project(":DesignSystem"))
+    implementation(project(":shared"))
 
     // Core
     implementation(libs.androidx.core.ktx)

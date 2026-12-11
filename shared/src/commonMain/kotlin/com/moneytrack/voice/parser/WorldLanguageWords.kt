@@ -3,7 +3,6 @@
 package com.moneytrack.voice.parser
 
 import com.moneytrack.expense.domain.model.PaymentMethod
-import java.util.Calendar
 
 /**
  * Voice words in Spanish, French, German, Portuguese, Russian, Arabic, Chinese, Japanese, Korean and Turkish.
@@ -122,29 +121,29 @@ internal object WorldLanguageWords {
     )
 
     val weekdays: Map<Int, List<String>> = mapOf(
-        Calendar.MONDAY to listOf(
+        Weekday.MONDAY to listOf(
             "lunes", "lundi", "montag", "segunda feira", "понедельник*", "الاثنين", "星期一", "周一", "月曜", "월요일",
             "pazartesi*",
         ),
-        Calendar.TUESDAY to listOf(
+        Weekday.TUESDAY to listOf(
             "martes", "mardi", "dienstag", "terça", "вторник*", "الثلاثاء", "星期二", "周二", "火曜", "화요일", "salı*",
         ),
-        Calendar.WEDNESDAY to listOf(
+        Weekday.WEDNESDAY to listOf(
             "miércoles", "mercredi", "mittwoch", "quarta", "среда", "среду", "الأربعاء", "星期三", "周三", "水曜",
             "수요일", "çarşamba*",
         ),
-        Calendar.THURSDAY to listOf(
+        Weekday.THURSDAY to listOf(
             "jueves", "jeudi", "donnerstag", "quinta", "четверг*", "الخميس", "星期四", "周四", "木曜", "목요일",
             "perşembe*",
         ),
-        Calendar.FRIDAY to listOf(
+        Weekday.FRIDAY to listOf(
             "viernes", "vendredi", "freitag", "sexta", "пятниц*", "الجمعة", "星期五", "周五", "金曜", "금요일", "cuma",
         ),
-        Calendar.SATURDAY to listOf(
+        Weekday.SATURDAY to listOf(
             "sábado", "samedi", "samstag", "sonnabend", "суббот*", "السبت", "星期六", "周六", "土曜", "토요일",
             "cumartesi*",
         ),
-        Calendar.SUNDAY to listOf(
+        Weekday.SUNDAY to listOf(
             "domingo", "dimanche", "sonntag", "воскресень*", "الأحد", "星期日", "星期天", "周日", "日曜", "일요일",
             "pazar",
         ),

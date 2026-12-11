@@ -29,3 +29,11 @@ moneytrack-release.keystore
 *.keystore.base64
 # Local Codex workspace
 .codex/
+
+# Kotlin Multiplatform
+.kotlin/
+kotlin-js-store/
+
+# iOS (the Xcode project is generated from iosApp/project.yml)
+iosApp/*.xcodeproj
+xcuserdata/

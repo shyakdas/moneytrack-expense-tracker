@@ -3,8 +3,6 @@
 package com.moneytrack.voice.parser
 
 import com.moneytrack.expense.domain.model.PaymentMethod
-import java.util.Calendar
-import java.util.TimeZone
 
 /**
  * What the parser understood from one spoken sentence. Fields it couldn't find are null. When an amount was said
@@ -28,7 +26,8 @@ data class VoiceExpenseDraft(
  * with word lists for every language, with no network, and matches against the user's own category names.
  */
 class VoiceExpenseParser(
-    private val timeZone: TimeZone = TimeZone.getDefault(),
+    /** The device's offset from UTC at a moment, so "yesterday" and weekdays follow local midnight. */
+    private val zoneOffsetMillis: (epochMillis: Long) -> Int = ::localZoneOffsetMillis,
 ) {
 
     fun parse(
@@ -88,16 +87,16 @@ class VoiceExpenseParser(
 
     /** A spoken weekday means the most recent one before today, and today's weekday means a week ago. */
     private fun daysBackTo(weekday: Int, nowEpochMillis: Long): Int {
-        val today = calendarAt(nowEpochMillis).get(Calendar.DAY_OF_WEEK)
+        val today = Weekday.of(nowEpochMillis + zoneOffsetMillis(nowEpochMillis))
         val daysBack = (today - weekday + DAYS_IN_WEEK) % DAYS_IN_WEEK
         return if (daysBack == 0) DAYS_IN_WEEK else daysBack
     }
 
-    private fun shiftDays(epochMillis: Long, daysBack: Int): Long =
-        calendarAt(epochMillis).apply { add(Calendar.DAY_OF_YEAR, -daysBack) }.timeInMillis
-
-    private fun calendarAt(epochMillis: Long): Calendar =
-        Calendar.getInstance(timeZone).apply { timeInMillis = epochMillis }
+    /** The same local time [daysBack] days earlier, corrected when a daylight saving change sits in between. */
+    private fun shiftDays(epochMillis: Long, daysBack: Int): Long {
+        val shifted = epochMillis - daysBack * Weekday.MILLIS_PER_DAY
+        return shifted + (zoneOffsetMillis(epochMillis) - zoneOffsetMillis(shifted))
+    }
 
     private companion object {
         const val DAYS_IN_WEEK = 7
