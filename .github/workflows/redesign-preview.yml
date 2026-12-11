@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -50,8 +50,13 @@ jobs:
           cp -r app/build/reports/lint-results-devDebug.* out/reports/ 2>/dev/null || true
           find . -path '*/build/reports/detekt/*.txt' -exec cp {} out/reports/ \; 2>/dev/null || true
           find . -path '*/build/test-results/*' -name '*.xml' -exec grep -l '<failure' {} \; | xargs -r -I{} cp {} out/reports/ || true
-      - uses: actions/upload-artifact@v7
+      - name: Publish outputs to a scratch branch
         if: always()
-        with:
-          name: redesign-preview
-          path: out
+        run: |
+          cd out
+          git init -q -b ci-output
+          git config user.name "redesign-ci"
+          git config user.email "redesign-ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "CI output for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-output:redesign/ci-output

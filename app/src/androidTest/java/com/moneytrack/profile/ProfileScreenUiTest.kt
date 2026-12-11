@@ -38,8 +38,8 @@ class ProfileScreenUiTest {
 
         composeRule.onNodeWithText("Saver").assertIsDisplayed()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
-        composeRule.onNodeWithText("Export Data").assertIsDisplayed()
-        composeRule.onNodeWithText("Clear Data").assertIsDisplayed()
+        composeRule.onNodeWithText("Export data").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear all data").assertIsDisplayed()
     }
 
     @Test
@@ -99,7 +99,7 @@ class ProfileScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Clear Data").performClick()
+        composeRule.onNodeWithText("Clear all data").performClick()
 
         assertEquals(1, clearDataClicks)
     }
@@ -119,7 +119,7 @@ class ProfileScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Export Data").performClick()
+        composeRule.onNodeWithText("Export data").performClick()
 
         assertEquals(1, exportClicks)
     }
@@ -141,9 +141,9 @@ class ProfileScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Clear all local data?").assertIsDisplayed()
-        composeRule.onNodeWithText("No").performClick()
-        composeRule.onNodeWithText("Yes").performClick()
+        composeRule.onNodeWithText("Clear all data?").assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithText("Clear everything").performClick()
 
         assertEquals(1, dismissClicks)
         assertEquals(1, confirmClicks)

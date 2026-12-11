@@ -36,7 +36,7 @@ fun MoneyTrackBottomSheet(
         ),
         containerColor = AppTheme.colors.surface,
         contentColor = AppTheme.colors.onSurface,
-        tonalElevation = Dimens.elevation8,
+        tonalElevation = Dimens.elevation0,
         dragHandle = {
             Box(
                 modifier = Modifier

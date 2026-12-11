@@ -34,8 +34,8 @@ class ThemeScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Dark mode").assertIsDisplayed()
-        composeRule.onNodeWithText("Light mode").assertIsDisplayed()
+        composeRule.onNodeWithText("Dark").assertIsDisplayed()
+        composeRule.onNodeWithText("Light").assertIsDisplayed()
         composeRule.onNodeWithText("System").assertIsDisplayed()
     }
 
@@ -55,7 +55,7 @@ class ThemeScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Dark mode").performClick()
+        composeRule.onNodeWithText("Dark").performClick()
 
         assertEquals(AppThemeMode.DARK, selectedThemeMode)
     }

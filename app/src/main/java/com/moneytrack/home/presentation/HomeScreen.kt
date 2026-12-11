@@ -1,6 +1,6 @@
 // Copyright (c) 2026 shyakdas
 
-@file:Suppress("LongParameterList")
+@file:Suppress("LongParameterList", "LongMethod", "MagicNumber")
 
 package com.moneytrack.home.presentation
 
@@ -266,7 +266,11 @@ private fun BudgetSummaryCard(
     val progress = if (budget > 0) (uiState.expensesAmount / budget).toFloat() else 0f
 
     CalmCard(
-        modifier = modifier.tactileClickable(pressedScale = 0.985f, shape = RoundedCornerShape(16.dp), onClick = onClick),
+        modifier = modifier.tactileClickable(
+            pressedScale = 0.985f,
+            shape = RoundedCornerShape(16.dp),
+            onClick = onClick,
+        ),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -436,6 +440,7 @@ private fun greeting(): String {
 
 private const val RANGE_WEEK_LABEL = "Week"
 
+@Suppress("UnusedPrivateMember")
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {

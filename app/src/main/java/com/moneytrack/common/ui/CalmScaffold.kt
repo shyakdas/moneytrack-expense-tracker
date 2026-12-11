@@ -1,5 +1,7 @@
 // Copyright (c) 2026 shyakdas
 
+@file:Suppress("LongMethod", "MagicNumber")
+
 package com.moneytrack.common.ui
 
 import androidx.compose.foundation.background

@@ -20,7 +20,7 @@ class PrimaryBottomNavigationScreenshotTest {
 
     private val items = listOf(
         BottomNavItem("home", R.drawable.home, "Home"),
-        BottomNavItem("transaction", R.drawable.transaction, "Transaction"),
+        BottomNavItem("transaction", R.drawable.transaction, "Activity"),
         BottomNavItem("budget", R.drawable.line_chart_2, "Budget"),
         BottomNavItem("profile", R.drawable.user, "Profile"),
     )
@@ -32,8 +32,7 @@ class PrimaryBottomNavigationScreenshotTest {
                 PrimaryBottomNavigation(
                     items = items,
                     selectedRoute = "home",
-                    onItemClick = {},
-                    onFabClick = {}
+                    onItemClick = {}
                 )
             }
         }
@@ -46,8 +45,7 @@ class PrimaryBottomNavigationScreenshotTest {
                 PrimaryBottomNavigation(
                     items = items,
                     selectedRoute = "transaction",
-                    onItemClick = {},
-                    onFabClick = {}
+                    onItemClick = {}
                 )
             }
         }
@@ -60,8 +58,7 @@ class PrimaryBottomNavigationScreenshotTest {
                 PrimaryBottomNavigation(
                     items = items,
                     selectedRoute = "home",
-                    onItemClick = {},
-                    onFabClick = {}
+                    onItemClick = {}
                 )
             }
         }

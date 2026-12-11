@@ -199,6 +199,7 @@ fun CalmListRow(
     showChevron: Boolean = true,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
@@ -215,7 +216,11 @@ fun CalmListRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (icon != null) IconTile(icon = icon, tone = tone)
+        if (leading != null) {
+            leading()
+        } else if (icon != null) {
+            IconTile(icon = icon, tone = tone)
+        }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = title, style = AppTheme.typography.titleSmall, color = titleColor)
             if (subtitle != null) {
@@ -438,12 +443,13 @@ fun PageHeader(
     title: String,
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
+    horizontalPadding: Dp = 16.dp,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = horizontalPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
