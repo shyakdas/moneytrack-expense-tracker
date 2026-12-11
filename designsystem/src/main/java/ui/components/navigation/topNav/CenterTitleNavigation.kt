@@ -35,7 +35,7 @@ internal fun CenterTitleNavigation(
                 text = config.title,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
-                style = AppTheme.typography.headlineSmall,
+                style = AppTheme.typography.titleLarge,
                 color = AppTheme.colors.onSurface
             )
         }

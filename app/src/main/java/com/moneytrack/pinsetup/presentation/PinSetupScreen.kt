@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,9 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.airbnb.lottie.compose.LottieConstants
 import com.moneytrack.R
-import com.moneytrack.common.ui.LottieAnimationView
 import ui.components.calm.PinDots
 import ui.components.calm.PinPad
 import ui.components.navigation.button.ButtonVariant
@@ -48,7 +45,6 @@ import ui.motion.HapticKind
 import ui.motion.enterUp
 import ui.motion.rememberHaptics
 import ui.theme.AppTheme
-import ui.theme.Dimens
 import ui.theme.MoneyTrackTheme
 
 private const val MAX_CONFIRM_ATTEMPTS = 3
@@ -91,11 +87,7 @@ private fun PinSetupSuccessScreen() {
     val haptics = rememberHaptics()
     LaunchedEffect(Unit) { haptics.perform(HapticKind.Confirm) }
     CenteredPage {
-        LottieAnimationView(
-            rawRes = R.raw.lottie_success_check,
-            modifier = Modifier.size(Dimens.lottieHeroSize),
-            iterations = 1,
-        )
+        SuccessIllustration()
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.pin_setup_success_title),
@@ -112,11 +104,7 @@ private fun PinSetupIntroScreen(
     onAction: (PinSetupAction) -> Unit,
 ) {
     CenteredPage {
-        LottieAnimationView(
-            rawRes = R.raw.lottie_secure_shield,
-            modifier = Modifier.size(Dimens.lottieHeroSize),
-            iterations = LottieConstants.IterateForever,
-        )
+        SecureIllustration()
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.pin_intro_title),

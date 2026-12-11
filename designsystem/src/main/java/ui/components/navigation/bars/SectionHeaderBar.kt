@@ -35,7 +35,7 @@ fun SectionHeaderBar(
 
         androidx.compose.material3.Text(
             text = title,
-            style = AppTheme.typography.headlineSmall,
+            style = AppTheme.typography.titleLarge,
             color = AppTheme.colors.onSurface
         )
 

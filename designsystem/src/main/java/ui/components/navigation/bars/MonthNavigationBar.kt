@@ -52,7 +52,7 @@ fun MonthNavigationBar(
 
         Text(
             text = month,
-            style = AppTheme.typography.headlineSmall,
+            style = AppTheme.typography.titleLarge,
             color = AppTheme.colors.onBackground
         )
 

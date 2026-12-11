@@ -222,9 +222,9 @@ fun CalmListRow(
             IconTile(icon = icon, tone = tone)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = AppTheme.typography.titleSmall, color = titleColor)
+            Text(text = title, style = AppTheme.typography.bodyLarge, color = titleColor)
             if (subtitle != null) {
-                Text(text = subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.onSurfaceVariant)
+                Text(text = subtitle, style = AppTheme.typography.bodyMedium, color = AppTheme.colors.onSurfaceVariant)
             }
         }
         if (value != null) {
@@ -266,9 +266,9 @@ fun CalmOptionRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = AppTheme.typography.titleSmall, color = AppTheme.colors.onSurface)
+            Text(text = title, style = AppTheme.typography.bodyLarge, color = AppTheme.colors.onSurface)
             if (subtitle != null) {
-                Text(text = subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.onSurfaceVariant)
+                Text(text = subtitle, style = AppTheme.typography.bodyMedium, color = AppTheme.colors.onSurfaceVariant)
             }
         }
         RadioCheck(selected = selected)
@@ -424,7 +424,7 @@ fun CalmTopBar(
         }
         Text(
             text = title,
-            style = AppTheme.typography.titleMedium,
+            style = AppTheme.typography.titleLarge,
             color = AppTheme.colors.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
@@ -457,7 +457,7 @@ fun PageHeader(
             if (eyebrow != null) {
                 Text(text = eyebrow, style = AppTheme.typography.bodySmall, color = AppTheme.colors.onSurfaceVariant)
             }
-            Text(text = title, style = AppTheme.typography.titleLarge, color = AppTheme.colors.onSurface)
+            Text(text = title, style = AppTheme.typography.headlineSmall, color = AppTheme.colors.onSurface)
         }
         trailing?.invoke()
     }
@@ -487,7 +487,7 @@ fun AddExpenseButton(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(imageVector = Icons.Rounded.Add, contentDescription = null, tint = AppTheme.colors.onPrimaryGradient)
-        Text(text = label, style = AppTheme.typography.titleSmall, color = AppTheme.colors.onPrimaryGradient)
+        Text(text = label, style = AppTheme.typography.labelLarge, color = AppTheme.colors.onPrimaryGradient)
     }
 }
 
@@ -566,10 +566,10 @@ fun EmptyState(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IconTile(icon = icon, size = 48.dp, iconSize = 22.dp)
-            Text(text = title, style = AppTheme.typography.titleSmall, color = AppTheme.colors.onSurface)
+            Text(text = title, style = AppTheme.typography.bodyLarge, color = AppTheme.colors.onSurface)
             Text(
                 text = message,
-                style = AppTheme.typography.bodySmall,
+                style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
