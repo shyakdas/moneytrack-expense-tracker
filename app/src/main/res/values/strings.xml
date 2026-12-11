@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 shyakdas -->
 
 <resources>
-    <string name="app_name">MoneyTrack</string>
+    <string name="app_name" translatable="false">MoneyTrack</string>
     <string name="onboarding_title_control">Money clarity, every day</string>
     <string name="onboarding_desc_control">See where your money goes in seconds and stay in control without spreadsheets.</string>
     <string name="onboarding_title_track">Track less, understand more</string>
