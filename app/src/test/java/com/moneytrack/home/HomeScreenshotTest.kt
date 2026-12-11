@@ -110,4 +110,61 @@ class HomeScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun home_content_light() {
+        paparazzi.snapshot {
+            MoneyTrackTheme(darkTheme = false) {
+                HomeScreen(
+                    uiState = HomeUiState(
+                        accountBalanceText = "₹38,800",
+                        hasBudget = true,
+                        budgetAmount = 40000.0,
+                        budgetText = "₹40,000",
+                        hasExpenses = true,
+                        expensesAmount = 1200.0,
+                        expensesText = "₹1,200",
+                        spendFrequencyPoints = listOf(120f, 280f, 200f, 360f, 240f, 420f, 180f),
+                        hasSpendFrequencyData = true,
+                        transactions = listOf(
+                            HomeTransaction(
+                                id = 1L,
+                                icon = com.moneytrack.designsystem.R.drawable.shopping_bag,
+                                category = "Shopping",
+                                title = "Shopping",
+                                subtitle = "Buy some grocery",
+                                amount = "-₹120",
+                                date = "17 May 2025",
+                                time = "10:00 AM",
+                                type = TransactionType.EXPENSE,
+                            ),
+                            HomeTransaction(
+                                id = 2L,
+                                icon = com.moneytrack.designsystem.R.drawable.restaurant,
+                                category = "Food",
+                                title = "Food",
+                                subtitle = null,
+                                amount = "-₹32",
+                                date = "17 May 2025",
+                                time = "07:30 PM",
+                                type = TransactionType.EXPENSE,
+                            ),
+                        ),
+                        selectedBottomRoute = "home",
+                        selectedRange = "Week",
+                        selectedMonth = currentHomeMonthOption(),
+                        monthOptions = homeMonthOptions(),
+                        yearOptions = homeYearOptions(),
+                    ),
+                    onBottomRouteSelected = {},
+                    onSeeAllTransactionsClick = {},
+                    onExpensesClick = {},
+                    onTransactionCardClick = {},
+                    onDeleteTransaction = {},
+                    onTimeRangeSelected = {},
+                    onSetBudgetClick = {},
+                )
+            }
+        }
+    }
 }

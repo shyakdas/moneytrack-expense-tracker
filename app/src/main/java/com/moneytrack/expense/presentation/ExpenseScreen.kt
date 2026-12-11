@@ -817,7 +817,10 @@ private fun RepeatTransactionScreen(
                 .padding(horizontal = ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SectionLabel(text = stringResource(id = R.string.expense_repeat_frequency_label), modifier = Modifier.enterUp(0))
+            SectionLabel(
+                text = stringResource(id = R.string.expense_repeat_frequency_label),
+                modifier = Modifier.enterUp(0),
+            )
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -833,7 +836,10 @@ private fun RepeatTransactionScreen(
                     )
                 }
             }
-            SectionLabel(text = stringResource(id = R.string.expense_repeat_starts_label), modifier = Modifier.enterUp(2))
+            SectionLabel(
+                text = stringResource(id = R.string.expense_repeat_starts_label),
+                modifier = Modifier.enterUp(2),
+            )
             CalmCard(modifier = Modifier.enterUp(3)) {
                 CalmListRow(
                     title = formatDate(startAt),
@@ -844,7 +850,10 @@ private fun RepeatTransactionScreen(
                     },
                 )
             }
-            SectionLabel(text = stringResource(id = R.string.expense_repeat_end_after_label), modifier = Modifier.enterUp(4))
+            SectionLabel(
+                text = stringResource(id = R.string.expense_repeat_end_after_label),
+                modifier = Modifier.enterUp(4),
+            )
             CalmCard(modifier = Modifier.enterUp(5)) {
                 CalmOptionRow(
                     title = stringResource(id = R.string.expense_repeat_end_never),
