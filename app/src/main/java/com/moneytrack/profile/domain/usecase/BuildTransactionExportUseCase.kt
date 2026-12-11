@@ -64,6 +64,7 @@ class BuildTransactionExportUseCase @Inject constructor(
             category,
             amount.toString(),
             note.orEmpty(),
+            paymentMethod?.label.orEmpty(),
         ).joinToString(separator = ",", transform = ::escapeCsvValue)
     }
 
@@ -86,6 +87,6 @@ class BuildTransactionExportUseCase @Inject constructor(
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
     private companion object {
-        private const val HEADER_ROW = "id,date,time,type,title,category,amount,note"
+        private const val HEADER_ROW = "id,date,time,type,title,category,amount,note,paid_with"
     }
 }

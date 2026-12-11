@@ -76,7 +76,9 @@ fun TransactionRecord.toTransactionItemUiState(
         iconRes = category.toTransactionIconRes(),
         category = category,
         title = title,
-        subtitle = note?.trim()?.takeIf(String::isNotEmpty),
+        subtitle = listOfNotNull(paymentMethod?.label, note?.trim()?.takeIf(String::isNotEmpty))
+            .joinToString(separator = " · ")
+            .ifEmpty { null },
         amount = currencyFormatter.format(value = signedAmount, currencyCode = currencyCode),
         date = sectionDateFormatter().format(occurredAtEpochMillis),
         time = transactionTimeFormatter().format(occurredAtEpochMillis),

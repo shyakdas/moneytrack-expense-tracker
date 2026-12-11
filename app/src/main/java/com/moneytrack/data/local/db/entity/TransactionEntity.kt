@@ -31,4 +31,6 @@ data class TransactionEntity(
     val occurredAtEpochMillis: Long,
     @ColumnInfo(name = "created_at_epoch_millis")
     val createdAtEpochMillis: Long,
+    @ColumnInfo(name = "payment_method")
+    val paymentMethod: String? = null,
 )

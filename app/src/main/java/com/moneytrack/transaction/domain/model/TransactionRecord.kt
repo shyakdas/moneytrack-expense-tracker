@@ -2,6 +2,8 @@
 
 package com.moneytrack.transaction.domain.model
 
+import com.moneytrack.expense.domain.model.PaymentMethod
+
 data class TransactionRecord(
     val id: Long,
     val title: String,
@@ -13,6 +15,7 @@ data class TransactionRecord(
     val attachmentName: String?,
     val attachmentType: String?,
     val occurredAtEpochMillis: Long,
+    val paymentMethod: PaymentMethod? = null,
 )
 
 enum class TransactionRecordType {

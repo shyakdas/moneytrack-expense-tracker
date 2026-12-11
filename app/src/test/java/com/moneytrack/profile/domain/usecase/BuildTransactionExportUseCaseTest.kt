@@ -3,6 +3,7 @@
 package com.moneytrack.profile.domain.usecase
 
 import com.moneytrack.common.time.CurrentTimeProvider
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.profile.domain.model.ExportDateRange
 import com.moneytrack.testutil.MainDispatcherRule
 import com.moneytrack.transaction.domain.model.TransactionRecord
@@ -81,6 +82,38 @@ class BuildTransactionExportUseCaseTest {
         assertTrue(payload.content.contains("7,"))
         assertTrue(payload.content.contains("Dinner"))
         assertTrue(payload.content.contains("\"Pizza, \"\"movie\"\" night\""))
+    }
+
+    @Test
+    fun invoke_addsPaidWithColumn() = runTest {
+        val currentTimeProvider = mockk<CurrentTimeProvider>()
+        every { currentTimeProvider.now() } returns 1_774_692_000_000L
+        val repository = FakeTransactionRepository(
+            transactions = listOf(
+                TransactionRecord(
+                    id = 8,
+                    title = "Lunch",
+                    note = null,
+                    amount = 250.0,
+                    type = TransactionRecordType.EXPENSE,
+                    category = "Food",
+                    attachmentUri = null,
+                    attachmentName = null,
+                    attachmentType = null,
+                    occurredAtEpochMillis = 1_774_688_400_000L,
+                    paymentMethod = PaymentMethod.GPAY,
+                ),
+            ),
+        )
+        val useCase = BuildTransactionExportUseCase(
+            transactionRepository = repository,
+            currentTimeProvider = currentTimeProvider,
+        )
+
+        val payload = useCase(ExportDateRange.LAST_30_DAYS)
+
+        assertTrue(payload.content.contains("note,paid_with"))
+        assertTrue(payload.content.lines().any { line -> line.startsWith("8,") && line.endsWith(",GPay") })
     }
 
     private class FakeTransactionRepository(

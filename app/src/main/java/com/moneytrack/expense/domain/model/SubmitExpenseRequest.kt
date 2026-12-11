@@ -11,6 +11,7 @@ data class SubmitExpenseRequest(
     val attachmentName: String?,
     val attachmentType: String?,
     val repeatSchedule: RepeatSchedule?,
+    val paymentMethod: PaymentMethod? = null,
 )
 
 data class ExpenseSubmissionResult(

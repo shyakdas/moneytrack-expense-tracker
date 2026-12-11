@@ -110,6 +110,7 @@ class ExpenseRepositoryImpl @Inject constructor(
                 nextRunAtEpochMillis = nextRunAtEpochMillis,
                 createdAtEpochMillis = createdAtEpochMillis,
                 sourceTransactionId = sourceTransactionId,
+                paymentMethod = request.paymentMethod?.name,
             ),
         )
         return ExpenseSubmissionResult(
@@ -133,6 +134,7 @@ private fun SubmitExpenseRequest.toTransactionEntity(
     attachmentType = attachmentType,
     occurredAtEpochMillis = occurredAtEpochMillis,
     createdAtEpochMillis = createdAtEpochMillis,
+    paymentMethod = paymentMethod?.name,
 )
 
 private fun RecurringExpenseEntity.toTransactionEntity(
@@ -146,6 +148,7 @@ private fun RecurringExpenseEntity.toTransactionEntity(
     category = category,
     occurredAtEpochMillis = occurredAtEpochMillis,
     createdAtEpochMillis = createdAtEpochMillis,
+    paymentMethod = paymentMethod,
 )
 
 private const val EXPENSE_TYPE = "expense"

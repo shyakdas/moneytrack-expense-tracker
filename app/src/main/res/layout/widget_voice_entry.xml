@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/voice_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_voice_background"
+    android:drawablePadding="10dp"
+    android:drawableStart="@drawable/ic_voice_mic"
+    android:drawableTint="@color/voice_accent"
+    android:ellipsize="end"
+    android:gravity="center"
+    android:maxLines="1"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:text="@string/voice_tile_label"
+    android:textColor="@color/voice_widget_text"
+    android:textSize="15sp" />

@@ -53,6 +53,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.rounded.Close
@@ -90,8 +91,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.moneytrack.R
 import com.moneytrack.expense.domain.model.ExpenseCategory
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.transaction.presentation.toTransactionIconRes
+import com.moneytrack.voice.ui.VoiceListeningPanel
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -133,7 +136,7 @@ private const val MIN_REPEAT_MONTHS = 1
 private const val MAX_REPEAT_MONTHS = 12
 private const val REPEAT_END_MATCH_TOLERANCE_DAYS = 2L
 private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
-private const val DESCRIPTION_MAX_LENGTH = 20
+private const val DESCRIPTION_MAX_LENGTH = 120
 
 @Composable
 @Suppress("CyclomaticComplexMethod")
@@ -149,13 +152,18 @@ fun ExpenseScreen(
     onRepeatRemoved: () -> Unit,
     onCategorySelected: (Long) -> Unit,
     onOccurredAtChanged: (Long) -> Unit,
+    onVoiceTranscript: (String) -> Unit = {},
+    onPaymentMethodSelected: (PaymentMethod) -> Unit = {},
+    onShowPaymentMethods: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    var showVoiceSheet by remember { mutableStateOf(false) }
     var showAttachmentSheet by remember { mutableStateOf(false) }
     var showRepeatScreen by remember { mutableStateOf(false) }
     var showDescriptionSheet by remember { mutableStateOf(false) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    val isAnySheetVisible = showAttachmentSheet ||
+    val isAnySheetVisible = showVoiceSheet ||
+        showAttachmentSheet ||
         showRepeatScreen ||
         showDescriptionSheet
     val imageFallbackName = stringResource(id = R.string.expense_attachment_image_fallback_name)
@@ -232,7 +240,26 @@ fun ExpenseScreen(
             onCategorySelected = onCategorySelected,
             occurredAtEpochMillis = uiState.occurredAtEpochMillis,
             onOccurredAtChanged = onOccurredAtChanged,
+            onVoiceClick = if (uiState.isEditMode) null else ({ showVoiceSheet = true }),
+            paidWith = PaidWithUi(
+                selected = uiState.paymentMethod,
+                isRowVisible = uiState.isPaymentMethodRowVisible,
+                onSelected = onPaymentMethodSelected,
+                onShowRow = onShowPaymentMethods,
+            ),
         )
+    }
+
+    if (showVoiceSheet) {
+        MoneyTrackBottomSheet(onDismissRequest = { showVoiceSheet = false }) {
+            VoiceListeningPanel(
+                onTranscript = { transcript ->
+                    onVoiceTranscript(transcript)
+                    showVoiceSheet = false
+                },
+                allowTileOffer = true,
+            )
+        }
     }
 
     if (showAttachmentSheet) {
@@ -310,6 +337,8 @@ internal fun ExpenseContent(
     onCategorySelected: (Long) -> Unit,
     occurredAtEpochMillis: Long,
     onOccurredAtChanged: (Long) -> Unit,
+    onVoiceClick: (() -> Unit)? = null,
+    paidWith: PaidWithUi? = null,
 ) {
     val dateText = remember(occurredAtEpochMillis) {
         SimpleDateFormat(DATE_OUTPUT_PATTERN, Locale.getDefault()).format(occurredAtEpochMillis)
@@ -337,6 +366,11 @@ internal fun ExpenseContent(
                 title = stringResource(if (isEditMode) R.string.expense_title_edit else R.string.expense_title_add),
                 onBack = onBackClick,
                 backContentDescription = stringResource(id = R.string.expense_back_content_desc),
+                actions = if (onVoiceClick != null) {
+                    { VoiceMicButton(onClick = onVoiceClick) }
+                } else {
+                    null
+                },
             )
         },
         bottomBar = {
@@ -422,6 +456,16 @@ internal fun ExpenseContent(
                 }
             }
 
+            if (paidWith != null) {
+                PaidWithSection(
+                    selected = paidWith.selected,
+                    isRowVisible = paidWith.isRowVisible,
+                    onSelected = paidWith.onSelected,
+                    onShowRow = paidWith.onShowRow,
+                    modifier = Modifier.enterUp(2),
+                )
+            }
+
             SectionLabel(
                 text = stringResource(id = R.string.expense_details_label),
                 modifier = Modifier.enterUp(3),
@@ -465,6 +509,34 @@ internal fun ExpenseContent(
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+/** What the "Paid with" row needs. Null hides the row, which keeps older screenshots unchanged. */
+internal data class PaidWithUi(
+    val selected: PaymentMethod?,
+    val isRowVisible: Boolean,
+    val onSelected: (PaymentMethod) -> Unit,
+    val onShowRow: () -> Unit,
+)
+
+@Composable
+private fun VoiceMicButton(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .tactileClickable(
+                shape = CircleShape,
+                onClickLabel = stringResource(id = R.string.voice_mic_content_desc),
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Mic,
+            contentDescription = stringResource(id = R.string.voice_mic_content_desc),
+            tint = AppTheme.colors.onSurface,
+        )
     }
 }
 
@@ -559,7 +631,7 @@ private fun DescriptionBottomSheet(
 }
 
 @Composable
-private fun AmountInputField(
+internal fun AmountInputField(
     amountInput: String,
     amountText: String,
     onAmountChanged: (String) -> Unit,
@@ -611,7 +683,7 @@ private fun AmountInputField(
 }
 
 @Composable
-private fun SmallInfoChip(
+internal fun SmallInfoChip(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
@@ -1036,7 +1108,7 @@ private fun Context.showRepeatEndDatePicker(
     ).show()
 }
 
-private fun Context.showExpenseDatePicker(
+internal fun Context.showExpenseDatePicker(
     currentEpochMillis: Long,
     onDateSelected: (Long) -> Unit,
 ) {

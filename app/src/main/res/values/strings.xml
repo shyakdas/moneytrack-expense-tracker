@@ -237,4 +237,31 @@
         <item quantity="other">%1$d nudges a day</item>
     </plurals>
     <string name="currency_selected_label">Your currency</string>
+    <!-- Voice expense entry -->
+    <string name="voice_tile_label">Add expense by voice</string>
+    <string name="voice_shortcut_short_label">Voice add</string>
+    <string name="voice_mic_content_desc">Add by voice</string>
+    <string name="voice_listening_title">Listening…</string>
+    <string name="voice_processing_title">Working it out…</string>
+    <string name="voice_getting_ready_title">Getting ready…</string>
+    <string name="voice_hint">Try: “Spent 250 on lunch with GPay yesterday”</string>
+    <string name="voice_on_device">On this phone</string>
+    <string name="voice_online">Uses Google speech online</string>
+    <string name="voice_language_auto">Auto</string>
+    <string name="voice_done">Done</string>
+    <string name="voice_try_again">Try again</string>
+    <string name="voice_open_settings">Open settings</string>
+    <string name="voice_add_tile">Add a Quick Settings tile for this</string>
+    <string name="voice_error_not_caught">I didn’t catch that. Say the amount and what it was for.</string>
+    <string name="voice_error_no_permission">MoneyTrack needs the microphone to hear you. You can allow it in Settings.</string>
+    <string name="voice_error_unavailable">This phone doesn’t have speech recognition turned on.</string>
+    <string name="voice_error_language_pack">This phone couldn’t listen in that language. Connect to the internet, or download the language in your phone’s speech settings.</string>
+    <string name="voice_error_other">Speech recognition stopped. Please try again.</string>
+    <string name="voice_unlock_for_mic">Unlock your phone to allow the microphone the first time.</string>
+    <string name="voice_confirm_title">Check and save</string>
+    <string name="voice_you_said">You said: “%1$s”</string>
+    <string name="voice_say_again">Say it again</string>
+    <string name="voice_saved">Saved</string>
+    <string name="paid_with_label">Paid with</string>
+    <string name="paid_with_add">Add how you paid</string>
 </resources>
