@@ -49,6 +49,7 @@ class HomeScreenshotTest {
                     onDeleteTransaction = {},
                     onTimeRangeSelected = {},
                     onSetBudgetClick = {},
+                    today = fixedToday(),
                 )
             }
         }
@@ -106,6 +107,7 @@ class HomeScreenshotTest {
                     onDeleteTransaction = {},
                     onTimeRangeSelected = {},
                     onSetBudgetClick = {},
+                    today = fixedToday(),
                 )
             }
         }
@@ -163,8 +165,13 @@ class HomeScreenshotTest {
                     onDeleteTransaction = {},
                     onTimeRangeSelected = {},
                     onSetBudgetClick = {},
+                    today = fixedToday(),
                 )
             }
         }
+    }
+
+    private fun fixedToday(): java.util.Calendar = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.DAY_OF_MONTH, 12)
     }
 }

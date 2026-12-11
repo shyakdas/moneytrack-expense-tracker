@@ -103,6 +103,8 @@ import ui.components.calm.CalmListRow
 import ui.components.calm.CalmOptionRow
 import ui.components.calm.CalmSwitch
 import ui.components.calm.CalmTopBar
+import ui.components.calm.collapsingTopBar
+import ui.components.calm.rememberCollapsingTopBar
 import ui.components.calm.ScreenPadding
 import ui.components.calm.SectionLabel
 import ui.components.card.bottomsheet.SheetBlurHost
@@ -325,10 +327,13 @@ internal fun ExpenseContent(
     }
     val activeCategoryId = selectedCategoryId ?: selectedCategory?.id
 
+    val topBar = rememberCollapsingTopBar()
     Scaffold(
+        modifier = Modifier.collapsingTopBar(topBar),
         containerColor = AppTheme.colors.background,
         topBar = {
             CalmTopBar(
+                collapsing = topBar,
                 title = stringResource(if (isEditMode) R.string.expense_title_edit else R.string.expense_title_add),
                 onBack = onBackClick,
                 backContentDescription = stringResource(id = R.string.expense_back_content_desc),
@@ -790,10 +795,13 @@ private fun RepeatTransactionScreen(
         }.timeInMillis
     }
 
+    val topBar = rememberCollapsingTopBar()
     Scaffold(
+        modifier = Modifier.collapsingTopBar(topBar),
         containerColor = AppTheme.colors.background,
         topBar = {
             CalmTopBar(
+                collapsing = topBar,
                 title = stringResource(id = R.string.expense_repeat_title),
                 onBack = onBackClick,
                 backContentDescription = stringResource(id = R.string.expense_back_content_desc),

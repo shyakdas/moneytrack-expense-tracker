@@ -33,7 +33,7 @@ fun SimpleTitleBar(
     ) {
         Text(
             text = title,
-            style = AppTheme.typography.headlineSmall,
+            style = AppTheme.typography.titleLarge,
             color = AppTheme.colors.onSurface
         )
     }

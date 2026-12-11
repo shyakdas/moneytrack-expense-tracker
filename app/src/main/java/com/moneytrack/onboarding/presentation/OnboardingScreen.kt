@@ -51,7 +51,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.moneytrack.R
-import com.moneytrack.common.ui.LottieAnimationView
 import com.moneytrack.onboarding.domain.model.OnboardingPage
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.CoroutineScope
@@ -102,6 +101,7 @@ fun OnboardingScreen(
             OnboardingPageItem(
                 page = pages[pageIndex],
                 pageIndex = pageIndex,
+                isActive = pagerState.currentPage == pageIndex,
                 modifier = Modifier.graphicsLayer {
                     val offset = pagerState.currentPage - pageIndex + pagerState.currentPageOffsetFraction
                     val fraction = offset.absoluteValue.coerceIn(0f, 1f)
@@ -243,32 +243,20 @@ private fun BackCircleButton(onClick: () -> Unit) {
 private fun OnboardingPageItem(
     page: OnboardingPage,
     pageIndex: Int,
+    isActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val animationRes = when (pageIndex) {
-        0 -> R.raw.lottie_onboarding_finance
-        1 -> R.raw.lottie_onboarding_track
-        else -> R.raw.lottie_budget_wallet
-    }
-
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
+        OnboardingIllustration(
+            pageIndex = pageIndex,
+            isActive = isActive,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(Dimens.onboardingIllustrationHeight)
-                .background(color = AppTheme.colors.primaryContainer, shape = RoundedCornerShape(28.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            LottieAnimationView(
-                rawRes = animationRes,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            )
-        }
+                .height(Dimens.onboardingIllustrationHeight),
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 

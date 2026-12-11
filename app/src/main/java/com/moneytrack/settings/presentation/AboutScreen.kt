@@ -36,6 +36,8 @@ import ui.components.calm.CalmCard
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmListRow
 import ui.components.calm.CalmTopBar
+import ui.components.calm.collapsingTopBar
+import ui.components.calm.rememberCollapsingTopBar
 import ui.components.calm.HeroIcon
 import ui.components.calm.ScreenPadding
 import ui.motion.enterUp
@@ -89,10 +91,16 @@ fun AboutScreen(
         ),
     )
 
+    val topBar = rememberCollapsingTopBar()
     Scaffold(
+        modifier = Modifier.collapsingTopBar(topBar),
         containerColor = AppTheme.colors.background,
         topBar = {
-            CalmTopBar(title = stringResource(id = R.string.about_title), onBack = onBackClick)
+            CalmTopBar(
+                collapsing = topBar,
+                title = stringResource(id = R.string.about_title),
+                onBack = onBackClick,
+            )
         },
     ) { innerPadding ->
         Column(

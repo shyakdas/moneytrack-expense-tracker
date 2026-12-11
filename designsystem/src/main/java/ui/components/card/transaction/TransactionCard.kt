@@ -55,7 +55,11 @@ fun TransactionCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconTile(icon = icon, tone = if (isIncome) TileTone.Income else TileTone.Neutral)
+        IconTile(
+            icon = icon,
+            tone = if (isIncome) TileTone.Income else TileTone.Auto,
+            key = category ?: title,
+        )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title.ifBlank { category.orEmpty() },

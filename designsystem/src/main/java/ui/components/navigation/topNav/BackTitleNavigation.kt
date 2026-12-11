@@ -54,7 +54,7 @@ internal fun BackTitleNavigation(
                 text = config.title,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
-                style = AppTheme.typography.headlineSmall,
+                style = AppTheme.typography.titleLarge,
                 color = AppTheme.colors.onSurface
             )
 
