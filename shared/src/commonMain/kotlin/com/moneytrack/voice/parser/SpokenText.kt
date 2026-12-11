@@ -8,32 +8,33 @@ package com.moneytrack.voice.parser
  * case.
  */
 internal object SpokenText {
-
-    private val nativeDigitZeros = charArrayOf(
-        '\u0966', // Devanagari ०
-        '\u09E6', // Bengali and Assamese ০
-        '\u0A66', // Gurmukhi ੦
-        '\u0AE6', // Gujarati ૦
-        '\u0B66', // Odia ୦
-        '\u0BE6', // Tamil ௦
-        '\u0C66', // Telugu ౦
-        '\u0CE6', // Kannada ೦
-        '\u0D66', // Malayalam ൦
-        '\u0660', // Arabic ٠
-        '\u06F0', // Urdu and Persian ۰
-        '\uFF10', // Full width ０
-    )
-    private val currencySymbols = mapOf(
-        "₹" to " rs ",
-        "€" to " eur ",
-        "$" to " usd ",
-        "£" to " gbp ",
-        "¥" to " yen ",
-        "₽" to " rub ",
-        "₺" to " try ",
-        "₩" to " krw ",
-        "R$" to " brl ",
-    )
+    private val nativeDigitZeros =
+        charArrayOf(
+            '\u0966', // Devanagari ०
+            '\u09E6', // Bengali and Assamese ০
+            '\u0A66', // Gurmukhi ੦
+            '\u0AE6', // Gujarati ૦
+            '\u0B66', // Odia ୦
+            '\u0BE6', // Tamil ௦
+            '\u0C66', // Telugu ౦
+            '\u0CE6', // Kannada ೦
+            '\u0D66', // Malayalam ൦
+            '\u0660', // Arabic ٠
+            '\u06F0', // Urdu and Persian ۰
+            '\uFF10', // Full width ０
+        )
+    private val currencySymbols =
+        mapOf(
+            "₹" to " rs ",
+            "€" to " eur ",
+            "$" to " usd ",
+            "£" to " gbp ",
+            "¥" to " yen ",
+            "₽" to " rub ",
+            "₺" to " try ",
+            "₩" to " krw ",
+            "R$" to " brl ",
+        )
     private val digitWordBoundary = Regex("(?<=\\d)(?=[^\\d.,])|(?<=[^\\d.,])(?=\\d)")
     private val thousandsSeparator = Regex("(?<=\\d)[,\u066C](?=\\d)")
     private val cjkNumberRun = Regex("[〇零一二两兩三四五六七八九十百千万萬]+")
@@ -44,13 +45,15 @@ internal object SpokenText {
     private const val DIGITS_IN_A_SCRIPT = 10
 
     fun normalize(text: String): String {
-        val withAsciiDigits = buildString(text.length) {
-            text.forEach { char -> append(toAsciiDigit(char)) }
-        }
-        var cleaned = withAsciiDigits
-            .replace("\u200C", "")
-            .replace("\u200D", "")
-            .replace('\u066B', '.')
+        val withAsciiDigits =
+            buildString(text.length) {
+                text.forEach { char -> append(toAsciiDigit(char)) }
+            }
+        var cleaned =
+            withAsciiDigits
+                .replace("\u200C", "")
+                .replace("\u200D", "")
+                .replace('\u066B', '.')
         currencySymbols.forEach { (symbol, word) -> cleaned = cleaned.replace(symbol, word) }
         return cleaned
             .replace(thousandsSeparator, "")
@@ -66,7 +69,8 @@ internal object SpokenText {
 
     /** Splits normalized text into words, dropping punctuation around them. */
     fun tokens(normalized: String): List<String> =
-        normalized.split(' ')
+        normalized
+            .split(' ')
             .map { token -> token.trim { char -> !char.isLetterOrDigit() && !isMark(char) } }
             .filter(String::isNotEmpty)
 
@@ -77,7 +81,10 @@ internal object SpokenText {
      * doesn't match "बिलकुल". Chinese and Japanese don't put spaces between words, so they match anywhere. A
      * keyword that ends in "*" is a stem and takes any short ending ("yemek*" matches "yemeğe" too).
      */
-    fun containsKeyword(normalized: String, keyword: String): Boolean {
+    fun containsKeyword(
+        normalized: String,
+        keyword: String,
+    ): Boolean {
         val isStem = keyword.endsWith('*')
         val key = normalize(keyword.removeSuffix("*"))
         val rule = MatchRule.of(key)
@@ -85,14 +92,22 @@ internal object SpokenText {
             key.isEmpty() -> false
             rule == MatchRule.ANYWHERE -> normalized.replace(" ", "").contains(key.replace(" ", ""))
             else -> {
-                val text = " " + normalized.map { if (it.isLetterOrDigit() || isMark(it)) it else ' ' }
-                    .joinToString("")
+                val text =
+                    " " +
+                        normalized
+                            .map { if (it.isLetterOrDigit() || isMark(it)) it else ' ' }
+                            .joinToString("")
                 rule.prefixes.any { prefix -> hasWordWithEnding(text, prefix + key, rule, isStem) }
             }
         }
     }
 
-    private fun hasWordWithEnding(text: String, key: String, rule: MatchRule, isStem: Boolean): Boolean {
+    private fun hasWordWithEnding(
+        text: String,
+        key: String,
+        rule: MatchRule,
+        isStem: Boolean,
+    ): Boolean {
         var from = text.indexOf(" $key")
         while (from >= 0) {
             val ending = text.substring(from + key.length + 1).substringBefore(' ')
@@ -102,11 +117,16 @@ internal object SpokenText {
         return false
     }
 
-    private fun isAllowedEnding(ending: String, rule: MatchRule, isStem: Boolean): Boolean = when {
-        ending.isEmpty() -> true
-        isStem -> ending.length <= MAX_STEM_ENDING
-        else -> rule.allows(ending)
-    }
+    private fun isAllowedEnding(
+        ending: String,
+        rule: MatchRule,
+        isStem: Boolean,
+    ): Boolean =
+        when {
+            ending.isEmpty() -> true
+            isStem -> ending.length <= MAX_STEM_ENDING
+            else -> rule.allows(ending)
+        }
 
     private fun toAsciiDigit(char: Char): Char {
         nativeDigitZeros.forEach { zero ->
@@ -124,7 +144,9 @@ internal object SpokenText {
 
 /** How a keyword may be followed by grammatical endings, by the script it is written in. */
 @Suppress("MagicNumber")
-internal enum class MatchRule(val prefixes: List<String> = listOf("")) {
+internal enum class MatchRule(
+    val prefixes: List<String> = listOf(""),
+) {
     LATIN {
         override fun allows(ending: String) = ending == "s" || ending == "es"
     },
@@ -157,22 +179,41 @@ internal enum class MatchRule(val prefixes: List<String> = listOf("")) {
     abstract fun allows(ending: String): Boolean
 
     companion object {
-        fun of(key: String): MatchRule = when (VoiceLanguage.fromScript(key)) {
-            VoiceLanguage.HINDI, VoiceLanguage.MARATHI -> DEVANAGARI
-            VoiceLanguage.BENGALI, VoiceLanguage.ASSAMESE -> BENGALI
-            VoiceLanguage.PUNJABI, VoiceLanguage.GUJARATI, VoiceLanguage.ODIA -> SHORT_ENDINGS
-            VoiceLanguage.KANNADA, VoiceLanguage.TAMIL, VoiceLanguage.TELUGU, VoiceLanguage.MALAYALAM -> LONG_ENDINGS
-            VoiceLanguage.KOREAN -> KOREAN
-            VoiceLanguage.RUSSIAN -> CYRILLIC
-            VoiceLanguage.ARABIC, VoiceLanguage.URDU -> ARABIC
-            VoiceLanguage.CHINESE, VoiceLanguage.JAPANESE -> ANYWHERE
-            else -> LATIN
-        }
+        fun of(key: String): MatchRule =
+            when (VoiceLanguage.fromScript(key)) {
+                VoiceLanguage.HINDI, VoiceLanguage.MARATHI -> DEVANAGARI
+                VoiceLanguage.BENGALI, VoiceLanguage.ASSAMESE -> BENGALI
+                VoiceLanguage.PUNJABI, VoiceLanguage.GUJARATI, VoiceLanguage.ODIA -> SHORT_ENDINGS
+                VoiceLanguage.KANNADA,
+                VoiceLanguage.TAMIL,
+                VoiceLanguage.TELUGU,
+                VoiceLanguage.MALAYALAM,
+                -> LONG_ENDINGS
+                VoiceLanguage.KOREAN -> KOREAN
+                VoiceLanguage.RUSSIAN -> CYRILLIC
+                VoiceLanguage.ARABIC, VoiceLanguage.URDU -> ARABIC
+                VoiceLanguage.CHINESE, VoiceLanguage.JAPANESE -> ANYWHERE
+                else -> LATIN
+            }
 
         // Hindi and Marathi case endings ("खाने", "जेवणाला", "किराणासाठी").
-        private val devanagariEndings = setOf(
-            "ों", "ें", "े", "ो", "ी", "ा", "ला", "ाला", "ात", "ाचा", "ाची", "ाचे", "साठी", "ासाठी",
-        )
+        private val devanagariEndings =
+            setOf(
+                "ों",
+                "ें",
+                "े",
+                "ो",
+                "ी",
+                "ा",
+                "ला",
+                "ाला",
+                "ात",
+                "ाचा",
+                "ाची",
+                "ाचे",
+                "साठी",
+                "ासाठी",
+            )
 
         // Bengali and Assamese case endings ("খাবারের", "ভাড়াত", "খাদ্যলৈ").
         private val bengaliEndings = setOf("ে", "র", "ের", "য়", "টা", "টি", "তে", "ৰ", "ত", "লৈ")

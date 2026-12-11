@@ -14,11 +14,17 @@ internal data class SpokenAmountMatch(
  * also say "1.5k", "dhai sau", "দুশো", "ಐನೂರು" or "三百", so common number words are read too.
  */
 internal object SpokenAmount {
-
     private sealed interface Part {
-        data class Value(val amount: Double, val isDigits: Boolean) : Part
+        data class Value(
+            val amount: Double,
+            val isDigits: Boolean,
+        ) : Part
+
         data object Hundred : Part
-        data class Scale(val multiplier: Double) : Part
+
+        data class Scale(
+            val multiplier: Double,
+        ) : Part
     }
 
     private data class Candidate(
@@ -46,17 +52,21 @@ internal object SpokenAmount {
         while (index < tokens.size) {
             val phraseEnd = phraseEnd(tokens, index)
             if (phraseEnd > index) {
-                val parts = tokens.subList(index, phraseEnd).mapIndexed { offset, token ->
-                    partOf(token, isFirst = offset == 0)
-                }.filterNotNull()
+                val parts =
+                    tokens
+                        .subList(index, phraseEnd)
+                        .mapIndexed { offset, token ->
+                            partOf(token, isFirst = offset == 0)
+                        }.filterNotNull()
                 val value = evaluate(parts)
                 if (value > 0.0) {
-                    found += Candidate(
-                        value = value,
-                        startIndex = index,
-                        endIndex = phraseEnd - 1,
-                        fromWords = parts.none { it is Part.Value && it.isDigits },
-                    )
+                    found +=
+                        Candidate(
+                            value = value,
+                            startIndex = index,
+                            endIndex = phraseEnd - 1,
+                            fromWords = parts.none { it is Part.Value && it.isDigits },
+                        )
                 }
                 index = phraseEnd
             } else {
@@ -67,7 +77,10 @@ internal object SpokenAmount {
     }
 
     /** Returns the index just after the number phrase that starts at [start], or [start] if none starts there. */
-    private fun phraseEnd(tokens: List<String>, start: Int): Int {
+    private fun phraseEnd(
+        tokens: List<String>,
+        start: Int,
+    ): Int {
         var end = start
         var previous: Part? = null
         var part = tokens.getOrNull(end)?.let { partOf(it, isFirst = true) }
@@ -80,10 +93,15 @@ internal object SpokenAmount {
     }
 
     /** Two numbers said one after the other, where either was in digits, are two separate amounts. */
-    private fun startsNewNumber(previous: Part?, part: Part): Boolean =
-        previous is Part.Value && part is Part.Value && (part.isDigits || previous.isDigits)
+    private fun startsNewNumber(
+        previous: Part?,
+        part: Part,
+    ): Boolean = previous is Part.Value && part is Part.Value && (part.isDigits || previous.isDigits)
 
-    private fun partOf(token: String, isFirst: Boolean): Part? {
+    private fun partOf(
+        token: String,
+        isFirst: Boolean,
+    ): Part? {
         val digits = token.toDoubleOrNull() ?: token.trimEnd('.').toDoubleOrNull()
         val word = NumberWords.values[token]
         val scale = NumberWords.scales[token]
@@ -118,23 +136,34 @@ internal object SpokenAmount {
     }
 
     /** "two fifty" means 250, while "twenty five" means 25 and "five hundred fifty" means 550. */
-    private fun combine(current: Double, next: Double, previous: Part?): Double {
+    private fun combine(
+        current: Double,
+        next: Double,
+        previous: Part?,
+    ): Double {
         val saidLikeHundreds = previous is Part.Value && current in SINGLE_DIGITS && next in TWO_DIGITS
         return if (saidLikeHundreds) current * HUNDRED + next else current + next
     }
 
-    private fun isNextToCurrency(tokens: List<String>, candidate: Candidate): Boolean {
+    private fun isNextToCurrency(
+        tokens: List<String>,
+        candidate: Candidate,
+    ): Boolean {
         val before = tokens.getOrNull(candidate.startIndex - 1)
         val after = tokens.getOrNull(candidate.endIndex + 1)
         return listOfNotNull(before, after).any(NumberWords::isCurrencyWord)
     }
 
-    private fun isDateOrTime(tokens: List<String>, candidate: Candidate): Boolean {
+    private fun isDateOrTime(
+        tokens: List<String>,
+        candidate: Candidate,
+    ): Boolean {
         val after = tokens.getOrNull(candidate.endIndex + 1) ?: return false
         return after in NumberWords.dateOrTimeSuffixes
     }
 
     private const val HUNDRED = 100.0
+
     @Suppress("MagicNumber")
     private val SINGLE_DIGITS = 1.0..9.0
 

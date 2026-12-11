@@ -6,17 +6,28 @@ import com.moneytrack.expense.domain.model.PaymentMethod
 import kotlin.test.Test
 
 class VoiceExpenseParserTest {
-
     private val parser = VoiceExpenseParser { INDIA_OFFSET_MILLIS }
-    private val categories = listOf(
-        "Food", "Transport", "Shopping", "Bills", "Rent", "Health",
-        "Entertainment", "Education", "Subscription", "Others",
-    )
+    private val categories =
+        listOf(
+            "Food",
+            "Transport",
+            "Shopping",
+            "Bills",
+            "Rent",
+            "Health",
+            "Entertainment",
+            "Education",
+            "Subscription",
+            "Others",
+        )
 
     // Thursday, 10 December 2026, 14:30 in India.
     private val now: Long = THURSDAY_10_DEC_2026_1430_IST
 
-    private fun parse(text: String, names: List<String> = categories) = parser.parse(text, names, now)
+    private fun parse(
+        text: String,
+        names: List<String> = categories,
+    ) = parser.parse(text, names, now)
 
     private fun daysBefore(epochMillis: Long): Int {
         val millisPerDay = 24L * 60 * 60 * 1000
