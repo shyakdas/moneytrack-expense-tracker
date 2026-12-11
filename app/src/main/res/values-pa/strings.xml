@@ -271,7 +271,7 @@
     <string name="transaction_pulse_less">ਪਿਛਲੇ ਮਹੀਨੇ ਨਾਲੋਂ %1$d%% ਘੱਟ</string>
     <string name="transaction_pulse_more">ਪਿਛਲੇ ਮਹੀਨੇ ਨਾਲੋਂ %1$d%% ਵੱਧ</string>
     <string name="transaction_pulse_other">ਹੋਰ</string>
-    <string name="a11y_category_share">%1$s, %2$d ਪ੍ਰਤੀਸ਼ਤ, %3$s</string>
+    <string name="a11y_category_share">%1$s, %2$s, %3$s</string>
     <string name="a11y_filter_by">ਸਿਰਫ਼ %1$s ਦਿਖਾਓ</string>
     <string name="transaction_today">ਅੱਜ</string>
     <string name="transaction_yesterday">ਕੱਲ੍ਹ</string>

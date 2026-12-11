@@ -276,7 +276,7 @@
     <string name="transaction_pulse_less">На %1$d%% меньше, чем в прошлом месяце</string>
     <string name="transaction_pulse_more">На %1$d%% больше, чем в прошлом месяце</string>
     <string name="transaction_pulse_other">Другое</string>
-    <string name="a11y_category_share">%1$s, %2$d процентов, %3$s</string>
+    <string name="a11y_category_share">%1$s, %2$s, %3$s</string>
     <string name="a11y_filter_by">Показать только %1$s</string>
     <string name="transaction_today">Сегодня</string>
     <string name="transaction_yesterday">Вчера</string>

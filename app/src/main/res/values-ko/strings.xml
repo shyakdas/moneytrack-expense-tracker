@@ -261,7 +261,7 @@
     <string name="transaction_pulse_less">지난달보다 %1$d%% 적음</string>
     <string name="transaction_pulse_more">지난달보다 %1$d%% 많음</string>
     <string name="transaction_pulse_other">기타</string>
-    <string name="a11y_category_share">%1$s, %2$d퍼센트, %3$s</string>
+    <string name="a11y_category_share">%1$s, %2$s, %3$s</string>
     <string name="a11y_filter_by">%1$s만 보기</string>
     <string name="transaction_today">오늘</string>
     <string name="transaction_yesterday">어제</string>

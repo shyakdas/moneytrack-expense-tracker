@@ -286,7 +286,7 @@
     <string name="transaction_pulse_less">أقل بنسبة %1$d%% من الشهر الماضي</string>
     <string name="transaction_pulse_more">أكثر بنسبة %1$d%% من الشهر الماضي</string>
     <string name="transaction_pulse_other">أخرى</string>
-    <string name="a11y_category_share">%1$s، %2$d بالمئة، %3$s</string>
+    <string name="a11y_category_share">%1$s، %2$s، %3$s</string>
     <string name="a11y_filter_by">عرض %1$s فقط</string>
     <string name="transaction_today">اليوم</string>
     <string name="transaction_yesterday">أمس</string>
