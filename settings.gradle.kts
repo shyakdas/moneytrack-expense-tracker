@@ -23,5 +23,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "MoneyTrack"
 include(":app")
+include(":shared")
+include(":webApp")
 include(":DesignSystem")
 project(":DesignSystem").projectDir = file("designsystem")

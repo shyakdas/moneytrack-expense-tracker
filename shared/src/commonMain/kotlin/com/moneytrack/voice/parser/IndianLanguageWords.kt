@@ -3,7 +3,6 @@
 package com.moneytrack.voice.parser
 
 import com.moneytrack.expense.domain.model.PaymentMethod
-import java.util.Calendar
 
 /**
  * Voice words in Marathi, Telugu, Tamil, Gujarati, Urdu, Malayalam, Odia, Punjabi and Assamese. English, Hindi,
@@ -114,12 +113,12 @@ internal object IndianLanguageWords {
     )
 
     val weekdays: Map<Int, List<String>> = mapOf(
-        Calendar.TUESDAY to listOf("मंगळवार", "మంగళవారం", "செவ்வாய்", "મંગળવાર", "منگل", "ചൊവ്വ"),
-        Calendar.MONDAY to listOf("సోమవారం", "திங்கள்", "સોમવાર", "پیر", "തിങ്കൾ"),
-        Calendar.WEDNESDAY to listOf("బుధవారం", "புதன்", "બુધવાર", "بدھ", "ബുധൻ"),
-        Calendar.THURSDAY to listOf("గురువారం", "வியாழன்", "ગુરુવાર", "جمعرات", "വ്യാഴം"),
-        Calendar.FRIDAY to listOf("శుక్రవారం", "வெள்ளி", "શુક્રવાર", "جمعہ", "വെള്ളി"),
-        Calendar.SATURDAY to listOf("శనివారం", "சனி", "શનિવાર", "سنیچر", "ശനി"),
-        Calendar.SUNDAY to listOf("ఆదివారం", "ஞாயிறு", "રવિવાર", "اتوار", "ഞായർ"),
+        Weekday.TUESDAY to listOf("मंगळवार", "మంగళవారం", "செவ்வாய்", "મંગળવાર", "منگل", "ചൊവ്വ"),
+        Weekday.MONDAY to listOf("సోమవారం", "திங்கள்", "સોમવાર", "پیر", "തിങ്കൾ"),
+        Weekday.WEDNESDAY to listOf("బుధవారం", "புதன்", "બુધવાર", "بدھ", "ബുധൻ"),
+        Weekday.THURSDAY to listOf("గురువారం", "வியாழன்", "ગુરુવાર", "جمعرات", "വ്യാഴം"),
+        Weekday.FRIDAY to listOf("శుక్రవారం", "வெள்ளி", "શુક્રવાર", "جمعہ", "വെള്ളി"),
+        Weekday.SATURDAY to listOf("శనివారం", "சனி", "શનિવાર", "سنیچر", "ശനി"),
+        Weekday.SUNDAY to listOf("ఆదివారం", "ஞாயிறு", "રવિવાર", "اتوار", "ഞായർ"),
     )
 }

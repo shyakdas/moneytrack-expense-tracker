@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 shyakdas -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MoneyTrack – say an expense</title>
+    <style>
+        :root { color-scheme: light dark; --accent: #5b5bd6; }
+        body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem 1rem; display: flex; justify-content: center; }
+        main { max-width: 34rem; width: 100%; }
+        h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+        p.lead { margin: 0 0 1.5rem; opacity: .75; }
+        label { display: block; font-weight: 600; margin-bottom: .5rem; }
+        input { width: 100%; box-sizing: border-box; font-size: 1.1rem; padding: .8rem 1rem;
+                border-radius: 12px; border: 1px solid #8886; }
+        input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+        dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin-top: 1.5rem;
+             padding: 1rem 1.25rem; border-radius: 16px; background: #8881; }
+        dt { opacity: .7; }
+        dd { margin: 0; font-weight: 600; }
+        .examples button { margin: .75rem .5rem 0 0; padding: .4rem .8rem; border-radius: 999px;
+                           border: 1px solid #8886; background: none; font: inherit; cursor: pointer; }
+        @media (prefers-reduced-motion: no-preference) { dl { transition: opacity .2s ease; } }
+    </style>
+</head>
+<body>
+<main>
+    <h1>MoneyTrack</h1>
+    <p class="lead">Type an expense the way you would say it, in any of 23 languages.</p>
+    <label for="sentence">Your expense</label>
+    <input id="sentence" autocomplete="off" placeholder="spent 250 on lunch via GPay yesterday" disabled>
+    <div class="examples" aria-label="Examples">
+        <button type="button">spent 250 on lunch via GPay yesterday</button>
+        <button type="button">सिगरेट पर 50 रुपये नकद</button>
+        <button type="button">ayer gasté 30 euros en comida</button>
+        <button type="button">昨天午饭花了三十五块</button>
+    </div>
+    <dl id="result" aria-live="polite"></dl>
+</main>
+<script>
+    const labels = { language: "Language", amount: "Amount", category: "Category", newCategory: "New category",
+                     payment: "Paid with", date: "Date", uncertain: "Check the amount" };
+    const input = document.getElementById("sentence");
+    const result = document.getElementById("result");
+    function show(text) {
+        result.replaceChildren();
+        if (!text.trim() || !globalThis.moneytrackParse) return;
+        for (const line of globalThis.moneytrackParse(text).split("\n")) {
+            const [key, ...rest] = line.split("=");
+            const value = rest.join("=");
+            if (!value || (key === "uncertain" && value === "false")) continue;
+            const dt = document.createElement("dt"); dt.textContent = labels[key] || key;
+            const dd = document.createElement("dd"); dd.textContent = key === "uncertain" ? "Yes" : value;
+            result.append(dt, dd);
+        }
+    }
+    input.addEventListener("input", () => show(input.value));
+    document.querySelectorAll(".examples button").forEach((button) =>
+        button.addEventListener("click", () => { input.value = button.textContent; show(input.value); input.focus(); }));
+    addEventListener("moneytrack-ready", () => { input.disabled = false; show(input.value); });
+</script>
+<script src="moneytrack.js"></script>
+</body>
+</html>

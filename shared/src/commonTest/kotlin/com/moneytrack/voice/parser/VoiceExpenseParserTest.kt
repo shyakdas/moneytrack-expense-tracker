@@ -3,28 +3,18 @@
 package com.moneytrack.voice.parser
 
 import com.moneytrack.expense.domain.model.PaymentMethod
-import java.util.Calendar
-import java.util.TimeZone
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
 
 class VoiceExpenseParserTest {
 
-    private val timeZone = TimeZone.getTimeZone("Asia/Kolkata")
-    private val parser = VoiceExpenseParser(timeZone)
+    private val parser = VoiceExpenseParser { INDIA_OFFSET_MILLIS }
     private val categories = listOf(
         "Food", "Transport", "Shopping", "Bills", "Rent", "Health",
         "Entertainment", "Education", "Subscription", "Others",
     )
 
     // Thursday, 10 December 2026, 14:30 in India.
-    private val now: Long = Calendar.getInstance(timeZone).apply {
-        clear()
-        set(2026, Calendar.DECEMBER, 10, 14, 30)
-    }.timeInMillis
+    private val now: Long = THURSDAY_10_DEC_2026_1430_IST
 
     private fun parse(text: String, names: List<String> = categories) = parser.parse(text, names, now)
 

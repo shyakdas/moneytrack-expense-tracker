@@ -3,7 +3,6 @@
 package com.moneytrack.voice.parser
 
 import com.moneytrack.expense.domain.model.PaymentMethod
-import java.util.Calendar
 
 /**
  * Words that point to a category, a payment method or a day. English, Hindi (in both scripts), Bengali and
@@ -128,12 +127,12 @@ internal object VoiceKeywords {
     )
 
     private val baseWeekdays: List<Pair<Int, List<String>>> = listOf(
-        Calendar.MONDAY to listOf("monday", "somvar", "सोमवार", "সোমবার", "ಸೋಮವಾರ"),
-        Calendar.TUESDAY to listOf("tuesday", "mangalvar", "मंगलवार", "মঙ্গলবার", "ಮಂಗಳವಾರ"),
-        Calendar.WEDNESDAY to listOf("wednesday", "budhvar", "बुधवार", "বুধবার", "ಬುಧವಾರ"),
-        Calendar.THURSDAY to listOf("thursday", "guruvar", "गुरुवार", "বৃহস্পতিবার", "ಗುರುವಾರ"),
-        Calendar.FRIDAY to listOf("friday", "shukravar", "शुक्रवार", "শুক্রবার", "ಶುಕ್ರವಾರ"),
-        Calendar.SATURDAY to listOf("saturday", "shanivar", "शनिवार", "শনিবার", "ಶನಿವಾರ"),
-        Calendar.SUNDAY to listOf("sunday", "ravivar", "रविवार", "রবিবার", "ಭಾನುವಾರ"),
+        Weekday.MONDAY to listOf("monday", "somvar", "सोमवार", "সোমবার", "ಸೋಮವಾರ"),
+        Weekday.TUESDAY to listOf("tuesday", "mangalvar", "मंगलवार", "মঙ্গলবার", "ಮಂಗಳವಾರ"),
+        Weekday.WEDNESDAY to listOf("wednesday", "budhvar", "बुधवार", "বুধবার", "ಬುಧವಾರ"),
+        Weekday.THURSDAY to listOf("thursday", "guruvar", "गुरुवार", "বৃহস্পতিবার", "ಗುರುವಾರ"),
+        Weekday.FRIDAY to listOf("friday", "shukravar", "शुक्रवार", "শুক্রবার", "ಶುಕ್ರವಾರ"),
+        Weekday.SATURDAY to listOf("saturday", "shanivar", "शनिवार", "শনিবার", "ಶನಿವಾರ"),
+        Weekday.SUNDAY to listOf("sunday", "ravivar", "रविवार", "রবিবার", "ಭಾನುವಾರ"),
     )
 }

@@ -8,6 +8,10 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
 
+    // Kotlin Multiplatform: shared code for Android, iOS and the web
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
+
     // Zero style debates, consistent diffs, fast PR reviews
     alias(libs.plugins.ktlint) apply false
 
