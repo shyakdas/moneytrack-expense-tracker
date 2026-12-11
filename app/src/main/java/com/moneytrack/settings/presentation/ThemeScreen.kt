@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -173,8 +175,12 @@ private fun ThemePreviewCard(
     val colors = AppTheme.colors
     val lift by animateFloatAsState(if (selected) 1f else 0f, MotionTokens.pressSpring(), label = "themeLift")
     val shape = RoundedCornerShape(20.dp)
+    // The whole card, preview and label together, is one radio button, so TalkBack reads
+    // "Dark, selected, radio button" and a tap on the label works too.
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .tactileClickable(haptic = HapticKind.Select, role = Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -194,8 +200,7 @@ private fun ThemePreviewCard(
                     shape = shape,
                 )
                 .padding(4.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .tactileClickable(haptic = HapticKind.Select, role = Role.RadioButton, onClick = onClick),
+                .clip(RoundedCornerShape(16.dp)),
         ) {
             when (option.themeMode) {
                 AppThemeMode.LIGHT -> MiniPhone(dark = false)

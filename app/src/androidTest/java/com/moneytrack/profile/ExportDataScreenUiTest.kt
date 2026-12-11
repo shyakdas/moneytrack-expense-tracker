@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.moneytrack.profile.presentation.ExportDataActions
 import com.moneytrack.profile.presentation.ExportDataScreen
@@ -40,12 +41,9 @@ class ExportDataScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("What you get").assertIsDisplayed()
-        composeRule.onNodeWithText("All transactions").assertIsDisplayed()
-        composeRule.onNodeWithText("Time range").assertIsDisplayed()
-        composeRule.onNodeWithText("Last 30 days").assertIsDisplayed()
-        composeRule.onNodeWithText("File format").assertIsDisplayed()
-        composeRule.onNodeWithText("CSV").assertIsDisplayed()
+        listOf("What you get", "All transactions", "Time range", "Last 30 days", "File format", "CSV")
+            .forEach { text -> composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed() }
+        // The Export button sits in the bottom bar, outside the scrolling content.
         composeRule.onNodeWithText("Export").assertIsDisplayed()
     }
 
@@ -68,8 +66,8 @@ class ExportDataScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Last 30 days").performClick()
-        composeRule.onNodeWithText("Last 90 days").performClick()
+        composeRule.onNodeWithText("Last 30 days").performScrollTo().performClick()
+        composeRule.onNodeWithText("Last 90 days").performScrollTo().performClick()
 
         assertEquals(ExportDateRange.LAST_90_DAYS, selectedDateRange)
     }
