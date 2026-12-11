@@ -2,6 +2,7 @@
 
 package com.moneytrack.voice
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -34,9 +35,15 @@ class VoiceExpenseTileService : TileService() {
             )
             startActivityAndCollapse(pendingIntent)
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
+            startActivityAndCollapseBeforeAndroid14(intent)
         }
+    }
+
+    /** Android 13 and older only have the Intent version; Android 14+ uses the PendingIntent one above. */
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    @Suppress("DEPRECATION")
+    private fun startActivityAndCollapseBeforeAndroid14(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 
     private companion object {
