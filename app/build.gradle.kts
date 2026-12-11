@@ -52,6 +52,11 @@ android {
         }
     }
 
+    androidResources {
+        // Lists the app's translations so Android 13+ shows them in the per-app language setting.
+        generateLocaleConfig = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

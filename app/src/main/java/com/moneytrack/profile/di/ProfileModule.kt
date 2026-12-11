@@ -2,7 +2,9 @@
 
 package com.moneytrack.profile.di
 
+import com.moneytrack.profile.data.local.ProfilePhotoStore
 import com.moneytrack.profile.data.repository.ProfileRepositoryImpl
+import com.moneytrack.profile.domain.repository.ProfilePhotoRepository
 import com.moneytrack.profile.domain.repository.ProfileRepository
 import dagger.Binds
 import dagger.Module
@@ -19,4 +21,10 @@ abstract class ProfileModule {
     abstract fun bindProfileRepository(
         impl: ProfileRepositoryImpl,
     ): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProfilePhotoRepository(
+        impl: ProfilePhotoStore,
+    ): ProfilePhotoRepository
 }

@@ -4,7 +4,9 @@
 
 package com.moneytrack.profile.presentation
 
+import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -17,6 +19,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,20 +30,35 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moneytrack.R
+import com.moneytrack.profile.domain.repository.ProfilePhoto
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import ui.motion.HapticKind
 import ui.motion.isMotionReduced
 import ui.motion.tactileClickable
@@ -51,8 +69,9 @@ import ui.theme.AppTheme
  * a small pop whenever the name changes, so the name sheet feels live while you type.
  */
 @Composable
-internal fun ProfileAvatar(name: String, size: Dp = 52.dp) {
+internal fun ProfileAvatar(name: String, size: Dp = 52.dp, photo: ProfilePhoto? = null) {
     val colors = AppTheme.colors
+    val photoBitmap = rememberProfilePhoto(photo)
     val spin = if (isMotionReduced()) {
         0f
     } else {
@@ -78,25 +97,111 @@ internal fun ProfileAvatar(name: String, size: Dp = 52.dp) {
         Box(
             modifier = Modifier
                 .size(size * 0.82f)
+                .clip(CircleShape)
                 .background(colors.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            AnimatedContent(
-                targetState = name.trim().take(1).uppercase().ifEmpty { "?" },
-                transitionSpec = { (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut()) },
-                label = "avatarInitial",
-            ) { initial ->
-                Text(
-                    text = initial,
-                    style = AppTheme.typography.headlineMedium.copy(
-                        brush = colors.primaryGradient,
-                        fontSize = (size.value * 0.38f).sp,
-                    ),
-                )
+            Crossfade(targetState = photoBitmap, label = "avatarPhoto") { bitmap ->
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    AvatarInitial(name = name, size = size)
+                }
             }
         }
     }
 }
+
+@Composable
+private fun AvatarInitial(name: String, size: Dp) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        AnimatedContent(
+            targetState = name.trim().take(1).uppercase().ifEmpty { "?" },
+            transitionSpec = { (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut()) },
+            label = "avatarInitial",
+        ) { initial ->
+            Text(
+                text = initial,
+                style = AppTheme.typography.headlineMedium.copy(
+                    brush = AppTheme.colors.primaryGradient,
+                    fontSize = (size.value * 0.38f).sp,
+                ),
+            )
+        }
+    }
+}
+
+/** Reads the saved photo off the main thread; a new version (a fresh save) reloads it. */
+@Composable
+private fun rememberProfilePhoto(photo: ProfilePhoto?): ImageBitmap? {
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, photo?.path, photo?.version) {
+        value = photo?.let {
+            withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(it.path)?.asImageBitmap() }.getOrNull()
+            }
+        }
+    }
+    return bitmap
+}
+
+/**
+ * The big avatar on the profile screen. Tapping it opens the photo options; a small camera badge
+ * shows that it can be changed, and a spinner shows while a new photo is being saved.
+ */
+@Composable
+internal fun ProfilePhotoButton(
+    name: String,
+    photo: ProfilePhoto?,
+    isSaving: Boolean,
+    onClick: () -> Unit,
+) {
+    val actionLabel = stringResource(id = R.string.profile_photo_change)
+    val stateLabel = stringResource(
+        id = if (photo != null) R.string.profile_photo_state_set else R.string.profile_photo_state_empty,
+    )
+    Box(
+        modifier = Modifier
+            .size(PHOTO_BUTTON_SIZE)
+            .clip(CircleShape)
+            .tactileClickable(haptic = HapticKind.Tap, shape = CircleShape, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = actionLabel
+                stateDescription = stateLabel
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        ProfileAvatar(name = name, size = PHOTO_BUTTON_SIZE, photo = photo)
+        if (isSaving) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(PHOTO_BUTTON_SIZE * 0.4f),
+                color = AppTheme.colors.primary,
+                strokeWidth = 3.dp,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(30.dp)
+                .background(AppTheme.colors.primary, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.PhotoCamera,
+                contentDescription = null,
+                tint = AppTheme.colors.onPrimary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
+private val PHOTO_BUTTON_SIZE = 96.dp
 
 /** Small "Edit name" pill under the avatar. */
 @Composable

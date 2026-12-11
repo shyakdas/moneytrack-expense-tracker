@@ -21,6 +21,7 @@ private const val EXPENSE_ATTACHMENT_CACHE_DIR = "expense_attachments"
 class LocalAppDataResetter @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val database: MoneyTrackDatabase,
+    private val profilePhotoStore: ProfilePhotoStore,
 ) {
     suspend fun clearAllLocalData() {
         withContext(Dispatchers.IO) {
@@ -36,6 +37,7 @@ class LocalAppDataResetter @Inject constructor(
 
             database.clearAllTables()
             clearExpenseAttachmentCache()
+            profilePhotoStore.removePhoto()
             releasePersistedUriPermissions()
 
             // Clear DataStore last so app entry state flips only after the local wipe is complete.
