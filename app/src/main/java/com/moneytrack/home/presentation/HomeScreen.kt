@@ -158,8 +158,6 @@ private fun HomeContent(
                 )
             },
         )
-            },
-        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
