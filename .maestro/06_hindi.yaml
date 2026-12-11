@@ -1,0 +1,12 @@
+# Copyright (c) 2026 shyakdas
+# Runs only after the workflow switches the app to Hindi (adb set-app-locales). The tabs speak Hindi.
+appId: com.moneytrack.dev
+tags:
+  - hindi
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "होम"
+    timeout: 15000
+- assertVisible: "प्रोफ़ाइल"
+- assertVisible: "खर्च जोड़ें"

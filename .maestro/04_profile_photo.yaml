@@ -1,0 +1,12 @@
+# Copyright (c) 2026 shyakdas
+# Profile photo options are reachable by their screen-reader label and close cleanly.
+appId: com.moneytrack.dev
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Profile"
+- tapOn: "Change profile photo"
+- assertVisible: "Take a photo"
+- assertVisible: "Choose from gallery"
+- assertNotVisible: "Remove photo"
+- back
+- assertNotVisible: "Take a photo"

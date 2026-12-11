@@ -1,0 +1,10 @@
+# Copyright (c) 2026 shyakdas
+# First run: onboarding, skipping the PIN, and landing on Home with the three tabs.
+appId: com.moneytrack.dev
+tags:
+  - smoke
+---
+- runFlow: subflows/start_fresh.yaml
+- assertVisible: "Home"
+- assertVisible: "Activity"
+- assertVisible: "Profile"

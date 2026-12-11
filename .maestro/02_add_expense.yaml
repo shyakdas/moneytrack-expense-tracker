@@ -1,0 +1,20 @@
+# Copyright (c) 2026 shyakdas
+# Adds an expense by hand and finds it on the Activity screen.
+appId: com.moneytrack.dev
+tags:
+  - smoke
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Add expense"
+- assertVisible: "Save"
+- tapOn: "Amount"
+- inputText: "250"
+- hideKeyboard
+- tapOn: "Food"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Activity"
+    timeout: 10000
+- tapOn: "Activity"
+- assertVisible: "Food"
+- assertVisible: "Today"
