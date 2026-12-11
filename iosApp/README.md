@@ -5,7 +5,8 @@ voice expense parser understands the same 23 languages as the Android app.
 
 ## Run it
 
-You need a Mac with Xcode 16 or newer and JDK 21.
+You need an Apple Silicon Mac with Xcode 16 or newer and JDK 21 (the shared framework is built for
+Apple Silicon simulators and real iPhones, not Intel simulators).
 
 ```bash
 brew install xcodegen
