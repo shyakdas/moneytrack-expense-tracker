@@ -42,4 +42,30 @@ class DeviceCountryProviderTest {
 
         assertEquals(DEFAULT_COUNTRY_CODE, countryCode)
     }
+
+    @Test
+    fun `time zone country wins over network, so emulators and roaming keep the home currency`() {
+        val countryCode = resolveCountryCode(
+            configCountry = "US",
+            localeCountry = "US",
+            networkCountry = "US",
+            simCountry = "US",
+            timeZoneCountry = "IN",
+        )
+
+        assertEquals("IN", countryCode)
+    }
+
+    @Test
+    fun `non-country time zones such as UTC fall back to the SIM`() {
+        val countryCode = resolveCountryCode(
+            configCountry = "",
+            localeCountry = "",
+            networkCountry = "FR",
+            simCountry = "DE",
+            timeZoneCountry = "001",
+        )
+
+        assertEquals("DE", countryCode)
+    }
 }

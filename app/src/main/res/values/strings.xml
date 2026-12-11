@@ -40,14 +40,16 @@
     <string name="home_placeholder_title">Welcome to MoneyTrack</string>
     <string name="home_placeholder_subtitle">Home screen integration is next.</string>
     <string name="home_empty_transactions_desc">Add an expense to see recent transactions.</string>
-    <string name="home_budget_sheet_title">Set your monthly budget</string>
-    <string name="home_budget_sheet_subtitle">Choose a month and set your spending target.</string>
-    <string name="home_budget_sheet_month_label">Month</string>
+    <string name="home_budget_sheet_title">Monthly budget</string>
+    <string name="home_budget_sheet_subtitle">How much do you want to spend in %1$s?</string>
     <string name="home_budget_sheet_repeat_title">Repeat every month</string>
     <string name="home_budget_sheet_repeat_subtitle">We’ll set this as your monthly budget</string>
     <string name="home_budget_sheet_save">Save Budget</string>
-    <string name="home_budget_sheet_amount_hint">Budget amount</string>
-    <string name="home_notification_sheet_title">Stay on track with smart reminders</string>
+    <string name="home_budget_sheet_amount_hint">Type an amount or pick one below</string>
+    <string name="home_budget_sheet_per_day">That\'s about %1$s a day</string>
+    <string name="home_notification_sheet_title">A gentle nudge, right on time</string>
+    <string name="home_notification_preview_time">now</string>
+    <string name="home_notification_preview_text">Spent anything today? Log it in 5 seconds.</string>
     <string name="home_notification_sheet_enable">Allow notifications</string>
     <string name="home_notification_sheet_not_now">Not now</string>
     <string name="expense_back_content_desc">Back</string>
@@ -121,14 +123,7 @@
     <string name="settings_security_biometric">Biometric</string>
     <string name="settings_security_none">Off</string>
     <string name="about_summary">A privacy-first expense tracker for daily logging and clear monthly budgeting.</string>
-    <string name="about_version_title">Version</string>
-    <string name="about_version_desc">You are using MoneyTrack version %1$s.</string>
-    <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_desc">MoneyTrack is designed to keep your financial information private and easy to understand.</string>
-    <string name="about_storage_title">Data on your device</string>
-    <string name="about_storage_desc">Your expenses, budget, profile name, and settings stay on your device unless you explicitly export them.</string>
-    <string name="about_reminders_title">Helpful reminders</string>
-    <string name="about_reminders_desc">Optional reminders help you log expenses consistently so your reports and budget stay accurate.</string>
+    <string name="about_privacy_desc">What stays on your phone and what we never collect</string>
 
     <plurals name="pin_mismatch_error_with_attempts">
         <item quantity="one">PIN didn\'t match. %1$d attempt left.</item>
@@ -141,8 +136,8 @@
     </plurals>
 
     <plurals name="home_notification_sheet_desc">
-        <item quantity="one">Allow notifications so MoneyTrack can remind you to log expenses. We send %1$d reminder daily by default, and you can change both count and message later in Settings.</item>
-        <item quantity="other">Allow notifications so MoneyTrack can remind you to log expenses. We send %1$d reminders daily by default, and you can change both count and message later in Settings.</item>
+        <item quantity="one">We\'ll remind you %1$d time a day to log what you spent. Change it anytime in Settings.</item>
+        <item quantity="other">We\'ll remind you %1$d times a day to log what you spent. Change it anytime in Settings.</item>
     </plurals>
 
     <!-- Calm redesign -->
@@ -154,6 +149,9 @@
     <string name="home_header_over">%1$s over budget. Time to slow down</string>
     <string name="home_header_spent">%1$s spent so far this month</string>
     <string name="home_header_past">Looking back: %1$s spent</string>
+    <string name="home_pace_on_track">On track</string>
+    <string name="home_pace_fast">Spending fast</string>
+    <string name="home_pace_over">Over budget</string>
     <string name="home_header_fresh">A fresh month. Add your first expense</string>
     <string name="home_left_to_spend">Left to spend in %1$s</string>
     <string name="home_over_budget">Over budget in %1$s</string>
@@ -200,4 +198,36 @@
         <item quantity="one">After %1$d month</item>
         <item quantity="other">After %1$d months</item>
     </plurals>
+
+    <!-- About and privacy policy -->
+    <string name="about_version_pill">Version %1$s</string>
+    <string name="about_promise_device">Stays on your phone</string>
+    <string name="about_promise_account">No account needed</string>
+    <string name="about_promise_ads">No ads, ever</string>
+    <string name="about_privacy_policy">Privacy policy</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_source_code_desc">MoneyTrack is open source on GitHub</string>
+    <string name="about_support">Report a problem</string>
+    <string name="about_support_desc">Tell us what went wrong or what you would like</string>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_effective_date">Effective 12 December 2026</string>
+    <string name="privacy_intro">MoneyTrack keeps your expenses, budgets and notes on your phone. This policy explains what the app stores, the limited usage data it sends to improve the app, and the choices you have.</string>
+    <string name="privacy_local_title">Information kept on your phone</string>
+    <string name="privacy_local_body">MoneyTrack stores the expenses and income you add (amounts, categories, notes, dates and any receipt photos you attach), your monthly budgets, your profile name, reminder settings and app preferences in private app storage on your phone. If you set an app lock PIN, only a one-way hash of it is stored. MoneyTrack does not need an account and has no server that holds your records.</string>
+    <string name="privacy_permissions_title">Permissions</string>
+    <string name="privacy_permissions_body">Notifications: used only to show the expense reminders you choose. You can turn them off in the app or in your phone settings.\n\nAlarms and start-up: used to deliver reminders at the right time and to set them again after your phone restarts.\n\nCamera: when you attach a receipt, MoneyTrack opens your phone\'s camera app. The photo is saved only inside MoneyTrack.\n\nBiometrics: if you choose fingerprint or face unlock, your phone checks it. MoneyTrack never sees your biometric data.</string>
+    <string name="privacy_collection_title">Usage statistics</string>
+    <string name="privacy_collection_body">MoneyTrack uses Google Firebase Analytics to understand how the app is used, for example which screens are opened, app opens and updates, and basic device details such as model, operating system, app version, language and approximate country. This is linked to a random app installation ID, not to your name or email.\n\nIt never includes your amounts, categories, notes, budgets, receipt photos or profile name. MoneyTrack also reads Firebase Remote Config to switch features on or off. MoneyTrack does not sell personal information, show ads or use data for advertising.</string>
+    <string name="privacy_export_title">Exports</string>
+    <string name="privacy_export_body">When you export your data, MoneyTrack creates a CSV file and hands it to the app you pick. From then on that copy is controlled by you and the app you shared it with.</string>
+    <string name="privacy_retention_title">Keeping and deleting data</string>
+    <string name="privacy_retention_body">Your records stay on your phone until you delete them, use Clear all data in Profile, or uninstall the app. Usage statistics are kept by Google for up to 14 months and then deleted.</string>
+    <string name="privacy_security_title">Backups and security</string>
+    <string name="privacy_security_body">Data lives in Android\'s private app storage. If Android backup is turned on for your Google account, MoneyTrack\'s data can be included so it can be restored on a new phone. You can manage or delete that backup in your Google account settings. An app lock adds a PIN or biometric check when the app opens.</string>
+    <string name="privacy_children_title">Children</string>
+    <string name="privacy_children_body">MoneyTrack is not directed at children and does not knowingly collect personal information from children.</string>
+    <string name="privacy_changes_title">Changes to this policy</string>
+    <string name="privacy_changes_body">This policy will be updated when MoneyTrack\'s features or data practices change. The date at the top shows the latest version.</string>
+    <string name="privacy_view_online">View policy online</string>
+    <string name="privacy_contact">Privacy questions and support</string>
 </resources>

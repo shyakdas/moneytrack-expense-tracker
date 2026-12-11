@@ -31,6 +31,7 @@ import com.moneytrack.profile.presentation.ExportDataRoute
 import com.moneytrack.pinsetup.presentation.PinSetupRoute
 import com.moneytrack.profile.presentation.ProfileRoute
 import com.moneytrack.settings.presentation.AboutRoute
+import com.moneytrack.settings.presentation.PrivacyPolicyScreen
 import com.moneytrack.settings.presentation.CurrencyRoute
 import com.moneytrack.settings.presentation.NotificationRoute
 import com.moneytrack.settings.presentation.SecurityRoute
@@ -263,6 +264,19 @@ fun AppNavHost(
 
         composable(AppDestination.About.route) {
             AboutRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onPrivacyPolicyClick = {
+                    navController.navigate(AppDestination.PrivacyPolicy.route) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable(AppDestination.PrivacyPolicy.route) {
+            PrivacyPolicyScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },

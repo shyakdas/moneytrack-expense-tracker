@@ -4,7 +4,6 @@
 
 package com.moneytrack.home.presentation
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -41,20 +40,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.moneytrack.common.ui.MainTabScaffold
 import com.moneytrack.common.ui.SwipeToDeleteRow
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import ui.components.calm.AnimatedNumberText
@@ -306,8 +301,13 @@ private fun BudgetSummaryCard(
             value = left,
             text = uiState.accountBalanceText,
             format = remember(uiState.accountBalanceText) { formatLike(uiState.accountBalanceText) },
-            style = AppTheme.typography.headlineLarge,
-            color = if (isOver) AppTheme.colors.error else AppTheme.colors.onSurface,
+            // Same blue-violet gradient as the header amount; red when over budget.
+            style = if (isOver) {
+                AppTheme.typography.headlineLarge
+            } else {
+                AppTheme.typography.headlineLarge.copy(brush = AppTheme.colors.primaryGradient)
+            },
+            color = if (isOver) AppTheme.colors.error else Color.Unspecified,
         )
         Spacer(modifier = Modifier.height(8.dp))
         CalmProgressBar(
@@ -432,78 +432,6 @@ private fun lastSevenDayInitials(): List<String> {
         label
     }
 }
-
-/**
- * Home header: today's date, then one line that tells you something useful right now
- * (daily allowance to stay on budget, how far over you are, or what you've spent),
- * with the amount picked out in the brand gradient.
- */
-@Composable
-private fun HomeHeader(
-    uiState: HomeUiState,
-    today: Calendar,
-    trailing: @Composable () -> Unit,
-) {
-    val colors = AppTheme.colors
-    val dateLabel = remember(today) {
-        SimpleDateFormat("EEEE, d MMM", Locale.getDefault()).format(today.time)
-    }
-    val format = remember(uiState.accountBalanceText) { formatLike(uiState.accountBalanceText) }
-    val isCurrentMonth = uiState.selectedMonth.year == today.get(Calendar.YEAR) &&
-        uiState.selectedMonth.monthIndex == today.get(Calendar.MONTH)
-    val budget = uiState.budgetAmount ?: 0.0
-    val left = budget - uiState.expensesAmount
-    val daysLeft = today.getActualMaximum(Calendar.DAY_OF_MONTH) - today.get(Calendar.DAY_OF_MONTH) + 1
-    val insight = when {
-        !isCurrentMonth -> HeaderInsight(AppR.string.home_header_past, uiState.expensesText)
-        uiState.hasBudget && budget > 0 && left < 0 -> HeaderInsight(AppR.string.home_header_over, format(-left))
-        uiState.hasBudget && budget > 0 -> HeaderInsight(AppR.string.home_header_per_day, format(left / daysLeft))
-        uiState.expensesAmount > 0 -> HeaderInsight(AppR.string.home_header_spent, uiState.expensesText)
-        else -> HeaderInsight(AppR.string.home_header_fresh, null)
-    }
-    val template = if (insight.amount != null) {
-        stringResource(insight.text, AMOUNT_TOKEN)
-    } else {
-        stringResource(insight.text)
-    }
-    val highlight = SpanStyle(brush = colors.primaryGradient, fontWeight = FontWeight.Medium)
-    val title = remember(template, insight.amount, highlight) {
-        buildAnnotatedString {
-            val at = template.indexOf(AMOUNT_TOKEN)
-            if (at < 0 || insight.amount == null) {
-                append(template)
-            } else {
-                append(template.substring(0, at))
-                withStyle(highlight) { append(insight.amount) }
-                append(template.substring(at + AMOUNT_TOKEN.length))
-            }
-        }
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(text = dateLabel, style = AppTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-            AnimatedContent(
-                targetState = title,
-                transitionSpec = {
-                    fadeIn(MotionTokens.standardTween()) togetherWith fadeOut(MotionTokens.standardTween())
-                },
-                label = "HomeHeaderInsight",
-            ) { text ->
-                Text(text = text, style = AppTheme.typography.titleLarge, color = colors.onSurface)
-            }
-        }
-        trailing()
-    }
-}
-
-private data class HeaderInsight(@StringRes val text: Int, val amount: String?)
-
-private const val AMOUNT_TOKEN = "\u0000"
 
 private const val RANGE_WEEK_LABEL = "Week"
 
