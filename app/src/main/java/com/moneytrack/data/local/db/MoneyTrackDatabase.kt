@@ -23,7 +23,7 @@ import com.moneytrack.data.local.db.entity.TransactionEntity
         CurrencyPreferenceEntity::class,
         RecurringExpenseEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class MoneyTrackDatabase : RoomDatabase() {

@@ -1,0 +1,111 @@
+// Copyright (c) 2026 shyakdas
+
+package com.moneytrack.voice.parser
+
+import com.moneytrack.expense.domain.model.PaymentMethod
+import java.util.Calendar
+
+/**
+ * Words that point to a category, a payment method or a day, in English, Hindi (in both scripts), Bengali and
+ * Kannada. Category keys are the app's default category names; a renamed or custom category still matches by
+ * its own name.
+ */
+internal object VoiceKeywords {
+
+    val categorySynonyms: Map<String, List<String>> = mapOf(
+        "food" to listOf(
+            "food", "lunch", "dinner", "breakfast", "snack", "tea", "chai", "coffee", "swiggy", "zomato",
+            "restaurant", "hotel", "groceries", "grocery", "biryani", "pizza", "burger", "khana", "nashta",
+            "खाना", "खाने", "नाश्ता", "चाय", "कॉफी", "लंच", "डिनर", "किराना", "राशन",
+            "খাবার", "চা", "কফি", "জলখাবার", "লাঞ্চ", "ডিনার", "বাজার", "রেস্টুরেন্ট",
+            "ಊಟ", "ತಿಂಡಿ", "ಚಹಾ", "ಟೀ", "ಕಾಫಿ", "ಲಂಚ್", "ಡಿನ್ನರ್", "ಹೋಟೆಲ್", "ದಿನಸಿ",
+        ),
+        "transport" to listOf(
+            "transport", "uber", "ola", "rapido", "auto", "cab", "taxi", "bus", "metro", "train", "petrol",
+            "diesel", "fuel", "parking", "flight", "toll",
+            "ऑटो", "टैक्सी", "बस", "मेट्रो", "पेट्रोल", "ट्रेन", "उबर", "ओला",
+            "অটো", "ট্যাক্সি", "বাস", "মেট্রো", "পেট্রোল", "ট্রেন", "উবের", "ওলা",
+            "ಆಟೋ", "ಬಸ್", "ಮೆಟ್ರೋ", "ಪೆಟ್ರೋಲ್", "ಟ್ಯಾಕ್ಸಿ", "ರೈಲು", "ಉಬರ್", "ಓಲಾ",
+        ),
+        "shopping" to listOf(
+            "shopping", "amazon", "flipkart", "myntra", "clothes", "shoes", "shirt", "dress",
+            "खरीदारी", "शॉपिंग", "कपड़े", "जूते",
+            "কেনাকাটা", "শপিং", "জামা", "জুতো",
+            "ಶಾಪಿಂಗ್", "ಬಟ್ಟೆ", "ಶೂ",
+        ),
+        "bills" to listOf(
+            "bill", "electricity", "recharge", "wifi", "internet", "broadband", "gas",
+            "बिल", "बिजली", "रिचार्ज",
+            "বিল", "বিদ্যুৎ", "রিচার্জ",
+            "ಬಿಲ್", "ವಿದ್ಯುತ್", "ಕರೆಂಟ್", "ರೀಚಾರ್ಜ್",
+        ),
+        "rent" to listOf("rent", "kiraya", "किराया", "ভাড়া", "ಬಾಡಿಗೆ"),
+        "health" to listOf(
+            "health", "medicine", "doctor", "hospital", "pharmacy", "chemist", "medical", "gym",
+            "दवा", "दवाई", "डॉक्टर", "अस्पताल",
+            "ওষুধ", "ডাক্তার", "হাসপাতাল",
+            "ಔಷಧಿ", "ಮಾತ್ರೆ", "ಡಾಕ್ಟರ್", "ಆಸ್ಪತ್ರೆ",
+        ),
+        "entertainment" to listOf(
+            "entertainment", "movie", "cinema", "film", "concert",
+            "फिल्म", "मूवी", "सिनेमा",
+            "সিনেমা", "মুভি",
+            "ಸಿನಿಮಾ", "ಮೂವಿ",
+        ),
+        "education" to listOf(
+            "education", "school", "college", "tuition", "course", "book", "fees", "exam",
+            "स्कूल", "किताब", "ट्यूशन", "फीस",
+            "স্কুল", "বই", "টিউশন",
+            "ಶಾಲೆ", "ಪುಸ್ತಕ", "ಟ್ಯೂಷನ್", "ಫೀಸ್",
+        ),
+        "subscription" to listOf(
+            "subscription", "netflix", "prime", "hotstar", "spotify", "youtube",
+            "सब्सक्रिप्शन", "সাবস্ক্রিপশন", "ಚಂದಾ",
+        ),
+    )
+
+    /** Checked in order, so the named apps win over the plain word UPI. */
+    val paymentMethods: List<Pair<PaymentMethod, List<String>>> = listOf(
+        PaymentMethod.GPAY to listOf(
+            "gpay", "g pay", "google pay", "googlepay", "जीपे", "गूगल पे", "গুগল পে", "জিপে", "ಗೂಗಲ್ ಪೇ", "ಜಿಪೇ",
+        ),
+        PaymentMethod.PHONEPE to listOf(
+            "phonepe", "phone pe", "phonepay", "phone pay", "फोनपे", "फ़ोनपे", "फोन पे", "ফোনপে", "ফোন পে",
+            "ಫೋನ್ಪೇ", "ಫೋನ್ ಪೇ",
+        ),
+        PaymentMethod.PAYTM to listOf("paytm", "pay tm", "पेटीएम", "পেটিএম", "ಪೇಟಿಎಂ"),
+        PaymentMethod.CARD to listOf(
+            "card", "credit card", "debit card", "कार्ड", "কার্ড", "ಕಾರ್ಡ್",
+        ),
+        PaymentMethod.CASH to listOf(
+            "cash", "nakad", "naqad", "नकद", "नक़द", "कैश", "ক্যাশ", "নগদ", "ನಗದು", "ಕ್ಯಾಶ್",
+        ),
+        PaymentMethod.UPI to listOf("upi", "यूपीआई", "ইউপিআই", "ಯುಪಿಐ"),
+    )
+
+    /** How many days back a word points to. Longer phrases come first so they win. */
+    val relativeDays: List<Pair<String, Int>> = listOf(
+        "day before yesterday" to 2,
+        "parso" to 2,
+        "parson" to 2,
+        "परसों" to 2,
+        "পরশু" to 2,
+        "ಮೊನ್ನೆ" to 2,
+        "yesterday" to 1,
+        "kal" to 1,
+        "कल" to 1,
+        "গতকাল" to 1,
+        "কাল" to 1,
+        "ನಿನ್ನೆ" to 1,
+    )
+
+    val weekdays: List<Pair<Int, List<String>>> = listOf(
+        Calendar.MONDAY to listOf("monday", "somvar", "सोमवार", "সোমবার", "ಸೋಮವಾರ"),
+        Calendar.TUESDAY to listOf("tuesday", "mangalvar", "मंगलवार", "মঙ্গলবার", "ಮಂಗಳವಾರ"),
+        Calendar.WEDNESDAY to listOf("wednesday", "budhvar", "बुधवार", "বুধবার", "ಬುಧವಾರ"),
+        Calendar.THURSDAY to listOf("thursday", "guruvar", "गुरुवार", "বৃহস্পতিবার", "ಗುರುವಾರ"),
+        Calendar.FRIDAY to listOf("friday", "shukravar", "शुक्रवार", "শুক্রবার", "ಶುಕ್ರವಾರ"),
+        Calendar.SATURDAY to listOf("saturday", "shanivar", "शनिवार", "শনিবার", "ಶನಿವಾರ"),
+        Calendar.SUNDAY to listOf("sunday", "ravivar", "रविवार", "রবিবার", "ಭಾನುವಾರ"),
+    )
+}

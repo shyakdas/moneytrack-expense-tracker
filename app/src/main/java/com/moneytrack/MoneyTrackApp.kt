@@ -6,6 +6,7 @@ import android.app.Application
 import com.moneytrack.expense.scheduler.RecurringExpenseRescheduler
 import com.moneytrack.reminder.notification.ExpenseReminderNotification
 import com.moneytrack.reminder.notification.ExpenseReminderScheduler
+import com.moneytrack.voice.VoiceShortcuts
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -20,5 +21,6 @@ class MoneyTrackApp : Application() {
         ExpenseReminderNotification.ensureChannel(this)
         ExpenseReminderScheduler.scheduleAll(this)
         recurringExpenseRescheduler.rescheduleAll(this)
+        VoiceShortcuts.publish(this)
     }
 }

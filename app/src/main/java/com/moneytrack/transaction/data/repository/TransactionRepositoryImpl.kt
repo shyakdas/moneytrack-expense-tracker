@@ -6,6 +6,7 @@ import com.moneytrack.data.local.db.dao.TransactionDao
 import com.moneytrack.data.local.db.dao.RecurringExpenseDao
 import com.moneytrack.data.local.db.entity.RecurringExpenseEntity
 import com.moneytrack.data.local.db.entity.TransactionEntity
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
 import com.moneytrack.transaction.domain.model.TransactionRecord
@@ -58,6 +59,7 @@ class TransactionRepositoryImpl @Inject constructor(
         attachmentType: String?,
         occurredAtEpochMillis: Long,
         repeatSchedule: RepeatSchedule?,
+        paymentMethod: PaymentMethod?,
     ) {
         transactionDao.updateExpenseById(
             id = id,
@@ -69,6 +71,7 @@ class TransactionRepositoryImpl @Inject constructor(
             attachmentName = attachmentName?.takeIf(String::isNotBlank),
             attachmentType = attachmentType?.takeIf(String::isNotBlank),
             occurredAtEpochMillis = occurredAtEpochMillis,
+            paymentMethod = paymentMethod?.name,
         )
 
         recurringExpenseDao.deleteBySourceTransactionId(sourceTransactionId = id)
@@ -87,6 +90,7 @@ class TransactionRepositoryImpl @Inject constructor(
                     nextRunAtEpochMillis = nextRunAtEpochMillis,
                     createdAtEpochMillis = System.currentTimeMillis(),
                     sourceTransactionId = id,
+                    paymentMethod = paymentMethod?.name,
                 ),
             )
         }
@@ -95,6 +99,8 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun deleteTransaction(id: Long) {
         transactionDao.deleteById(id)
     }
+
+    override fun observeHasPaymentMethod(): Flow<Boolean> = transactionDao.observeHasPaymentMethod()
 }
 
 private fun calculateNextRunAt(
@@ -128,6 +134,7 @@ private fun TransactionEntity.toDomain(): TransactionRecord = TransactionRecord(
     attachmentName = attachmentName,
     attachmentType = attachmentType,
     occurredAtEpochMillis = occurredAtEpochMillis,
+    paymentMethod = PaymentMethod.fromStoredValue(paymentMethod),
 )
 
 private const val EXPENSE_TYPE = "expense"

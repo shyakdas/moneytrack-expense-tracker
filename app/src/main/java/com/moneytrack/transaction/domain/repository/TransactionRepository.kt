@@ -3,8 +3,10 @@
 package com.moneytrack.transaction.domain.repository
 
 import com.moneytrack.transaction.domain.model.TransactionRecord
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatSchedule
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 interface TransactionRepository {
     fun observeTransactions(): Flow<List<TransactionRecord>>
@@ -23,6 +25,10 @@ interface TransactionRepository {
         attachmentType: String?,
         occurredAtEpochMillis: Long,
         repeatSchedule: RepeatSchedule?,
+        paymentMethod: PaymentMethod?,
     ) = Unit
     suspend fun deleteTransaction(id: Long) = Unit
+
+    /** True once any saved expense has a "Paid with" value, so the field can stay hidden until then. */
+    fun observeHasPaymentMethod(): Flow<Boolean> = flowOf(false)
 }

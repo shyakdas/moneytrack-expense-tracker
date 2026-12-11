@@ -27,4 +27,6 @@ data class RecurringExpenseEntity(
     val createdAtEpochMillis: Long,
     @ColumnInfo(name = "source_transaction_id")
     val sourceTransactionId: Long? = null,
+    @ColumnInfo(name = "payment_method")
+    val paymentMethod: String? = null,
 )

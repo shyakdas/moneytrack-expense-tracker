@@ -4,6 +4,7 @@ package com.moneytrack.data.di
 
 import android.content.Context
 import androidx.room.Room
+import com.moneytrack.data.local.db.MIGRATION_8_9
 import com.moneytrack.data.local.db.MoneyTrackDatabase
 import com.moneytrack.data.local.db.dao.BudgetDao
 import com.moneytrack.data.local.db.dao.CategoryDao
@@ -32,6 +33,7 @@ object DatabaseModule {
         MoneyTrackDatabase::class.java,
         DATABASE_NAME,
     )
+        .addMigrations(MIGRATION_8_9)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 

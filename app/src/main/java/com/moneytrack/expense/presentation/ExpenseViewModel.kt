@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.moneytrack.expense.domain.model.ExpenseSubmissionResult
 import com.moneytrack.expense.domain.model.ExpenseCategory
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
 import com.moneytrack.expense.domain.model.SubmitExpenseRequest
@@ -16,9 +17,11 @@ import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
+import com.moneytrack.voice.parser.VoiceExpenseParser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Calendar
 import javax.inject.Inject
+import kotlin.math.roundToLong
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +51,7 @@ class ExpenseViewModel @Inject constructor(
     val uiState: StateFlow<ExpenseUiState> = _uiState.asStateFlow()
     private val _events = Channel<ExpenseEvent>(capacity = Channel.BUFFERED)
     val events = _events.receiveAsFlow()
+    private val voiceParser = VoiceExpenseParser()
 
     init {
         viewModelScope.launch {
@@ -83,6 +87,12 @@ class ExpenseViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            transactionRepository.observeHasPaymentMethod().collect { hasUsedPaymentMethod ->
+                _uiState.update { state -> state.copy(hasUsedPaymentMethod = hasUsedPaymentMethod) }
+            }
+        }
+
+        viewModelScope.launch {
             observeAppCurrencyCodeUseCase().collect { currencyCode ->
                 selectedCurrencyCode.update { currencyCode }
                 _uiState.update { state ->
@@ -106,6 +116,48 @@ class ExpenseViewModel @Inject constructor(
                     category.id == categoryId
                 },
                 pendingCategoryName = null,
+            )
+        }
+    }
+
+    fun onPaymentMethodSelected(paymentMethod: PaymentMethod?) {
+        _uiState.update { state ->
+            state.copy(
+                paymentMethod = if (state.paymentMethod == paymentMethod) null else paymentMethod,
+                isPaymentMethodRowRequested = true,
+            )
+        }
+    }
+
+    fun onShowPaymentMethods() {
+        _uiState.update { state -> state.copy(isPaymentMethodRowRequested = true) }
+    }
+
+    /** Fills the form from a spoken sentence. Fields the sentence doesn't mention keep what was already there. */
+    fun onVoiceTranscript(transcript: String) {
+        val draft = voiceParser.parse(
+            transcript = transcript,
+            categoryNames = _uiState.value.categories.map(ExpenseCategory::name),
+            nowEpochMillis = System.currentTimeMillis(),
+        )
+        if (draft.note.isBlank()) return
+        draft.amount?.let { amount -> onAmountChanged(amount.roundToLong().toString()) }
+        _uiState.update { state ->
+            val category = draft.categoryName?.let { name ->
+                state.categories.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            }
+            state.copy(
+                selectedCategoryId = category?.id ?: state.selectedCategoryId,
+                selectedCategory = category ?: state.selectedCategory,
+                pendingCategoryName = if (category != null) null else state.pendingCategoryName,
+                paymentMethod = draft.paymentMethod ?: state.paymentMethod,
+                isPaymentMethodRowRequested = state.isPaymentMethodRowRequested || draft.paymentMethod != null,
+                occurredAtEpochMillis = if (draft.dateWasSpoken) {
+                    draft.occurredAtEpochMillis
+                } else {
+                    state.occurredAtEpochMillis
+                },
+                description = draft.note.take(VOICE_NOTE_MAX_LENGTH),
             )
         }
     }
@@ -146,6 +198,7 @@ class ExpenseViewModel @Inject constructor(
                     isSubmitEnabled = amountValue > DEFAULT_AMOUNT_VALUE,
                     occurredAtEpochMillis = transaction.occurredAtEpochMillis,
                     repeatSchedule = repeatSchedule?.toUi(),
+                    paymentMethod = transaction.paymentMethod,
                 )
             }
         }
@@ -246,6 +299,7 @@ class ExpenseViewModel @Inject constructor(
                 attachmentType = state.attachment?.type?.name,
                 occurredAtEpochMillis = state.occurredAtEpochMillis,
                 repeatSchedule = state.repeatSchedule?.toDomain(),
+                paymentMethod = state.paymentMethod,
             )
             _events.send(ExpenseEvent.Saved(ExpenseSubmissionResult()))
         }
@@ -272,12 +326,20 @@ data class ExpenseUiState(
     val isEditMode: Boolean = false,
     val editingExpenseId: Long? = null,
     val pendingCategoryName: String? = null,
-)
+    val paymentMethod: PaymentMethod? = null,
+    val hasUsedPaymentMethod: Boolean = false,
+    val isPaymentMethodRowRequested: Boolean = false,
+) {
+    /** The "Paid with" row stays hidden until it has been used once, or the user asks for it. */
+    val isPaymentMethodRowVisible: Boolean
+        get() = hasUsedPaymentMethod || isPaymentMethodRowRequested || paymentMethod != null
+}
 
 private const val DEFAULT_AMOUNT_VALUE = 0.0
 private const val MAX_AMOUNT_LENGTH = 9
 private const val DEFAULT_EXPENSE_CATEGORY = "Expense"
 private const val DEFAULT_ATTACHMENT_NAME = "Attachment"
+private const val VOICE_NOTE_MAX_LENGTH = 120
 
 private fun normalizeAmountInput(value: Double): String {
     val normalized = if (value % 1.0 == 0.0) {
@@ -333,6 +395,7 @@ private fun ExpenseUiState.toSubmitExpenseRequest(): SubmitExpenseRequest? {
             attachmentName = attachment?.name,
             attachmentType = attachment?.type?.name,
             repeatSchedule = repeatSchedule?.toDomain(),
+            paymentMethod = paymentMethod,
         )
     } else {
         null

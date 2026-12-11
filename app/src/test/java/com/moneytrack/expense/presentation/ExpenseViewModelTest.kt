@@ -4,6 +4,7 @@ package com.moneytrack.expense.presentation
 
 import com.moneytrack.expense.domain.model.ExpenseCategory
 import com.moneytrack.expense.domain.model.ExpenseSubmissionResult
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RecurringExpenseSchedule
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
@@ -171,6 +172,48 @@ class ExpenseViewModelTest {
         assertTrue(event is ExpenseEvent.Saved)
     }
 
+    @Test
+    fun onVoiceTranscript_fillsAmountCategoryPaymentAndNote() = runTest {
+        val expenseRepository = FakeExpenseRepository()
+        val categoryRepository = FakeCategoryRepository()
+        val viewModel = createViewModel(
+            expenseRepository = expenseRepository,
+            categoryRepository = categoryRepository,
+        )
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        categoryRepository.emitCategories(listOf(food))
+        advanceUntilIdle()
+
+        viewModel.onVoiceTranscript("Spent 250 on lunch with GPay")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals("250", state.amountInput)
+        assertEquals(food.id, state.selectedCategoryId)
+        assertEquals(PaymentMethod.GPAY, state.paymentMethod)
+        assertEquals("Spent 250 on lunch with GPay", state.description)
+        assertTrue(state.isPaymentMethodRowVisible)
+
+        viewModel.submitExpense()
+        advanceUntilIdle()
+        assertEquals(PaymentMethod.GPAY, expenseRepository.lastRequest?.paymentMethod)
+    }
+
+    @Test
+    fun paymentMethodRow_isHiddenUntilRequested_andSelectingAgainClearsIt() = runTest {
+        val viewModel = createViewModel(expenseRepository = FakeExpenseRepository())
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isPaymentMethodRowVisible)
+
+        viewModel.onShowPaymentMethods()
+        viewModel.onPaymentMethodSelected(PaymentMethod.CASH)
+        assertEquals(PaymentMethod.CASH, viewModel.uiState.value.paymentMethod)
+
+        viewModel.onPaymentMethodSelected(PaymentMethod.CASH)
+        assertEquals(null, viewModel.uiState.value.paymentMethod)
+        assertTrue(viewModel.uiState.value.isPaymentMethodRowVisible)
+    }
+
     private fun createViewModel(
         expenseRepository: FakeExpenseRepository,
         categoryRepository: FakeCategoryRepository = FakeCategoryRepository(),
@@ -259,6 +302,7 @@ class ExpenseViewModelTest {
             attachmentType: String?,
             occurredAtEpochMillis: Long,
             repeatSchedule: RepeatSchedule?,
+            paymentMethod: PaymentMethod?,
         ) = Unit
     }
 

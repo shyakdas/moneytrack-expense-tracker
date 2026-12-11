@@ -4,4 +4,7 @@
 <resources>
     <color name="splash_background">#FF000000</color>
     <color name="splash_icon_bg">#FFFFFF</color>
+    <color name="voice_accent">#FF1D3557</color>
+    <color name="voice_widget_background">#FFFFFFFF</color>
+    <color name="voice_widget_text">#FF1A1D21</color>
 </resources>

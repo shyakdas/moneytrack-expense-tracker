@@ -60,7 +60,8 @@ interface TransactionDao {
             "attachment_uri = :attachmentUri, " +
             "attachment_name = :attachmentName, " +
             "attachment_type = :attachmentType, " +
-            "occurred_at_epoch_millis = :occurredAtEpochMillis " +
+            "occurred_at_epoch_millis = :occurredAtEpochMillis, " +
+            "payment_method = :paymentMethod " +
             "WHERE id = :id",
     )
     suspend fun updateExpenseById(
@@ -73,7 +74,11 @@ interface TransactionDao {
         attachmentName: String?,
         attachmentType: String?,
         occurredAtEpochMillis: Long,
+        paymentMethod: String?,
     )
+
+    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE payment_method IS NOT NULL)")
+    fun observeHasPaymentMethod(): Flow<Boolean>
 
     @Query("DELETE FROM transactions")
     suspend fun clearAll()
