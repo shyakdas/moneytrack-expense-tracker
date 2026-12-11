@@ -21,8 +21,8 @@ class DeviceCountryProvider @Inject constructor(
             timeZoneCountry = timeZoneCountryCode(),
             configCountry = configurationCountryCode(),
             localeCountry = Locale.getDefault().country.orEmpty().uppercase(Locale.US),
-            telephonyCountryCode { it.networkCountryIso },
-            telephonyCountryCode { it.simCountryIso },
+            networkCountry = telephonyCountryCode { it.networkCountryIso },
+            simCountry = telephonyCountryCode { it.simCountryIso },
         )
     }
 
