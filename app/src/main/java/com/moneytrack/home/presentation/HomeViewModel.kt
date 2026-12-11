@@ -208,7 +208,7 @@ class HomeViewModel @Inject constructor(
 
     private companion object {
         private const val DEFAULT_BOTTOM_ROUTE = "home"
-        private const val DEFAULT_TIME_RANGE = "Today"
+        private const val DEFAULT_TIME_RANGE = "Week"
         private const val HOME_RECENT_TRANSACTION_LIMIT = 20
         private const val WHILE_SUBSCRIBED_TIMEOUT_MS = 5_000L
     }

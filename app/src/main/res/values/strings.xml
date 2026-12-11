@@ -143,4 +143,28 @@
         <item quantity="one">Allow notifications so MoneyTrack can remind you to log expenses. We send %1$d reminder daily by default, and you can change both count and message later in Settings.</item>
         <item quantity="other">Allow notifications so MoneyTrack can remind you to log expenses. We send %1$d reminders daily by default, and you can change both count and message later in Settings.</item>
     </plurals>
+
+    <!-- Calm redesign -->
+    <string name="nav_home">Home</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_profile">Profile</string>
+    <string name="add_expense">Add expense</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="home_overview">Overview</string>
+    <string name="home_left_to_spend">Left to spend in %1$s</string>
+    <string name="home_over_budget">Over budget in %1$s</string>
+    <string name="home_spent_value">Spent %1$s</string>
+    <string name="home_budget_value">Budget %1$s</string>
+    <string name="home_edit_budget">Edit</string>
+    <string name="home_last_7_days">Last 7 days</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_no_expenses_title">No expenses yet</string>
+    <string name="home_set_budget_title">Set a monthly budget</string>
+    <string name="home_set_budget_body">Tell us how much you want to spend in %1$s. We’ll show what’s left as you go.</string>
+    <string name="home_set_budget_button">Set budget</string>
+    <string name="month_picker_title">Choose month</string>
+    <string name="delete">Delete</string>
 </resources>
