@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -185,8 +186,10 @@ private fun InsightLine(insight: HeaderInsight) {
             enter togetherWith exit
         },
         label = "HomeHeaderInsight",
-    ) {
-        Text(text = text, style = AppTheme.typography.titleMedium, color = colors.onSurface)
+    ) { shownRes ->
+        // Outgoing lines keep their own wording while the new one slides in.
+        val line = if (shownRes == insight.text) text else AnnotatedString(stringResource(shownRes, shownAmount))
+        Text(text = line, style = AppTheme.typography.titleMedium, color = colors.onSurface)
     }
 }
 
