@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -50,11 +51,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -534,31 +538,67 @@ fun PageHeader(
     }
 }
 
-/** The single "Add expense" action, floating above the tab bar. */
+/** Round "Add expense" action, floating above the tab bar. [label] is read out by screen readers. */
 @Composable
 fun AddExpenseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Add expense",
 ) {
-    Row(
+    RoundGradientButton(
+        icon = Icons.Rounded.Add,
+        label = label,
+        brush = AppTheme.colors.primaryGradient,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+/** Round mic action that sits beside [AddExpenseButton], in its own gradient so the two read apart. */
+@Composable
+fun VoiceAddButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "Add by voice",
+) {
+    RoundGradientButton(
+        icon = Icons.Rounded.Mic,
+        label = label,
+        brush = AppTheme.colors.voiceGradient,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun RoundGradientButton(
+    icon: ImageVector,
+    label: String,
+    brush: Brush,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
         modifier = modifier
-            .shadow(elevation = 8.dp, shape = RoundedCornerShape(16.dp), clip = false)
+            .size(56.dp)
+            .shadow(elevation = 8.dp, shape = CircleShape, clip = false)
             .tactileClickable(
                 haptic = HapticKind.Confirm,
-                pressedScale = 0.94f,
+                pressedScale = 0.92f,
                 onClickLabel = label,
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 onClick = onClick,
             )
-            .background(AppTheme.colors.primaryGradient)
-            .height(56.dp)
-            .padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .background(brush)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(imageVector = Icons.Rounded.Add, contentDescription = null, tint = AppTheme.colors.onPrimaryGradient)
-        Text(text = label, style = AppTheme.typography.labelLarge, color = AppTheme.colors.onPrimaryGradient)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AppTheme.colors.onPrimaryGradient,
+            modifier = Modifier.size(26.dp),
+        )
     }
 }
 

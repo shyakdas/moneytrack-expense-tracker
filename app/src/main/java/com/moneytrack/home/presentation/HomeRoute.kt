@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.home.domain.model.Budget
 import com.moneytrack.reminder.presentation.NotificationPermissionUiState
 import com.moneytrack.reminder.presentation.NotificationPermissionViewModel
+import com.moneytrack.voice.VoiceCaptureActivity
 import ui.components.card.bottomsheet.SheetBlurHost
 
 internal const val ROUTE_HOME = "home"
@@ -142,6 +143,7 @@ private fun HomeScreenWithSheets(
     actions: HomeRouteActions,
     onSetBudgetClick: (Double?) -> Unit,
 ) {
+    val context = LocalContext.current
     SheetBlurHost(isSheetVisible = showBlur) {
         HomeScreen(
             uiState = state.uiState,
@@ -163,6 +165,7 @@ private fun HomeScreenWithSheets(
             onDeleteTransaction = viewModel::deleteTransaction,
             onSetBudgetClick = onSetBudgetClick,
             onAddExpenseClick = actions.onAddExpenseClick,
+            onVoiceAddClick = { context.startActivity(VoiceCaptureActivity.intent(context, fromApp = true)) },
         )
     }
 }

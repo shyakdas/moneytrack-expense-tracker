@@ -54,7 +54,6 @@ fun ExpenseRoute(
         onRepeatRemoved = viewModel::onRepeatRemoved,
         onCategorySelected = viewModel::onCategorySelected,
         onOccurredAtChanged = viewModel::onOccurredAtChanged,
-        onVoiceTranscript = viewModel::onVoiceTranscript,
         onPaymentMethodSelected = viewModel::onPaymentMethodSelected,
         onShowPaymentMethods = viewModel::onShowPaymentMethods,
     )

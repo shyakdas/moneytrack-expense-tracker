@@ -5,8 +5,10 @@
 package com.moneytrack.common.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -34,6 +36,7 @@ import com.moneytrack.home.presentation.ROUTE_HOME
 import com.moneytrack.home.presentation.ROUTE_PROFILE
 import com.moneytrack.home.presentation.ROUTE_TRANSACTION
 import ui.components.calm.AddExpenseButton
+import ui.components.calm.VoiceAddButton
 import ui.components.navigation.bottomNav.BottomNavItem
 import ui.components.navigation.bottomNav.PrimaryBottomNavigation
 import ui.motion.HapticKind
@@ -42,13 +45,15 @@ import ui.theme.AppTheme
 
 /**
  * Scaffold shared by the three top-level tabs: flat background, floating glass 3-tab bar,
- * and the single floating "Add expense" button when [onAddExpenseClick] is set.
+ * the round floating "Add expense" button when [onAddExpenseClick] is set, and a round mic
+ * button beside it when [onVoiceClick] is set.
  */
 @Composable
 fun MainTabScaffold(
     selectedRoute: String,
     onTabSelected: (String) -> Unit,
     onAddExpenseClick: (() -> Unit)?,
+    onVoiceClick: (() -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val items = listOf(
@@ -68,11 +73,19 @@ fun MainTabScaffold(
             }
         },
         floatingActionButton = {
-            if (onAddExpenseClick != null) {
-                AddExpenseButton(
-                    onClick = onAddExpenseClick,
-                    label = stringResource(AppR.string.add_expense),
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (onVoiceClick != null) {
+                    VoiceAddButton(
+                        onClick = onVoiceClick,
+                        label = stringResource(AppR.string.voice_mic_content_desc),
+                    )
+                }
+                if (onAddExpenseClick != null) {
+                    AddExpenseButton(
+                        onClick = onAddExpenseClick,
+                        label = stringResource(AppR.string.add_expense),
+                    )
+                }
             }
         },
     ) { innerPadding ->

@@ -92,6 +92,7 @@ fun HomeScreen(
     onYearSelected: (Int) -> Unit = {},
     onSetBudgetClick: (Double?) -> Unit,
     onAddExpenseClick: () -> Unit = {},
+    onVoiceAddClick: (() -> Unit)? = null,
     today: Calendar = remember { Calendar.getInstance() },
 ) {
     // The redesigned Home always shows the last 7 days, so make sure the week range is active.
@@ -102,6 +103,7 @@ fun HomeScreen(
         selectedRoute = ROUTE_HOME,
         onTabSelected = onBottomRouteSelected,
         onAddExpenseClick = onAddExpenseClick,
+        onVoiceClick = onVoiceAddClick,
     ) { innerPadding ->
         if (isBudgetLoaded) {
             HomeContent(
@@ -441,6 +443,7 @@ private const val RANGE_WEEK_LABEL = "Week"
 private fun HomeScreenPreview() {
     MoneyTrackTheme(darkTheme = false) {
         HomeScreen(
+            onVoiceAddClick = {},
             uiState = HomeUiState(
                 accountBalanceText = "₹38,800",
                 hasBudget = true,

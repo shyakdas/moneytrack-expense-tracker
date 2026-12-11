@@ -19,9 +19,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import ui.theme.MoneyTrackTheme
 
 /**
- * A see-through screen that adds one expense by voice, opened from the Quick Settings tile, the home screen widget
- * or the "Voice add" shortcut. It can show over the lock screen and doesn't ask for the app PIN, so it only ever
- * shows what was just said and "Saved", never balances or other expenses.
+ * A see-through screen that adds one expense by voice, opened from the mic on the app's Home screen, the Quick
+ * Settings tile, the home screen widget or the "Voice add" shortcut. It can show over the lock screen and doesn't
+ * ask for the app PIN, so it only ever shows what was just said and "Saved", never balances or other expenses.
  */
 @AndroidEntryPoint
 class VoiceCaptureActivity : ComponentActivity() {
@@ -41,7 +41,10 @@ class VoiceCaptureActivity : ComponentActivity() {
                     AppThemeMode.SYSTEM -> isSystemDarkTheme
                 },
             ) {
-                VoiceCaptureScreen(onFinish = ::finish)
+                VoiceCaptureScreen(
+                    onFinish = ::finish,
+                    allowTileOffer = intent.getBooleanExtra(EXTRA_FROM_APP, false),
+                )
             }
         }
     }
@@ -56,7 +59,12 @@ class VoiceCaptureActivity : ComponentActivity() {
     }
 
     companion object {
-        fun intent(context: Context): Intent = Intent(context, VoiceCaptureActivity::class.java)
-            .setAction(Intent.ACTION_VIEW)
+        private const val EXTRA_FROM_APP = "com.moneytrack.voice.extra.FROM_APP"
+
+        /** [fromApp] is true for the mic inside the app, which may offer to add the Quick Settings tile. */
+        fun intent(context: Context, fromApp: Boolean = false): Intent =
+            Intent(context, VoiceCaptureActivity::class.java)
+                .setAction(Intent.ACTION_VIEW)
+                .putExtra(EXTRA_FROM_APP, fromApp)
     }
 }

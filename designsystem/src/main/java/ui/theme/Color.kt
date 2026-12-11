@@ -123,3 +123,9 @@ val CalmButtonGradientEndLight = Color(0xFF7B4FE0)
 val CalmButtonGradientStartDark = Color(0xFF4C6EF5)
 val CalmButtonGradientEndDark = Color(0xFF9B6BFF)
 val CalmOnButtonGradient = Color(0xFFFFFFFF)
+
+// Voice button gradient: teal into green, so the mic stands apart from Add expense.
+val CalmVoiceGradientStartLight = Color(0xFF0C8599)
+val CalmVoiceGradientEndLight = Color(0xFF099268)
+val CalmVoiceGradientStartDark = Color(0xFF1098AD)
+val CalmVoiceGradientEndDark = Color(0xFF0CA678)

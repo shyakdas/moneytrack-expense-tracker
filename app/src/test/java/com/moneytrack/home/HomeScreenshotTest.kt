@@ -25,6 +25,7 @@ class HomeScreenshotTest {
         paparazzi.snapshot {
             MoneyTrackTheme(darkTheme = false) {
                 HomeScreen(
+                    onVoiceAddClick = {},
                     uiState = HomeUiState(
                         accountBalanceText = "₹0",
                         hasBudget = false,
@@ -60,6 +61,7 @@ class HomeScreenshotTest {
         paparazzi.snapshot {
             MoneyTrackTheme(darkTheme = true) {
                 HomeScreen(
+                    onVoiceAddClick = {},
                     uiState = HomeUiState(
                         accountBalanceText = "₹38,800",
                         hasBudget = true,
@@ -118,6 +120,7 @@ class HomeScreenshotTest {
         paparazzi.snapshot {
             MoneyTrackTheme(darkTheme = false) {
                 HomeScreen(
+                    onVoiceAddClick = {},
                     uiState = HomeUiState(
                         accountBalanceText = "₹38,800",
                         hasBudget = true,
