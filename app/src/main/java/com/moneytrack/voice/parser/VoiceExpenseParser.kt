@@ -6,7 +6,10 @@ import com.moneytrack.expense.domain.model.PaymentMethod
 import java.util.Calendar
 import java.util.TimeZone
 
-/** What the parser understood from one spoken sentence. Fields it couldn't find are null. */
+/**
+ * What the parser understood from one spoken sentence. Fields it couldn't find are null. When an amount was said
+ * but no category matched, [newCategoryName] is a name for a new category taken from the sentence ("Cigarettes").
+ */
 data class VoiceExpenseDraft(
     val amount: Double?,
     val categoryName: String?,
@@ -16,11 +19,13 @@ data class VoiceExpenseDraft(
     val note: String,
     val language: VoiceLanguage,
     val isAmountUncertain: Boolean,
+    val newCategoryName: String? = null,
 )
 
 /**
- * Turns a sentence like "spent 250 on lunch via GPay yesterday" into expense fields. It runs on the phone with
- * simple word lists, no network and no AI model, and matches against the user's own category names.
+ * Turns a sentence like "spent 250 on lunch via GPay yesterday" into expense fields. The phone's own speech
+ * recognizer turns speech into text in any of the [VoiceLanguage]s, and this parser reads that text on the phone
+ * with word lists for every language, with no network, and matches against the user's own category names.
  */
 class VoiceExpenseParser(
     private val timeZone: TimeZone = TimeZone.getDefault(),
@@ -34,15 +39,17 @@ class VoiceExpenseParser(
         val normalized = SpokenText.normalize(transcript)
         val amount = SpokenAmount.find(SpokenText.tokens(normalized))
         val daysBack = findDaysBack(normalized, nowEpochMillis)
+        val categoryName = findCategory(normalized, categoryNames)
         return VoiceExpenseDraft(
             amount = amount?.value,
-            categoryName = findCategory(normalized, categoryNames),
+            categoryName = categoryName,
             paymentMethod = findPaymentMethod(normalized),
             occurredAtEpochMillis = shiftDays(nowEpochMillis, daysBack ?: 0),
             dateWasSpoken = daysBack != null,
             note = transcript.trim(),
             language = VoiceLanguage.fromScript(transcript),
             isAmountUncertain = amount != null && (amount.fromWords || amount.candidateCount > 1),
+            newCategoryName = if (amount != null && categoryName == null) NewCategoryName.suggest(normalized) else null,
         )
     }
 

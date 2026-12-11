@@ -11,6 +11,7 @@ import com.moneytrack.expense.domain.model.RepeatSchedule
 import com.moneytrack.expense.domain.model.SubmitExpenseRequest
 import com.moneytrack.expense.domain.repository.CategoryRepository
 import com.moneytrack.expense.domain.repository.ExpenseRepository
+import com.moneytrack.expense.domain.usecase.AddCategoryUseCase
 import com.moneytrack.expense.domain.usecase.EnsureDefaultCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.ObserveCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.SubmitExpenseUseCase
@@ -200,6 +201,61 @@ class ExpenseViewModelTest {
     }
 
     @Test
+    fun onVoiceTranscript_withUnknownCategory_createsAndSelectsIt() = runTest {
+        val categoryRepository = FakeCategoryRepository()
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            categoryRepository = categoryRepository,
+        )
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        categoryRepository.emitCategories(listOf(food))
+        advanceUntilIdle()
+
+        viewModel.onVoiceTranscript("spent 50 on cigarettes by cash")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("Cigarettes"), categoryRepository.addedNames)
+        assertEquals("Cigarettes", state.selectedCategory?.name)
+        assertEquals("50", state.amountInput)
+        assertEquals(PaymentMethod.CASH, state.paymentMethod)
+    }
+
+    @Test
+    fun onVoiceTranscript_withCategoryThatAlreadyExists_doesNotCreateAnother() = runTest {
+        val categoryRepository = FakeCategoryRepository()
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            categoryRepository = categoryRepository,
+        )
+        val pets = ExpenseCategory(id = 9L, name = "Pets", colorHex = "#7F3DFF", sortOrder = 0, isDefault = false)
+        categoryRepository.emitCategories(listOf(pets))
+        advanceUntilIdle()
+
+        viewModel.onVoiceTranscript("300 for pets")
+        advanceUntilIdle()
+
+        assertTrue(categoryRepository.addedNames.isEmpty())
+        assertEquals(pets.id, viewModel.uiState.value.selectedCategoryId)
+    }
+
+    @Test
+    fun onVoiceTranscript_withoutAmount_doesNotCreateCategory() = runTest {
+        val categoryRepository = FakeCategoryRepository()
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            categoryRepository = categoryRepository,
+        )
+        advanceUntilIdle()
+
+        viewModel.onVoiceTranscript("bought something nice")
+        advanceUntilIdle()
+
+        assertTrue(categoryRepository.addedNames.isEmpty())
+        assertEquals(null, viewModel.uiState.value.selectedCategoryId)
+    }
+
+    @Test
     fun paymentMethodRow_isHiddenUntilRequested_andSelectingAgainClearsIt() = runTest {
         val viewModel = createViewModel(expenseRepository = FakeExpenseRepository())
         advanceUntilIdle()
@@ -233,6 +289,7 @@ class ExpenseViewModelTest {
         )
         return ExpenseViewModel(
             observeCategoriesUseCase = ObserveCategoriesUseCase(categoryRepository),
+            addCategoryUseCase = AddCategoryUseCase(categoryRepository),
             ensureDefaultCategoriesUseCase = EnsureDefaultCategoriesUseCase(categoryRepository),
             submitExpenseUseCase = SubmitExpenseUseCase(expenseRepository),
             observeAppCurrencyCodeUseCase = ObserveAppCurrencyCodeUseCase(appCurrencyManager),
@@ -251,7 +308,19 @@ class ExpenseViewModelTest {
 
         override suspend fun ensureDefaultCategories() = Unit
 
-        override suspend fun addCategory(name: String) = Unit
+        val addedNames = mutableListOf<String>()
+
+        override suspend fun addCategory(name: String) {
+            addedNames += name
+            val next = categories.value.size + 100L
+            categories.value = categories.value + ExpenseCategory(
+                id = next,
+                name = name,
+                colorHex = "#7F3DFF",
+                sortOrder = next.toInt(),
+                isDefault = false,
+            )
+        }
 
         override suspend fun moveCategoryUp(categoryId: Long) = Unit
 

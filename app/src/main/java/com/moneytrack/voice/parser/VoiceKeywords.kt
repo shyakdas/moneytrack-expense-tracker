@@ -6,13 +6,43 @@ import com.moneytrack.expense.domain.model.PaymentMethod
 import java.util.Calendar
 
 /**
- * Words that point to a category, a payment method or a day, in English, Hindi (in both scripts), Bengali and
- * Kannada. Category keys are the app's default category names; a renamed or custom category still matches by
- * its own name.
+ * Words that point to a category, a payment method or a day. English, Hindi (in both scripts), Bengali and
+ * Kannada are listed here, and the other Indian and world languages are merged in from [IndianLanguageWords]
+ * and [WorldLanguageWords]. Category keys are the app's default category names; a renamed or custom category
+ * still matches by its own name.
  */
 internal object VoiceKeywords {
 
-    val categorySynonyms: Map<String, List<String>> = mapOf(
+    val categorySynonyms: Map<String, List<String>> by lazy {
+        baseCategorySynonyms.mapValues { (key, words) ->
+            words + IndianLanguageWords.categories[key].orEmpty() + WorldLanguageWords.categories[key].orEmpty()
+        }
+    }
+
+    /** Checked in order, so the named apps win over the plain word UPI. */
+    val paymentMethods: List<Pair<PaymentMethod, List<String>>> by lazy {
+        basePaymentMethods.map { (method, words) ->
+            method to words + IndianLanguageWords.payments[method].orEmpty() +
+                WorldLanguageWords.payments[method].orEmpty()
+        }
+    }
+
+    /** How many days back a word points to. Phrases for two days back come first, so they win. */
+    val relativeDays: List<Pair<String, Int>> by lazy {
+        val twoDays = baseRelativeDays.filter { it.second == 2 } +
+            (IndianLanguageWords.twoDaysBack + WorldLanguageWords.twoDaysBack).map { it to 2 }
+        val oneDay = baseRelativeDays.filter { it.second == 1 } +
+            (IndianLanguageWords.oneDayBack + WorldLanguageWords.oneDayBack).map { it to 1 }
+        twoDays + oneDay
+    }
+
+    val weekdays: List<Pair<Int, List<String>>> by lazy {
+        baseWeekdays.map { (day, words) ->
+            day to words + IndianLanguageWords.weekdays[day].orEmpty() + WorldLanguageWords.weekdays[day].orEmpty()
+        }
+    }
+
+    private val baseCategorySynonyms: Map<String, List<String>> = mapOf(
         "food" to listOf(
             "food", "lunch", "dinner", "breakfast", "snack", "tea", "chai", "coffee", "swiggy", "zomato",
             "restaurant", "hotel", "groceries", "grocery", "biryani", "pizza", "burger", "khana", "nashta",
@@ -64,8 +94,7 @@ internal object VoiceKeywords {
         ),
     )
 
-    /** Checked in order, so the named apps win over the plain word UPI. */
-    val paymentMethods: List<Pair<PaymentMethod, List<String>>> = listOf(
+    private val basePaymentMethods: List<Pair<PaymentMethod, List<String>>> = listOf(
         PaymentMethod.GPAY to listOf(
             "gpay", "g pay", "google pay", "googlepay", "जीपे", "गूगल पे", "গুগল পে", "জিপে", "ಗೂಗಲ್ ಪೇ", "ಜಿಪೇ",
         ),
@@ -83,8 +112,7 @@ internal object VoiceKeywords {
         PaymentMethod.UPI to listOf("upi", "यूपीआई", "ইউপিআই", "ಯುಪಿಐ"),
     )
 
-    /** How many days back a word points to. Longer phrases come first so they win. */
-    val relativeDays: List<Pair<String, Int>> = listOf(
+    private val baseRelativeDays: List<Pair<String, Int>> = listOf(
         "day before yesterday" to 2,
         "parso" to 2,
         "parson" to 2,
@@ -99,7 +127,7 @@ internal object VoiceKeywords {
         "ನಿನ್ನೆ" to 1,
     )
 
-    val weekdays: List<Pair<Int, List<String>>> = listOf(
+    private val baseWeekdays: List<Pair<Int, List<String>>> = listOf(
         Calendar.MONDAY to listOf("monday", "somvar", "सोमवार", "সোমবার", "ಸೋಮವಾರ"),
         Calendar.TUESDAY to listOf("tuesday", "mangalvar", "मंगलवार", "মঙ্গলবার", "ಮಂಗಳವಾರ"),
         Calendar.WEDNESDAY to listOf("wednesday", "budhvar", "बुधवार", "বুধবার", "ಬುಧವಾರ"),

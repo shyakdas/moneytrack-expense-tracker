@@ -13,22 +13,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,7 +53,6 @@ private const val PULSE_MAX_SCALE = 1.08f
 private const val PULSE_MILLIS = 700
 
 /** What the listening sheet shows: the mic, what has been heard so far, the language and the next action. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 @Suppress("LongParameterList", "LongMethod")
 fun VoiceListeningContent(
@@ -76,6 +81,7 @@ fun VoiceListeningContent(
             style = AppTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = AppTheme.colors.onSurface,
             textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
         )
         val heardText = when (state) {
             is VoiceListenState.Listening -> state.partialText
@@ -87,6 +93,7 @@ fun VoiceListeningContent(
             style = AppTheme.typography.bodyLarge,
             color = if (heardText.isBlank()) AppTheme.colors.onSurfaceVariant else AppTheme.colors.onSurface,
             textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (state is VoiceListenState.Listening) {
             val source = stringResource(id = if (state.isOnDevice) R.string.voice_on_device else R.string.voice_online)
@@ -96,26 +103,11 @@ fun VoiceListeningContent(
                 color = AppTheme.colors.onSurfaceVariant,
             )
         }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (canDetectLanguage) {
-                CalmChip(
-                    label = stringResource(id = R.string.voice_language_auto),
-                    selected = language == null,
-                    onClick = { onLanguageSelected(null) },
-                )
-            }
-            VoiceLanguage.entries.forEach { option ->
-                CalmChip(
-                    label = option.nativeName,
-                    selected = option == language,
-                    onClick = { onLanguageSelected(option) },
-                )
-            }
-        }
+        LanguageChips(
+            language = language,
+            canDetectLanguage = canDetectLanguage,
+            onLanguageSelected = onLanguageSelected,
+        )
         ListeningAction(
             state = state,
             onDoneClick = onDoneClick,
@@ -200,5 +192,43 @@ private fun MicBadge(isListening: Boolean) {
             tint = AppTheme.colors.onPrimary,
             modifier = Modifier.size(32.dp),
         )
+    }
+}
+
+/**
+ * One scrolling row of language chips, since 23 languages would fill the sheet as a grid. The chosen language is
+ * scrolled into view when the sheet opens.
+ */
+@Composable
+private fun LanguageChips(
+    language: VoiceLanguage?,
+    canDetectLanguage: Boolean,
+    onLanguageSelected: (VoiceLanguage?) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val autoOffset = if (canDetectLanguage) 1 else 0
+    val selectedIndex = language?.let { it.ordinal + autoOffset } ?: 0
+    LaunchedEffect(selectedIndex) { listState.scrollToItem(selectedIndex) }
+    LazyRow(
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        if (canDetectLanguage) {
+            item(key = "auto") {
+                CalmChip(
+                    label = stringResource(id = R.string.voice_language_auto),
+                    selected = language == null,
+                    onClick = { onLanguageSelected(null) },
+                )
+            }
+        }
+        items(items = VoiceLanguage.entries, key = { it.tag }) { option ->
+            CalmChip(
+                label = option.nativeName,
+                selected = option == language,
+                onClick = { onLanguageSelected(option) },
+            )
+        }
     }
 }

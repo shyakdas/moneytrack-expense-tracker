@@ -4,7 +4,11 @@
 
 package com.moneytrack.voice.parser
 
-/** Spoken number words, scales and currency words in English, Hindi, Bengali and Kannada. */
+/**
+ * Spoken number words, scales and currency words. Speech recognizers write most amounts as digits in every
+ * language, so the word lists are fullest for the Indian languages, where people often say amounts like
+ * "dhai sau", and cover the scale and currency words for the rest.
+ */
 internal object NumberWords {
 
     val values: Map<String, Double> = buildMap {
@@ -58,24 +62,80 @@ internal object NumberWords {
         )
     }
 
-    val hundreds: Set<String> = setOf("hundred", "sau", "सौ", "শো", "শ", "ನೂರು", "ನೂರ")
+    val hundreds: Set<String> = setOf(
+        "hundred", "sau", "सौ", "শো", "শ", "ನೂರು", "ನೂರ", "వంద", "వందల", "நூறு", "સો", "ଶହ", "നൂറ്", "ਸੌ", "سو",
+        "cien", "cent", "hundert", "cem", "сто", "百", "백",
+    )
 
     val scales: Map<String, Double> = buildMap {
-        listOf("k", "thousand", "hazar", "hazaar", "hajar", "hajaar", "हज़ार", "हजार", "হাজার", "ಸಾವಿರ", "ಸಾವಿರದ")
-            .forEach { put(it, 1_000.0) }
-        listOf("lakh", "lakhs", "lac", "lacs", "लाख", "লাখ", "ಲಕ್ಷ").forEach { put(it, 100_000.0) }
+        listOf(
+            "k", "thousand", "hazar", "hazaar", "hajar", "hajaar", "हज़ार", "हजार", "হাজার", "হাজাৰ", "ಸಾವಿರ",
+            "ಸಾವಿರದ", "వేలు", "వెయ్యి", "ஆயிரம்", "હજાર", "ହଜାର", "ആയിരം", "ਹਜ਼ਾਰ", "ਹਜਾਰ", "ہزار", "mil", "mille",
+            "tausend", "тысяча", "тысячи", "тысяч", "ألف", "الف", "آلاف", "bin", "千", "천",
+        ).forEach { put(it, 1_000.0) }
+        listOf("万", "萬", "만").forEach { put(it, 10_000.0) }
+        listOf(
+            "lakh", "lakhs", "lac", "lacs", "लाख", "লাখ", "ಲಕ್ಷ", "లక్ష", "லட்சம்", "લાખ", "ଲକ୍ଷ", "ലക്ഷം", "ਲੱਖ",
+            "لاکھ",
+        ).forEach { put(it, 100_000.0) }
+        listOf(
+            "million", "millions", "millón", "millones", "milhão", "milhões", "миллион", "миллиона", "миллионов",
+            "milyon", "مليون",
+        ).forEach { put(it, 1_000_000.0) }
+        listOf(
+            "crore", "crores", "करोड़", "करोड", "কোটি", "ಕೋಟಿ", "కోటి", "கோடி", "કરોડ", "କୋଟି", "കോടി", "ਕਰੋੜ", "کروڑ",
+        ).forEach { put(it, 10_000_000.0) }
     }
 
     private val currencyWords = setOf(
         "rs", "rupee", "rupees", "rupaye", "rupaiye", "rupiya", "inr", "bucks",
-        "रुपये", "रुपए", "रुपया", "रु", "টাকা", "টাকার", "রুপি", "ರೂಪಾಯಿ", "ರೂ",
+        "रुपये", "रुपए", "रुपया", "रु", "টাকা", "টাকার", "রুপি", "ರೂಪಾಯಿ", "ರೂ", "రూపాయలు", "రూపాయి", "ரூபாய்",
+        "ரூ", "રૂપિયા", "રૂ", "ଟଙ୍କା", "രൂപ", "ਰੁਪਏ", "টকা", "روپے", "روپیہ", "روپیے",
+        "eur", "euro", "euros", "usd", "dollar", "dollars", "dólar", "dólares", "peso", "pesos", "real", "reais",
+        "gbp", "pound", "pounds", "rub", "руб", "рубль", "рубля", "рублей", "lira", "tl", "try", "krw", "won",
+        "yen", "yuan", "rmb", "dirham", "dirhams", "riyal", "riyals", "ريال", "درهم", "جنيه", "دولار", "يورو",
+        "元", "块", "塊", "圆", "円", "人民币", "원", "えん",
     )
-    private val currencyPrefixes = listOf("रुपय", "रुपए", "টাকা", "ರೂಪಾಯಿ")
+    private val currencyPrefixes = listOf(
+        "रुपय", "रुपए", "টাকা", "ರೂಪಾಯಿ", "రూపాయ", "ரூபா", "રૂપિય", "ଟଙ୍କା", "രൂപ", "ਰੁਪ", "টকা", "روپ", "рубл",
+        "ريال", "درهم", "دولار",
+    )
 
     /** Words after a number that mean it is a date or a time, not money ("5th", "3 pm", "8 baje"). */
     val dateOrTimeSuffixes: Set<String> = setOf(
         "st", "nd", "rd", "th", "am", "pm", "baje", "बजे", "বাজে", "ಗಂಟೆಗೆ", "ಗಂಟೆ", "tarikh", "तारीख", "তারিখ",
+        "uhr", "heures", "heure", "horas", "hora", "час", "часа", "часов", "時", "点", "号", "日", "시", "일",
     )
+
+    private val cjkDigits = mapOf(
+        '〇' to 0.0, '零' to 0.0, '一' to 1.0, '二' to 2.0, '两' to 2.0, '兩' to 2.0, '三' to 3.0, '四' to 4.0,
+        '五' to 5.0, '六' to 6.0, '七' to 7.0, '八' to 8.0, '九' to 9.0,
+    )
+    private val cjkUnits = mapOf('十' to 10.0, '百' to 100.0, '千' to 1_000.0, '万' to 10_000.0, '萬' to 10_000.0)
+
+    /** Reads a Chinese or Japanese number written in characters, such as "三百五十" (350), or returns null. */
+    fun cjkValue(token: String): Double? {
+        if (token.isEmpty() || token.any { it !in cjkDigits && it !in cjkUnits }) return null
+        var total = 0.0
+        var section = 0.0
+        var digit = 0.0
+        token.forEach { char ->
+            val unit = cjkUnits[char]
+            when {
+                unit == null -> digit = cjkDigits.getValue(char)
+                unit >= 10_000.0 -> {
+                    total += (section + digit).takeIf { it > 0.0 }.let { (it ?: 1.0) * unit }
+                    section = 0.0
+                    digit = 0.0
+                }
+                else -> {
+                    section += (if (digit == 0.0) 1.0 else digit) * unit
+                    digit = 0.0
+                }
+            }
+        }
+        return total + section + digit
+    }
 
     fun isCurrencyWord(token: String): Boolean =
         token in currencyWords || currencyPrefixes.any(token::startsWith)
