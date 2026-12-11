@@ -4,6 +4,12 @@
 
 package com.moneytrack.profile.presentation
 
+import android.content.Context
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,16 +28,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
@@ -39,6 +55,8 @@ import com.moneytrack.common.ui.MainTabScaffold
 import com.moneytrack.home.presentation.ROUTE_HOME
 import com.moneytrack.home.presentation.ROUTE_PROFILE
 import com.moneytrack.home.presentation.ROUTE_TRANSACTION
+import com.moneytrack.profile.domain.repository.ProfilePhoto
+import java.io.File
 import ui.components.calm.CalmCard
 import ui.components.calm.CalmChip
 import ui.components.calm.CalmDivider
@@ -70,6 +88,11 @@ data class ProfileActionCallbacks(
     val onClearDataClick: () -> Unit,
     val onDismissClearDataSheet: () -> Unit,
     val onConfirmClearData: () -> Unit,
+    val onPhotoClick: () -> Unit = {},
+    val onDismissPhotoSheet: () -> Unit = {},
+    val onTakePhoto: () -> Unit = {},
+    val onChoosePhoto: () -> Unit = {},
+    val onRemovePhoto: () -> Unit = {},
 )
 
 @Composable
@@ -82,11 +105,30 @@ fun ProfileRoute(
 ) {
     val viewModel: ProfileViewModel = hiltViewModel()
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
+    val context = LocalContext.current
+    val photoFailedMessage = stringResource(R.string.profile_photo_failed)
 
     LaunchedEffect(uiState.clearDataCompleted) {
         if (uiState.clearDataCompleted) {
             viewModel.onClearDataHandled()
         }
+    }
+    LaunchedEffect(uiState.photoFailed) {
+        if (uiState.photoFailed) {
+            Toast.makeText(context, photoFailedMessage, Toast.LENGTH_SHORT).show()
+            viewModel.onPhotoFailureShown()
+        }
+    }
+
+    var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> viewModel.onPhotoPicked(uri?.toString()) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+    ) { isCaptured ->
+        viewModel.onPhotoPicked(pendingCameraUri.takeIf { isCaptured })
+        pendingCameraUri = null
     }
 
     ProfileScreen(
@@ -111,9 +153,29 @@ fun ProfileRoute(
             onClearDataClick = viewModel::showClearDataSheet,
             onDismissClearDataSheet = viewModel::hideClearDataSheet,
             onConfirmClearData = viewModel::clearLocalData,
+            onPhotoClick = viewModel::showPhotoSheet,
+            onDismissPhotoSheet = viewModel::hidePhotoSheet,
+            onTakePhoto = {
+                val uri = context.createProfileCameraUri()
+                pendingCameraUri = uri.toString()
+                runCatching { cameraLauncher.launch(uri) }.onFailure { viewModel.onPhotoPicked(null) }
+            },
+            onChoosePhoto = {
+                galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onRemovePhoto = viewModel::removePhoto,
         ),
     )
 }
+
+/** A fresh file the camera app can write the new photo into, shared through the app's file provider. */
+private fun Context.createProfileCameraUri(): Uri {
+    val directory = File(cacheDir, PROFILE_CAMERA_DIRECTORY).apply { mkdirs() }
+    val file = File.createTempFile("profile_", ".jpg", directory)
+    return FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+}
+
+private const val PROFILE_CAMERA_DIRECTORY = "profile_camera"
 
 @Composable
 fun ProfileScreen(
@@ -128,8 +190,20 @@ fun ProfileScreen(
     ) { innerPadding ->
         ProfileContent(
             name = uiState.name,
+            photo = uiState.photo,
+            isPhotoSaving = uiState.isPhotoSaving,
             innerPadding = innerPadding,
             actionCallbacks = actionCallbacks,
+        )
+    }
+
+    if (uiState.isPhotoSheetVisible) {
+        ProfilePhotoBottomSheet(
+            hasPhoto = uiState.photo != null,
+            onDismiss = actionCallbacks.onDismissPhotoSheet,
+            onTakePhoto = actionCallbacks.onTakePhoto,
+            onChoosePhoto = actionCallbacks.onChoosePhoto,
+            onRemovePhoto = actionCallbacks.onRemovePhoto,
         )
     }
 
@@ -154,6 +228,8 @@ fun ProfileScreen(
 @Composable
 private fun ProfileContent(
     name: String,
+    photo: ProfilePhoto?,
+    isPhotoSaving: Boolean,
     innerPadding: PaddingValues,
     actionCallbacks: ProfileActionCallbacks,
 ) {
@@ -168,6 +244,9 @@ private fun ProfileContent(
         PageHeader(title = stringResource(R.string.nav_profile), horizontalPadding = 0.dp)
         ProfileIdentityCard(
             name = name,
+            photo = photo,
+            isPhotoSaving = isPhotoSaving,
+            onPhotoClick = actionCallbacks.onPhotoClick,
             onEditClick = actionCallbacks.onEditClick,
             modifier = Modifier.enterUp(0),
         )
@@ -231,8 +310,12 @@ private fun ProfileContent(
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun ProfileIdentityCard(
     name: String,
+    photo: ProfilePhoto?,
+    isPhotoSaving: Boolean,
+    onPhotoClick: () -> Unit,
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -241,9 +324,87 @@ private fun ProfileIdentityCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ProfileAvatar(name = name, size = 96.dp)
-        Text(text = name, style = AppTheme.typography.headlineSmall, color = AppTheme.colors.onSurface)
+        ProfilePhotoButton(
+            name = name,
+            photo = photo,
+            isSaving = isPhotoSaving,
+            onClick = onPhotoClick,
+        )
+        Text(
+            text = name,
+            style = AppTheme.typography.headlineSmall,
+            color = AppTheme.colors.onSurface,
+            modifier = Modifier.semantics { heading() },
+        )
         ProfileEditButton(onClick = onEditClick)
+    }
+}
+
+/** Lets the user take a new profile photo, pick one from the gallery, or remove the one they have. */
+@Composable
+private fun ProfilePhotoBottomSheet(
+    hasPhoto: Boolean,
+    onDismiss: () -> Unit,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
+) {
+    MoneyTrackBottomSheet(onDismissRequest = onDismiss) {
+        ProfilePhotoSheetContent(
+            hasPhoto = hasPhoto,
+            onTakePhoto = onTakePhoto,
+            onChoosePhoto = onChoosePhoto,
+            onRemovePhoto = onRemovePhoto,
+        )
+    }
+}
+
+@Composable
+internal fun ProfilePhotoSheetContent(
+    hasPhoto: Boolean,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(id = R.string.profile_photo_title),
+            style = AppTheme.typography.titleLarge,
+            color = AppTheme.colors.onSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { heading() },
+            textAlign = TextAlign.Center,
+        )
+        CalmCard {
+            CalmListRow(
+                title = stringResource(id = R.string.profile_photo_camera),
+                icon = Icons.Outlined.PhotoCamera,
+                onClick = onTakePhoto,
+            )
+            CalmDivider(inset = 68.dp)
+            CalmListRow(
+                title = stringResource(id = R.string.profile_photo_gallery),
+                icon = Icons.Outlined.PhotoLibrary,
+                onClick = onChoosePhoto,
+            )
+            if (hasPhoto) {
+                CalmDivider(inset = 68.dp)
+                CalmListRow(
+                    title = stringResource(id = R.string.profile_photo_remove),
+                    icon = Icons.Outlined.DeleteOutline,
+                    tone = TileTone.Expense,
+                    titleColor = AppTheme.colors.error,
+                    onClick = onRemovePhoto,
+                )
+            }
+        }
     }
 }
 

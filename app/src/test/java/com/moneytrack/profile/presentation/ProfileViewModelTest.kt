@@ -2,6 +2,8 @@
 
 package com.moneytrack.profile.presentation
 
+import com.moneytrack.profile.domain.repository.ProfilePhoto
+import com.moneytrack.profile.domain.repository.ProfilePhotoRepository
 import com.moneytrack.profile.domain.repository.ProfileRepository
 import com.moneytrack.profile.domain.usecase.ClearLocalDataUseCase
 import com.moneytrack.profile.domain.usecase.ObserveProfileDisplayNameUseCase
@@ -138,15 +140,119 @@ class ProfileViewModelTest {
         collectJob.cancel()
     }
 
+    @Test
+    fun photoSheet_opensAndCloses() = runTest {
+        val viewModel = createViewModel()
+        val collectJob = launch { viewModel.uiState.collect { } }
+
+        viewModel.showPhotoSheet()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isPhotoSheetVisible)
+
+        viewModel.hidePhotoSheet()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isPhotoSheetVisible)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun onPhotoPicked_savesAndShowsThePhoto() = runTest {
+        val photos = FakeProfilePhotoRepository()
+        val viewModel = createViewModel(photoRepository = photos)
+        val collectJob = launch { viewModel.uiState.collect { } }
+
+        viewModel.showPhotoSheet()
+        viewModel.onPhotoPicked("content://media/picked/1")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("content://media/picked/1"), photos.savedUris)
+        assertEquals("/files/profile/photo.jpg", state.photo?.path)
+        assertFalse(state.isPhotoSheetVisible)
+        assertFalse(state.isPhotoSaving)
+        assertFalse(state.photoFailed)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun onPhotoPicked_whenCancelled_changesNothing() = runTest {
+        val photos = FakeProfilePhotoRepository()
+        val viewModel = createViewModel(photoRepository = photos)
+        val collectJob = launch { viewModel.uiState.collect { } }
+
+        viewModel.showPhotoSheet()
+        viewModel.onPhotoPicked(null)
+        advanceUntilIdle()
+
+        assertTrue(photos.savedUris.isEmpty())
+        assertEquals(null, viewModel.uiState.value.photo)
+        assertFalse(viewModel.uiState.value.isPhotoSheetVisible)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun onPhotoPicked_whenUnreadable_reportsFailureAndKeepsOldPhoto() = runTest {
+        val photos = FakeProfilePhotoRepository(canRead = false)
+        val viewModel = createViewModel(photoRepository = photos)
+        val collectJob = launch { viewModel.uiState.collect { } }
+
+        viewModel.onPhotoPicked("content://broken")
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.photoFailed)
+        assertEquals(null, viewModel.uiState.value.photo)
+
+        viewModel.onPhotoFailureShown()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.photoFailed)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun removePhoto_clearsIt() = runTest {
+        val photos = FakeProfilePhotoRepository()
+        val viewModel = createViewModel(photoRepository = photos)
+        val collectJob = launch { viewModel.uiState.collect { } }
+        viewModel.onPhotoPicked("content://media/picked/2")
+        advanceUntilIdle()
+
+        viewModel.removePhoto()
+        advanceUntilIdle()
+
+        assertEquals(null, viewModel.uiState.value.photo)
+        collectJob.cancel()
+    }
+
     private fun createViewModel(
         repository: FakeProfileRepository = FakeProfileRepository(),
         clearLocalDataUseCase: ClearLocalDataUseCase = mockk(relaxed = true),
+        photoRepository: FakeProfilePhotoRepository = FakeProfilePhotoRepository(),
     ): ProfileViewModel {
         return ProfileViewModel(
             observeProfileDisplayNameUseCase = ObserveProfileDisplayNameUseCase(repository),
             saveProfileDisplayNameUseCase = SaveProfileDisplayNameUseCase(repository),
             clearLocalDataUseCase = clearLocalDataUseCase,
+            profilePhotoRepository = photoRepository,
         )
+    }
+
+    private class FakeProfilePhotoRepository(
+        private val canRead: Boolean = true,
+    ) : ProfilePhotoRepository {
+        private val photo = MutableStateFlow<ProfilePhoto?>(null)
+        val savedUris = mutableListOf<String>()
+
+        override fun observePhoto(): Flow<ProfilePhoto?> = photo.asStateFlow()
+
+        override suspend fun savePhoto(sourceUri: String): Boolean {
+            if (!canRead) return false
+            savedUris += sourceUri
+            photo.value = ProfilePhoto(path = "/files/profile/photo.jpg", version = savedUris.size.toLong())
+            return true
+        }
+
+        override suspend fun removePhoto() {
+            photo.value = null
+        }
     }
 
     private class FakeProfileRepository(

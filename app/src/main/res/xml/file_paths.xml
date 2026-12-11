@@ -5,4 +5,7 @@
     <cache-path
         name="expense_attachments"
         path="expense_attachments/" />
+    <cache-path
+        name="profile_camera"
+        path="profile_camera/" />
 </paths>

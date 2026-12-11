@@ -4,6 +4,8 @@ package com.moneytrack.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.profile.domain.repository.ProfilePhoto
+import com.moneytrack.profile.domain.repository.ProfilePhotoRepository
 import com.moneytrack.profile.domain.usecase.ClearLocalDataUseCase
 import com.moneytrack.profile.domain.usecase.ObserveProfileDisplayNameUseCase
 import com.moneytrack.profile.domain.usecase.SaveProfileDisplayNameUseCase
@@ -12,7 +14,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -23,14 +24,16 @@ class ProfileViewModel @Inject constructor(
     observeProfileDisplayNameUseCase: ObserveProfileDisplayNameUseCase,
     private val saveProfileDisplayNameUseCase: SaveProfileDisplayNameUseCase,
     private val clearLocalDataUseCase: ClearLocalDataUseCase,
+    private val profilePhotoRepository: ProfilePhotoRepository,
 ) : ViewModel() {
 
     private val _draftName = MutableStateFlow("")
     private val _isEditSheetVisible = MutableStateFlow(false)
     private val _isClearDataSheetVisible = MutableStateFlow(false)
     private val _clearDataCompleted = MutableStateFlow(false)
+    private val _photoState = MutableStateFlow(PhotoState())
 
-    val uiState: StateFlow<ProfileUiState> = combine(
+    private val baseState = combine(
         observeProfileDisplayNameUseCase(),
         _draftName,
         _isEditSheetVisible,
@@ -46,6 +49,19 @@ class ProfileViewModel @Inject constructor(
             isClearDataSheetVisible = isClearDataSheetVisible,
             clearDataCompleted = clearDataCompleted,
             isSaveEnabled = resolvedDraft.trim().isNotEmpty(),
+        )
+    }
+
+    val uiState: StateFlow<ProfileUiState> = combine(
+        baseState,
+        profilePhotoRepository.observePhoto(),
+        _photoState,
+    ) { state, photo, photoState ->
+        state.copy(
+            photo = photo,
+            isPhotoSheetVisible = photoState.isSheetVisible,
+            isPhotoSaving = photoState.isSaving,
+            photoFailed = photoState.failed,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -94,6 +110,34 @@ class ProfileViewModel @Inject constructor(
         _clearDataCompleted.update { false }
     }
 
+    fun showPhotoSheet() {
+        _photoState.update { it.copy(isSheetVisible = true) }
+    }
+
+    fun hidePhotoSheet() {
+        _photoState.update { it.copy(isSheetVisible = false) }
+    }
+
+    /** Saves a picture the user took or picked. A null [uri] means they backed out, so nothing changes. */
+    fun onPhotoPicked(uri: String?) {
+        _photoState.update { it.copy(isSheetVisible = false) }
+        if (uri == null) return
+        viewModelScope.launch {
+            _photoState.update { it.copy(isSaving = true, failed = false) }
+            val saved = profilePhotoRepository.savePhoto(uri)
+            _photoState.update { it.copy(isSaving = false, failed = !saved) }
+        }
+    }
+
+    fun removePhoto() {
+        _photoState.update { it.copy(isSheetVisible = false) }
+        viewModelScope.launch { profilePhotoRepository.removePhoto() }
+    }
+
+    fun onPhotoFailureShown() {
+        _photoState.update { it.copy(failed = false) }
+    }
+
     fun saveName() {
         val trimmedName = _draftName.value.trim()
         if (trimmedName.isEmpty()) return
@@ -119,4 +163,14 @@ data class ProfileUiState(
     val isClearDataSheetVisible: Boolean,
     val clearDataCompleted: Boolean,
     val isSaveEnabled: Boolean,
+    val photo: ProfilePhoto? = null,
+    val isPhotoSheetVisible: Boolean = false,
+    val isPhotoSaving: Boolean = false,
+    val photoFailed: Boolean = false,
+)
+
+private data class PhotoState(
+    val isSheetVisible: Boolean = false,
+    val isSaving: Boolean = false,
+    val failed: Boolean = false,
 )

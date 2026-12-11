@@ -111,6 +111,7 @@
     <string name="settings_section_general">General</string>
     <string name="settings_section_privacy">Privacy and reminders</string>
     <string name="settings_currency">Currency</string>
+    <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_light">Light</string>
@@ -288,4 +289,14 @@
     <string name="transaction_sort_newest">Newest</string>
     <string name="transaction_sort_highest">Highest</string>
     <string name="transaction_sort_lowest">Lowest</string>
+
+    <!-- Sunday launch: profile photo -->
+    <string name="profile_photo_change">Change profile photo</string>
+    <string name="profile_photo_state_set">Photo set</string>
+    <string name="profile_photo_state_empty">No photo yet</string>
+    <string name="profile_photo_title">Profile photo</string>
+    <string name="profile_photo_camera">Take a photo</string>
+    <string name="profile_photo_gallery">Choose from gallery</string>
+    <string name="profile_photo_remove">Remove photo</string>
+    <string name="profile_photo_failed">Couldn\'t use that photo. Try another one.</string>
 </resources>

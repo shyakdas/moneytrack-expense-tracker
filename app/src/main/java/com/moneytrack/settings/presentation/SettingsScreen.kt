@@ -4,6 +4,11 @@
 
 package com.moneytrack.settings.presentation
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,9 +23,12 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -98,6 +106,14 @@ fun SettingsScreen(
                     icon = Icons.Outlined.Payments,
                     value = uiState.currencySymbol,
                     onClick = actions.onCurrencyClick,
+                )
+                CalmDivider(inset = RowDividerInset)
+                val context = LocalContext.current
+                CalmListRow(
+                    title = stringResource(id = R.string.settings_language),
+                    icon = Icons.Outlined.Translate,
+                    value = currentLanguageName(),
+                    onClick = { openLanguageSettings(context) },
                 )
                 CalmDivider(inset = RowDividerInset)
                 CalmListRow(
@@ -179,3 +195,23 @@ private fun SettingsUiState.securityLabel(): String =
         SettingsSecurityType.BIOMETRIC -> stringResource(id = R.string.settings_security_biometric)
         SettingsSecurityType.NOT_SET -> stringResource(id = R.string.settings_security_none)
     }
+
+/** The language the app shows now, named in that language ("हिन्दी", "Español"). */
+@Composable
+private fun currentLanguageName(): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+}
+
+/**
+ * Opens Android's own language page for this app on Android 13 and later, where each app can have its own
+ * language. Older versions follow the phone's language, so this opens the phone's language settings instead.
+ */
+private fun openLanguageSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    } else {
+        Intent(Settings.ACTION_LOCALE_SETTINGS)
+    }
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
