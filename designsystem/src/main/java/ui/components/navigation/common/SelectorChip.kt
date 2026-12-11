@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -43,28 +42,13 @@ fun SelectorChip(
 
     val textColor =
         when {
-            highlighted -> Color.White
+            highlighted -> AppTheme.colors.onPrimary
             selected -> AppTheme.colors.primary
             else -> AppTheme.colors.onSurface
         }
     val chipShape = RoundedCornerShape(Dimens.radius20)
     val chipBackgroundModifier = if (highlighted) {
-        Modifier
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF7C3AED),
-                        Color(0xFF2563EB),
-                        Color(0xFF06B6D4),
-                    ),
-                ),
-                shape = chipShape,
-            )
-            .border(
-                width = Dimens.spacing1,
-                color = Color.White.copy(alpha = 0.34f),
-                shape = chipShape,
-            )
+        Modifier.background(AppTheme.colors.primary, chipShape)
     } else {
         Modifier.background(backgroundColor, chipShape)
     }

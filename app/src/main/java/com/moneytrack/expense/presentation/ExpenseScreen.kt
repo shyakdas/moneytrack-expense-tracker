@@ -14,85 +14,81 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.core.graphics.toColorInt
-import androidx.core.net.toUri
 import com.moneytrack.R
-import com.moneytrack.designsystem.R as DsR
 import com.moneytrack.expense.domain.model.ExpenseCategory
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.transaction.presentation.toTransactionIconRes
@@ -100,19 +96,26 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import ui.components.calm.CalmCard
+import ui.components.calm.CalmChip
+import ui.components.calm.CalmDivider
+import ui.components.calm.CalmListRow
+import ui.components.calm.CalmOptionRow
+import ui.components.calm.CalmSwitch
+import ui.components.calm.CalmTopBar
+import ui.components.calm.ScreenPadding
+import ui.components.calm.SectionLabel
 import ui.components.card.bottomsheet.SheetBlurHost
-import ui.components.form.control.PrimarySwitch
-import ui.components.form.input.InputField
 import ui.components.navigation.button.LargeButton
 import ui.components.surface.MoneyTrackBottomSheet
-import ui.components.surface.MoneyTrackCard
-import ui.components.surface.MoneyTrackScreenBackground
+import ui.motion.HapticKind
+import ui.motion.enterUp
+import ui.motion.tactileClickable
 import ui.theme.AppTheme
 import ui.theme.Dimens
 import ui.theme.MoneyTrackTheme
+import com.moneytrack.designsystem.R as DsR
 
-private const val CATEGORY_SHEET_VISIBLE_ROWS = 5
-private const val FALLBACK_CATEGORY_COLOR_HEX = "#0B5D7A"
 private const val SELECTED_ITEM_ALPHA = 0.12f
 private const val ATTACHMENT_IMAGE_EXTENSION = ".jpg"
 private const val ATTACHMENT_CACHE_DIR = "expense_attachments"
@@ -129,28 +132,6 @@ private const val MAX_REPEAT_MONTHS = 12
 private const val REPEAT_END_MATCH_TOLERANCE_DAYS = 2L
 private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
 private const val DESCRIPTION_MAX_LENGTH = 20
-private val ExpenseRowIconContainerSize = Dimens.spacing32
-private val ExpenseRowIconSize = 14.dp
-private val ExpensePrimaryRowVerticalPadding = Dimens.spacing10
-private val ExpenseFieldBoostedVerticalPadding = Dimens.spacing20
-private val RepeatFieldBoostedPadding = Dimens.spacing16
-private val CategoryTileSize = 104.dp
-private const val CATEGORY_HINT_ANIMATION_OFFSET = 8f
-private val fallbackCategoryColor = categoryColor(FALLBACK_CATEGORY_COLOR_HEX)
-private val ExpenseTopStart = Color(0xFF0B111A)
-private val ExpenseTopMiddle = Color(0xFF0A1422)
-private val ExpenseTopEnd = Color(0xFF08101D)
-private val ExpenseRowCard = Color(0xCC111A26)
-private val ExpenseRowBorder = Color(0x2E95A7C0)
-private val ExpenseLine = Color(0x26D9E2F1)
-private val ExpenseIconBg = Color(0x2EFF6F6F)
-private val ExpenseAccent = Color(0xFFFF6F6F)
-private val ExpensePillBg = Color(0xCC1A2130)
-private val ExpensePrimaryText = Color(0xFFF3F6FB)
-private val ExpenseSecondaryText = Color(0xFFAAB6C8)
-private val ExpenseContinueStart = Color(0xFFFF7D7D)
-private val ExpenseContinueEnd = Color(0xFFFF6A6A)
-private val ExpenseContinueText = Color(0xFF111622)
 
 @Composable
 @Suppress("CyclomaticComplexMethod")
@@ -269,7 +250,11 @@ fun ExpenseScreen(
         )
     }
 
-    if (showRepeatScreen) {
+    AnimatedVisibility(
+        visible = showRepeatScreen,
+        enter = slideInHorizontally { it } + fadeIn(),
+        exit = slideOutHorizontally { it } + fadeOut(),
+    ) {
         RepeatTransactionScreen(
             initialRepeatSchedule = uiState.repeatSchedule,
             initialOccurredAt = uiState.occurredAtEpochMillis,
@@ -298,6 +283,7 @@ fun ExpenseScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExpenseContent(
     amountInput: String,
@@ -330,421 +316,176 @@ internal fun ExpenseContent(
         SimpleDateFormat(TIME_PATTERN, Locale.getDefault()).format(occurredAtEpochMillis)
     }
     val context = LocalContext.current
-
-    MoneyTrackScreenBackground {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-        ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = Dimens.spacing24),
-        ) {
-            Spacer(modifier = Modifier.height(Dimens.spacing12))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .size(Dimens.iconButtonSize)
-                        .clickable(onClick = onBackClick),
-                    shape = CircleShape,
-                    color = ExpensePillBg,
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_left),
-                        contentDescription = stringResource(id = R.string.expense_back_content_desc),
-                        tint = ExpensePrimaryText,
-                        modifier = Modifier
-                            .padding(Dimens.spacing12)
-                            .size(Dimens.icon20),
-                    )
-                }
-
-                Text(
-                    text = if (isEditMode) "Edit Expense" else "Add Expense",
-                    modifier = Modifier.weight(1f),
-                    style = AppTheme.typography.headlineSmall,
-                    color = ExpensePrimaryText,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(modifier = Modifier.size(Dimens.iconButtonSize))
-            }
-
-            Spacer(modifier = Modifier.height(Dimens.spacing24))
-            Text(
-                text = "How much did you spend?",
-                style = AppTheme.typography.labelSmall,
-                color = ExpenseSecondaryText,
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-            AmountInputField(
-                amountInput = amountInput,
-                amountText = amountText,
-                onAmountChanged = onAmountChanged,
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing12))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(ExpenseLine),
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing20))
-            DateTimeInlineRow(
-                dateText = dateText,
-                timeText = timeText,
-                onDateClick = {
-                    context.showExpenseDatePicker(occurredAtEpochMillis) { updatedAt ->
-                        onOccurredAtChanged(updatedAt)
-                    }
-                },
-                onTimeClick = {
-                    context.showExpenseTimePicker(occurredAtEpochMillis) { updatedAt ->
-                        onOccurredAtChanged(updatedAt)
-                    }
-                },
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing16))
-            CategoryHorizontalPicker(
-                categories = categories,
-                selectedCategoryId = selectedCategoryId,
-                onCategorySelected = onCategorySelected,
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing20))
+    val visibleCategories = remember(categories, selectedCategory) {
+        if (selectedCategory != null && categories.none { it.id == selectedCategory.id }) {
+            listOf(selectedCategory) + categories
+        } else {
+            categories
         }
+    }
+    val activeCategoryId = selectedCategoryId ?: selectedCategory?.id
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .imePadding()
-                .padding(horizontal = Dimens.spacing16),
-        ) {
-            Column(
+    Scaffold(
+        containerColor = AppTheme.colors.background,
+        topBar = {
+            CalmTopBar(
+                title = stringResource(if (isEditMode) R.string.expense_title_edit else R.string.expense_title_add),
+                onBack = onBackClick,
+                backContentDescription = stringResource(id = R.string.expense_back_content_desc),
+            )
+        },
+        bottomBar = {
+            LargeButton(
+                text = stringResource(id = R.string.expense_continue),
+                onClick = onContinueClick,
+                enabled = isSubmitEnabled,
                 modifier = Modifier
-                    .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            ) {
-                GlassSectionCard {
-                    DescriptionRow(
-                        value = description,
-                        onClick = onDescriptionClick,
-                    )
-                    GlassDivider()
-                    ExpenseRow(
-                        iconRes = DsR.drawable.attachment,
-                        title = "Attachment (optional)",
-                        subtitle = if (attachment == null) "Upload receipt or note" else attachment.name,
-                        rowVerticalPadding = ExpenseFieldBoostedVerticalPadding,
-                        onClick = onAttachmentClick,
-                        showArrow = true,
-                    )
-                }
-                Spacer(modifier = Modifier.height(Dimens.spacing16))
-
-                GlassSectionCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onRepeatClick)
-                            .padding(vertical = RepeatFieldBoostedPadding),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        LeadingIcon(iconRes = DsR.drawable.recurring_bill)
-                        Spacer(modifier = Modifier.width(Dimens.spacing12))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Repeat transaction",
-                                style = AppTheme.typography.titleSmall,
-                                color = ExpensePrimaryText,
-                            )
-                            Text(
-                                text = "Make this a recurring expense",
-                                style = AppTheme.typography.labelSmall,
-                                color = ExpenseSecondaryText,
-                            )
-                        }
-                        PrimarySwitch(
-                            checked = repeatSchedule != null,
-                            onCheckedChange = onRepeatEnabledChange,
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(80.dp))
-            }
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(horizontal = Dimens.spacing8),
-            ) {
-                LargeButton(
-                    text = "Save",
-                    onClick = onContinueClick,
-                    enabled = isSubmitEnabled,
-                )
-            }
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-        }
-        }
-    }
-}
-
-@Composable
-private fun CategoryHorizontalPicker(
-    categories: List<ExpenseCategory>,
-    selectedCategoryId: Long?,
-    onCategorySelected: (Long) -> Unit,
-) {
-    val orderedCategories = remember(categories, selectedCategoryId) {
-        val selected = categories.firstOrNull { it.id == selectedCategoryId } ?: return@remember categories
-        buildList(categories.size) {
-            add(selected)
-            addAll(categories.filterNot { it.id == selected.id })
-        }
-    }
-    val hintTransition = rememberInfiniteTransition(label = "category_hint")
-    val hintOffsetX by hintTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = CATEGORY_HINT_ANIMATION_OFFSET,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "category_hint_offset",
-    )
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacing12),
-        ) {
-            items(orderedCategories.size, key = { index -> orderedCategories[index].id }) { index ->
-                val category = orderedCategories[index]
-                CategoryTile(
-                    category = category,
-                    selected = category.id == selectedCategoryId,
-                    onClick = { onCategorySelected(category.id) },
-                )
-            }
-        }
-
-        if (orderedCategories.size > 2) {
-            Icon(
-                imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_right_2),
-                contentDescription = null,
-                tint = ExpensePrimaryText.copy(alpha = 0.65f),
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset { IntOffset(x = hintOffsetX.dp.roundToPx(), y = 0) }
-                    .background(ExpensePillBg, CircleShape)
-                    .padding(Dimens.spacing8)
-                    .size(Dimens.icon16),
+                    .imePadding()
+                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
             )
-        }
-    }
-}
-
-@Composable
-private fun CategoryTile(
-    category: ExpenseCategory,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val accent = categoryColor(category.colorHex)
-    val containerColor = if (selected) {
-        accent
-    } else {
-        accent.copy(alpha = 0.18f)
-    }
-
-    Surface(
-        modifier = Modifier
-            .size(CategoryTileSize)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = containerColor,
-        border = androidx.compose.foundation.BorderStroke(
-            width = Dimens.borderNormal,
-            color = if (selected) accent else ExpenseRowBorder,
-        ),
-    ) {
+        },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(Dimens.spacing12),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = if (selected) ExpensePrimaryText.copy(alpha = 0.9f) else ExpensePillBg,
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 4.dp)
+                    .enterUp(0),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = category.name.toTransactionIconRes()),
-                    contentDescription = null,
-                    tint = if (selected) accent else ExpensePrimaryText.copy(alpha = 0.85f),
-                    modifier = Modifier
-                        .padding(Dimens.spacing10)
-                        .size(Dimens.icon20),
-                )
-            }
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-            Text(
-                text = category.name,
-                style = AppTheme.typography.titleSmall,
-                color = if (selected) ExpensePrimaryText else ExpensePrimaryText.copy(alpha = 0.9f),
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun GlassSectionCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radius20),
-        color = ExpenseRowCard,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(
-                    width = Dimens.borderNormal,
-                    color = ExpenseRowBorder,
-                    shape = RoundedCornerShape(Dimens.radius20),
-                )
-                .padding(Dimens.spacing12),
-            content = content,
-        )
-    }
-}
-
-@Composable
-private fun ExpenseRow(
-    iconRes: Int,
-    title: String,
-    subtitle: String?,
-    rowVerticalPadding: androidx.compose.ui.unit.Dp = ExpensePrimaryRowVerticalPadding,
-    trailingLabel: String? = null,
-    showArrow: Boolean = false,
-    onClick: (() -> Unit)? = null,
-    onTrailingClick: (() -> Unit)? = null,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = onClick != null) { onClick?.invoke() }
-            .padding(vertical = rowVerticalPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LeadingIcon(iconRes = iconRes)
-        Spacer(modifier = Modifier.width(Dimens.spacing12))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = AppTheme.typography.titleSmall,
-                color = ExpensePrimaryText,
-            )
-            if (!subtitle.isNullOrBlank()) {
                 Text(
-                    text = subtitle,
-                    style = AppTheme.typography.labelSmall,
-                    color = ExpenseSecondaryText,
+                    text = stringResource(id = R.string.expense_amount_label),
+                    style = AppTheme.typography.labelMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
-            }
-        }
-        if (trailingLabel != null) {
-            Surface(
-                shape = RoundedCornerShape(Dimens.radius16),
-                color = ExpensePillBg,
-                modifier = Modifier.clickable { onTrailingClick?.invoke() },
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing8),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = trailingLabel,
-                        style = AppTheme.typography.titleSmall,
-                        color = ExpensePrimaryText,
+                AmountInputField(
+                    amountInput = amountInput,
+                    amountText = amountText,
+                    onAmountChanged = onAmountChanged,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallInfoChip(
+                        icon = Icons.Outlined.CalendarToday,
+                        text = dateText,
+                        onClick = {
+                            context.showExpenseDatePicker(occurredAtEpochMillis) { updatedAt ->
+                                onOccurredAtChanged(updatedAt)
+                            }
+                        },
                     )
-                    Spacer(modifier = Modifier.width(Dimens.spacing6))
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_down_2),
-                        contentDescription = null,
-                        tint = ExpensePrimaryText,
-                        modifier = Modifier.size(Dimens.icon16),
+                    SmallInfoChip(
+                        icon = Icons.Outlined.Schedule,
+                        text = timeText,
+                        onClick = {
+                            context.showExpenseTimePicker(occurredAtEpochMillis) { updatedAt ->
+                                onOccurredAtChanged(updatedAt)
+                            }
+                        },
                     )
                 }
             }
-        } else if (showArrow) {
-            Icon(
-                imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_right_2),
-                contentDescription = null,
-                tint = ExpenseSecondaryText,
-                modifier = Modifier.size(Dimens.icon16),
+
+            if (visibleCategories.isNotEmpty()) {
+                SectionLabel(
+                    text = stringResource(id = R.string.expense_category_placeholder),
+                    modifier = Modifier.enterUp(1),
+                )
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .enterUp(2),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    visibleCategories.forEach { category ->
+                        CalmChip(
+                            label = category.name,
+                            selected = category.id == activeCategoryId,
+                            onClick = { onCategorySelected(category.id) },
+                            leadingIcon = ImageVector.vectorResource(id = category.name.toTransactionIconRes()),
+                        )
+                    }
+                }
+            }
+
+            SectionLabel(
+                text = stringResource(id = R.string.expense_details_label),
+                modifier = Modifier.enterUp(3),
             )
+            CalmCard(modifier = Modifier.enterUp(4)) {
+                CalmListRow(
+                    title = stringResource(id = R.string.expense_description_title),
+                    subtitle = description.ifBlank { stringResource(id = R.string.expense_description_hint) },
+                    icon = Icons.Outlined.EditNote,
+                    onClick = onDescriptionClick,
+                )
+                CalmDivider(inset = 68.dp)
+                CalmListRow(
+                    title = stringResource(id = R.string.expense_add_attachment),
+                    subtitle = attachment?.name ?: stringResource(id = R.string.expense_attachment_hint),
+                    icon = Icons.Outlined.AttachFile,
+                    onClick = onAttachmentClick,
+                    trailing = if (attachment != null) {
+                        {
+                            RemoveAttachmentButton(onClick = onAttachmentRemoved)
+                        }
+                    } else {
+                        null
+                    },
+                )
+                CalmDivider(inset = 68.dp)
+                CalmListRow(
+                    title = stringResource(id = R.string.expense_repeat_title),
+                    subtitle = repeatSchedule?.let { schedule ->
+                        repeatSummary(schedule)
+                    } ?: stringResource(id = R.string.expense_repeat_hint),
+                    icon = Icons.Outlined.Repeat,
+                    onClick = if (repeatSchedule != null) onRepeatClick else null,
+                    trailing = {
+                        CalmSwitch(
+                            checked = repeatSchedule != null,
+                            onCheckedChange = onRepeatEnabledChange,
+                        )
+                    },
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun LeadingIcon(iconRes: Int) {
+private fun repeatSummary(schedule: ExpenseRepeatUiState): String {
+    val frequency = schedule.frequency.displayName()
+    return if (schedule.endAtEpochMillis == Long.MAX_VALUE) {
+        frequency
+    } else {
+        stringResource(id = R.string.expense_repeat_until, frequency, formatDate(schedule.endAtEpochMillis))
+    }
+}
+
+@Composable
+private fun RemoveAttachmentButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(ExpenseRowIconContainerSize)
-            .background(
-                color = ExpenseIconBg,
-                shape = RoundedCornerShape(Dimens.radius16),
-            ),
+            .size(36.dp)
+            .tactileClickable(haptic = HapticKind.Reject, shape = CircleShape, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(id = iconRes),
-            contentDescription = null,
-            tint = ExpenseAccent,
-            modifier = Modifier.size(ExpenseRowIconSize),
-        )
-    }
-}
-
-@Composable
-private fun DescriptionRow(
-    value: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = ExpenseFieldBoostedVerticalPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LeadingIcon(iconRes = DsR.drawable.edit)
-        Spacer(modifier = Modifier.width(Dimens.spacing12))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "Description (optional)",
-                style = AppTheme.typography.titleSmall,
-                color = ExpensePrimaryText,
-            )
-            Text(
-                text = value.ifBlank { "Add a note" },
-                style = AppTheme.typography.labelSmall,
-                color = ExpenseSecondaryText.copy(alpha = 0.85f),
-            )
-        }
-        Icon(
-            imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_right_2),
-            contentDescription = null,
-            tint = ExpenseSecondaryText,
-            modifier = Modifier.size(Dimens.icon16),
+            imageVector = Icons.Rounded.Close,
+            contentDescription = stringResource(id = R.string.expense_attachment_remove),
+            tint = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
         )
     }
 }
@@ -813,69 +554,6 @@ private fun DescriptionBottomSheet(
 }
 
 @Composable
-private fun GlassDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(ExpenseLine),
-    )
-}
-
-@Composable
-private fun CoralButton(
-    modifier: Modifier = Modifier,
-    enabled: Boolean,
-    text: String = stringResource(id = R.string.expense_continue),
-    showArrow: Boolean = true,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = Color.Transparent,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = if (enabled) {
-                            listOf(ExpenseContinueStart, ExpenseContinueEnd)
-                        } else {
-                            listOf(
-                                AppTheme.colors.onSurfaceVariant.copy(alpha = 0.35f),
-                                AppTheme.colors.onSurfaceVariant.copy(alpha = 0.35f),
-                            )
-                        },
-                    ),
-                )
-                .padding(horizontal = Dimens.spacing20, vertical = Dimens.spacing8),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = text,
-                style = AppTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = ExpenseContinueText,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            if (showArrow) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_right_2),
-                    contentDescription = null,
-                    tint = ExpenseContinueText,
-                )
-            } else {
-                Spacer(modifier = Modifier.size(Dimens.icon20))
-            }
-        }
-    }
-}
-
-@Composable
 private fun AmountInputField(
     amountInput: String,
     amountText: String,
@@ -883,14 +561,16 @@ private fun AmountInputField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val accent = AppTheme.colors.onSurfaceVariant
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
+            .tactileClickable(pressedScale = 1f, haptic = null) {
                 focusRequester.requestFocus()
                 keyboardController?.show()
             },
+        contentAlignment = Alignment.Center,
     ) {
         BasicTextField(
             value = amountInput,
@@ -901,399 +581,72 @@ private fun AmountInputField(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             textStyle = TextStyle(color = Color.Transparent),
-            cursorBrush = SolidColor(AppTheme.colors.onPrimary),
+            cursorBrush = SolidColor(Color.Transparent),
             decorationBox = {
-                Text(
-                    text = amountTextWithAccentSymbol(amountText),
-                    style = AppTheme.typography.displayMedium,
-                    color = ExpensePrimaryText,
-                )
+                AnimatedContent(
+                    targetState = amountText,
+                    transitionSpec = {
+                        (fadeIn() + slideInVertically { it / 4 }) togetherWith fadeOut()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                    label = "amountText",
+                ) { text ->
+                    Text(
+                        text = amountTextWithAccentSymbol(text, accent),
+                        style = AppTheme.typography.displayMedium,
+                        color = AppTheme.colors.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
         )
     }
 }
 
 @Composable
-private fun DateTimeInlineRow(
-    dateText: String,
-    timeText: String,
-    onDateClick: () -> Unit,
-    onTimeClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacing12),
-    ) {
-        SmallInfoChip(
-            iconRes = DsR.drawable.transaction,
-            text = dateText,
-            onClick = onDateClick,
-            modifier = Modifier.weight(1f),
-        )
-        SmallInfoChip(
-            iconRes = DsR.drawable.notifiaction,
-            text = timeText,
-            onClick = onTimeClick,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
 private fun SmallInfoChip(
-    iconRes: Int,
+    icon: ImageVector,
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = ExpensePillBg,
+    Row(
+        modifier = modifier
+            .tactileClickable(shape = RoundedCornerShape(12.dp), onClick = onClick)
+            .background(AppTheme.colors.surface, RoundedCornerShape(12.dp))
+            .border(1.dp, AppTheme.colors.outline, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing10),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacing10),
-        ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(id = iconRes),
-                contentDescription = null,
-                tint = ExpensePrimaryText.copy(alpha = 0.9f),
-                modifier = Modifier.size(Dimens.icon16),
-            )
-            Text(
-                text = text,
-                style = AppTheme.typography.titleSmall,
-                color = ExpensePrimaryText,
-                maxLines = 1,
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = text,
+            style = AppTheme.typography.labelLarge,
+            color = AppTheme.colors.onSurface,
+            maxLines = 1,
+        )
     }
 }
 
-private fun amountTextWithAccentSymbol(amountText: String) = buildAnnotatedString {
+private fun amountTextWithAccentSymbol(amountText: String, accent: Color) = buildAnnotatedString {
     val symbolEndIndex = amountText.indexOfFirst { it.isDigit() || it == '-' || it == '.' }
     if (symbolEndIndex <= 0) {
         append(amountText)
         return@buildAnnotatedString
     }
 
-    pushStyle(SpanStyle(color = ExpenseAccent))
+    pushStyle(SpanStyle(color = accent))
     append(amountText.substring(0, symbolEndIndex))
     pop()
     append(amountText.substring(symbolEndIndex))
-}
-
-@Composable
-private fun CategorySelectorField(
-    selectedCategory: ExpenseCategory?,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(Dimens.inputHeight)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.surfaceVariant,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .border(
-                    width = Dimens.borderNormal,
-                    color = AppTheme.colors.outline,
-                    shape = RoundedCornerShape(Dimens.radius16),
-                )
-                .padding(horizontal = Dimens.spacing12),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (selectedCategory == null) {
-                Text(
-                    text = stringResource(id = R.string.expense_category_placeholder),
-                    style = AppTheme.typography.bodyMedium,
-                    color = AppTheme.colors.onSurfaceVariant,
-                )
-            } else {
-                SelectedCategoryChip(category = selectedCategory)
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-            Icon(
-                imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_down_2),
-                contentDescription = null,
-                tint = AppTheme.colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SelectedCategoryChip(category: ExpenseCategory) {
-    Surface(
-        shape = RoundedCornerShape(Dimens.radius24),
-        color = AppTheme.colors.primaryContainer,
-        modifier = Modifier.padding(vertical = Dimens.spacing4),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing8),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(Dimens.spacing16)
-                    .background(
-                        color = categoryColor(category.colorHex),
-                        shape = CircleShape,
-                    ),
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacing8))
-            Text(
-                text = category.name,
-                style = AppTheme.typography.labelLarge,
-                color = AppTheme.colors.onPrimaryContainer,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CategoryPickerBottomSheet(
-    uiState: ExpenseUiState,
-    onDismiss: () -> Unit,
-    onCategorySelected: (Long) -> Unit,
-) {
-    MoneyTrackBottomSheet(
-        onDismissRequest = onDismiss,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacing16)
-                .imePadding()
-                .padding(bottom = Dimens.spacing24),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(id = R.string.expense_categories_sheet_title),
-                    style = AppTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = AppTheme.colors.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Dimens.spacing72 * CATEGORY_SHEET_VISIBLE_ROWS),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacing8),
-            ) {
-                itemsIndexed(
-                    items = uiState.categories,
-                    key = { _, category -> category.id },
-                ) { _, category ->
-                    CategoryPickerItem(
-                        category = category,
-                        isSelected = uiState.selectedCategoryId == category.id,
-                        onSelect = { onCategorySelected(category.id) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryPickerItem(
-    category: ExpenseCategory,
-    isSelected: Boolean,
-    onSelect: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onSelect),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = if (isSelected) {
-            AppTheme.colors.primary.copy(alpha = SELECTED_ITEM_ALPHA)
-        } else {
-            AppTheme.colors.surfaceVariant
-        },
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing12),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(Dimens.spacing12)
-                    .background(
-                        color = categoryColor(category.colorHex),
-                        shape = CircleShape,
-                    ),
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacing12))
-            Text(
-                text = category.name,
-                style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                color = AppTheme.colors.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            if (isSelected) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.success),
-                    contentDescription = null,
-                    tint = AppTheme.colors.primary,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AttachmentInput(
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(Dimens.inputHeight)
-            .border(
-                width = Dimens.borderNormal,
-                color = AppTheme.colors.outline.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(Dimens.radius16),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = Dimens.spacing16),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(id = DsR.drawable.attachment),
-            contentDescription = null,
-            tint = AppTheme.colors.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(Dimens.spacing12))
-        Text(
-            text = stringResource(id = R.string.expense_add_attachment),
-            style = AppTheme.typography.bodyLarge,
-            color = AppTheme.colors.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun AttachmentPreview(
-    attachment: ExpenseAttachmentUiState,
-    onRemoveClick: () -> Unit,
-) {
-    Box {
-        when (attachment.type) {
-            ExpenseAttachmentType.IMAGE -> ImageAttachmentPreview(
-                uriString = attachment.uriString,
-                contentDescription = attachment.name,
-            )
-            ExpenseAttachmentType.DOCUMENT -> DocumentAttachmentPreview(name = attachment.name)
-        }
-
-        Surface(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .size(Dimens.icon24)
-                .clickable(onClick = onRemoveClick),
-            shape = CircleShape,
-            color = AppTheme.colors.onSurfaceVariant.copy(alpha = 0.72f),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.close),
-                    contentDescription = stringResource(id = R.string.expense_attachment_remove),
-                    tint = AppTheme.colors.onPrimary,
-                    modifier = Modifier.size(Dimens.icon16),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ImageAttachmentPreview(
-    uriString: String,
-    contentDescription: String,
-) {
-    val context = LocalContext.current
-    val bitmap = remember(uriString) {
-        runCatching {
-            context.contentResolver.openInputStream(uriString.toUri())?.use { inputStream ->
-                BitmapFactory.decodeStream(inputStream)
-            }?.asImageBitmap()
-        }.getOrNull()
-    }
-
-    Surface(
-        modifier = Modifier.size(Dimens.iconContainerSize * 2),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.surfaceVariant,
-    ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = contentDescription,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.gallery),
-                    contentDescription = null,
-                    tint = AppTheme.colors.primary,
-                    modifier = Modifier.size(Dimens.icon24),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DocumentAttachmentPreview(
-    name: String,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.surfaceVariant,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing16),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(id = DsR.drawable.document),
-                contentDescription = null,
-                tint = AppTheme.colors.primary,
-                modifier = Modifier.size(Dimens.icon24),
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacing12))
-            Text(
-                text = name,
-                style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                color = AppTheme.colors.onSurface,
-            )
-        }
-    }
 }
 
 @Composable
@@ -1358,9 +711,9 @@ private fun AttachmentOptionCard(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.tactileClickable(shape = RoundedCornerShape(Dimens.radius16), onClick = onClick),
         shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.primary.copy(alpha = SELECTED_ITEM_ALPHA),
+        color = AppTheme.colors.primaryContainer,
     ) {
         Column(
             modifier = Modifier
@@ -1390,6 +743,7 @@ private enum class RepeatEndOption {
     AFTER_MONTHS,
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RepeatTransactionScreen(
     initialRepeatSchedule: ExpenseRepeatUiState?,
@@ -1414,7 +768,7 @@ private fun RepeatTransactionScreen(
     var onDateEndAt by remember(initialRepeatSchedule, initialOccurredAt) {
         mutableLongStateOf(initialRepeatEndState.endAtEpochMillis)
     }
-    var afterMonths by remember(initialRepeatSchedule, initialOccurredAt) {
+    val afterMonths by remember(initialRepeatSchedule, initialOccurredAt) {
         mutableIntStateOf(initialRepeatEndState.afterMonths)
     }
 
@@ -1436,332 +790,100 @@ private fun RepeatTransactionScreen(
         }.timeInMillis
     }
 
-    MoneyTrackScreenBackground {
+    Scaffold(
+        containerColor = AppTheme.colors.background,
+        topBar = {
+            CalmTopBar(
+                title = stringResource(id = R.string.expense_repeat_title),
+                onBack = onBackClick,
+                backContentDescription = stringResource(id = R.string.expense_back_content_desc),
+            )
+        },
+        bottomBar = {
+            LargeButton(
+                text = stringResource(id = R.string.expense_repeat_done),
+                onClick = onDone,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
+            )
+        },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = Dimens.spacing16),
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Spacer(modifier = Modifier.height(Dimens.spacing16))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+            SectionLabel(
+                text = stringResource(id = R.string.expense_repeat_frequency_label),
+                modifier = Modifier.enterUp(0),
+            )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .enterUp(1),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Surface(
-                    modifier = Modifier
-                        .size(Dimens.iconButtonSize)
-                        .clickable(onClick = onBackClick),
-                    shape = CircleShape,
-                    color = ExpensePillBg,
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_left),
-                        contentDescription = null,
-                        tint = ExpensePrimaryText,
-                        modifier = Modifier
-                            .padding(Dimens.spacing12)
-                            .size(Dimens.icon20),
-                    )
-                }
-                Text(
-                    text = "Repeat transaction",
-                    modifier = Modifier.weight(1f),
-                    style = AppTheme.typography.titleMedium,
-                    color = ExpensePrimaryText,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacing48))
-            }
-            Spacer(modifier = Modifier.height(Dimens.spacing20))
-            Spacer(modifier = Modifier.height(Dimens.spacing16))
-            GlassSectionCard {
-                RepeatFrequency.entries.forEachIndexed { index, frequency ->
-                    RepeatOptionRow(
-                        title = frequency.displayName(),
+                RepeatFrequency.entries.forEach { frequency ->
+                    CalmChip(
+                        label = frequency.displayName(),
                         selected = selectedFrequency == frequency,
                         onClick = { selectedFrequency = frequency },
                     )
-                    if (index < RepeatFrequency.entries.lastIndex) GlassDivider()
                 }
             }
-            Spacer(modifier = Modifier.height(Dimens.spacing12))
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-            GlassSectionCard {
-                ExpenseRow(
-                    iconRes = DsR.drawable.transaction,
+            SectionLabel(
+                text = stringResource(id = R.string.expense_repeat_starts_label),
+                modifier = Modifier.enterUp(2),
+            )
+            CalmCard(modifier = Modifier.enterUp(3)) {
+                CalmListRow(
                     title = formatDate(startAt),
-                    subtitle = null,
-                    trailingLabel = "Today",
-                    onTrailingClick = {
+                    icon = Icons.Outlined.CalendarToday,
+                    value = stringResource(id = R.string.expense_repeat_edit),
+                    onClick = {
                         context.showExpenseDatePicker(startAt) { updated -> startAt = updated }
                     },
                 )
             }
-            Spacer(modifier = Modifier.height(Dimens.spacing12))
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-            GlassSectionCard {
-                RepeatOptionRow("Never", selectedEndOption == RepeatEndOption.NEVER) {
-                    selectedEndOption = RepeatEndOption.NEVER
-                }
-                GlassDivider()
-                RepeatOptionRow("On date", selectedEndOption == RepeatEndOption.ON_DATE) {
-                    selectedEndOption = RepeatEndOption.ON_DATE
-                }
-                if (selectedEndOption == RepeatEndOption.ON_DATE) {
-                    GlassDivider()
-                    ExpenseRow(
-                        iconRes = DsR.drawable.transaction,
-                        title = formatDate(onDateEndAt),
-                        subtitle = null,
-                        trailingLabel = "Pick",
-                        onTrailingClick = {
-                            context.showExpenseDatePicker(onDateEndAt) { updated -> onDateEndAt = updated }
-                        },
-                    )
-                }
-                GlassDivider()
-                RepeatOptionRow("After", selectedEndOption == RepeatEndOption.AFTER_MONTHS) {
-                    selectedEndOption = RepeatEndOption.AFTER_MONTHS
-                }
-                if (selectedEndOption == RepeatEndOption.AFTER_MONTHS) {
-                    GlassDivider()
-                    ExpenseRow(
-                        iconRes = DsR.drawable.transaction,
-                        title = formatDate(afterEndAt),
-                        subtitle = null,
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            LargeButton(
-                text = stringResource(id = R.string.expense_continue),
-                onClick = onDone,
-                enabled = true,
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing8))
-            Spacer(modifier = Modifier.navigationBarsPadding())
-        }
-    }
-}
-
-@Composable
-private fun RepeatOptionRow(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = Dimens.spacing8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = AppTheme.typography.titleSmall,
-            color = ExpensePrimaryText,
-            modifier = Modifier.weight(1f),
-        )
-        Surface(
-            modifier = Modifier.size(Dimens.icon24),
-            shape = CircleShape,
-            color = Color.Transparent,
-            border = androidx.compose.foundation.BorderStroke(
-                Dimens.borderNormal,
-                if (selected) ExpenseAccent else ExpenseSecondaryText,
-            ),
-        ) {
-            if (selected) {
-                Box(
-                    modifier = Modifier
-                        .padding(Dimens.spacing4)
-                        .background(ExpenseAccent, CircleShape),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RepeatSummary(
-    repeatSchedule: ExpenseRepeatUiState,
-    onEditClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(id = R.string.expense_repeat_frequency_label),
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.onBackground,
-            )
-            Text(
-                text = repeatSchedule.frequency.displayName(),
-                style = AppTheme.typography.bodySmall,
-                color = AppTheme.colors.onSurfaceVariant,
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
+            SectionLabel(
                 text = stringResource(id = R.string.expense_repeat_end_after_label),
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.onBackground,
+                modifier = Modifier.enterUp(4),
             )
-            Text(
-                text = formatDate(repeatSchedule.endAtEpochMillis),
-                style = AppTheme.typography.bodySmall,
-                color = AppTheme.colors.onSurfaceVariant,
-            )
-        }
-        Surface(
-            modifier = Modifier.clickable(onClick = onEditClick),
-            shape = RoundedCornerShape(Dimens.radius20),
-            color = AppTheme.colors.primary.copy(alpha = SELECTED_ITEM_ALPHA),
-        ) {
-            Text(
-                text = stringResource(id = R.string.expense_repeat_edit),
-                modifier = Modifier.padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing8),
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.primary,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RepeatConfigurationBottomSheet(
-    initialRepeatSchedule: ExpenseRepeatUiState?,
-    onDismiss: () -> Unit,
-    onSave: (RepeatFrequency, Long) -> Unit,
-) {
-    val context = LocalContext.current
-    var isFrequencyMenuExpanded by remember { mutableStateOf(false) }
-    var selectedFrequency by remember(initialRepeatSchedule) {
-        mutableStateOf(initialRepeatSchedule?.frequency)
-    }
-    var selectedEndDate by remember(initialRepeatSchedule) {
-        mutableLongStateOf(initialRepeatSchedule?.endAtEpochMillis ?: 0L)
-    }
-    val hasEndDate = selectedEndDate != 0L
-
-    MoneyTrackBottomSheet(
-        onDismissRequest = onDismiss,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacing16)
-                .padding(bottom = Dimens.spacing24),
-        ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .width(Dimens.spacing32)
-                    .height(Dimens.spacing4)
-                    .background(
-                        color = AppTheme.colors.primary.copy(alpha = SELECTED_ITEM_ALPHA),
-                        shape = RoundedCornerShape(Dimens.radius24),
-                    ),
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing24))
-
-            Box {
-                RepeatSelectionField(
-                    label = selectedFrequency?.displayName()
-                        ?: stringResource(id = R.string.expense_repeat_frequency_label),
-                    onClick = { isFrequencyMenuExpanded = true },
+            CalmCard(modifier = Modifier.enterUp(5)) {
+                CalmOptionRow(
+                    title = stringResource(id = R.string.expense_repeat_end_never),
+                    selected = selectedEndOption == RepeatEndOption.NEVER,
+                    onClick = { selectedEndOption = RepeatEndOption.NEVER },
                 )
-                DropdownMenu(
-                    expanded = isFrequencyMenuExpanded,
-                    onDismissRequest = { isFrequencyMenuExpanded = false },
-                ) {
-                    RepeatFrequency.entries.forEach { frequency ->
-                        DropdownMenuItem(
-                            text = { Text(text = frequency.displayName()) },
-                            onClick = {
-                                selectedFrequency = frequency
-                                isFrequencyMenuExpanded = false
-                            },
-                        )
-                    }
-                }
+                CalmDivider(inset = 16.dp)
+                CalmOptionRow(
+                    title = stringResource(id = R.string.expense_repeat_end_on_date),
+                    subtitle = if (selectedEndOption == RepeatEndOption.ON_DATE) formatDate(onDateEndAt) else null,
+                    selected = selectedEndOption == RepeatEndOption.ON_DATE,
+                    onClick = {
+                        if (selectedEndOption == RepeatEndOption.ON_DATE) {
+                            context.showExpenseDatePicker(onDateEndAt) { updated -> onDateEndAt = updated }
+                        }
+                        selectedEndOption = RepeatEndOption.ON_DATE
+                    },
+                )
+                CalmDivider(inset = 16.dp)
+                CalmOptionRow(
+                    title = pluralStringResource(R.plurals.expense_repeat_end_after_months, afterMonths, afterMonths),
+                    subtitle = if (selectedEndOption == RepeatEndOption.AFTER_MONTHS) formatDate(afterEndAt) else null,
+                    selected = selectedEndOption == RepeatEndOption.AFTER_MONTHS,
+                    onClick = { selectedEndOption = RepeatEndOption.AFTER_MONTHS },
+                )
             }
-
-            Spacer(modifier = Modifier.height(Dimens.spacing16))
-
-            RepeatSelectionField(
-                label = if (hasEndDate) {
-                    formatDate(selectedEndDate)
-                } else {
-                    stringResource(id = R.string.expense_repeat_end_after_label)
-                },
-                onClick = {
-                    context.showRepeatEndDatePicker(initialDateMillis = selectedEndDate) { endAt ->
-                        selectedEndDate = endAt
-                    }
-                },
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.spacing24))
-            LargeButton(
-                text = stringResource(id = R.string.expense_repeat_next),
-                onClick = {
-                    val frequency = selectedFrequency ?: return@LargeButton
-                    if (!hasEndDate) return@LargeButton
-                    onSave(frequency, selectedEndDate)
-                },
-                enabled = selectedFrequency != null && hasEndDate,
-            )
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
-
-@Composable
-private fun RepeatSelectionField(
-    label: String,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(Dimens.inputHeight)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.radius16),
-        color = AppTheme.colors.background,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .border(
-                    width = Dimens.borderNormal,
-                    color = AppTheme.colors.outline,
-                    shape = RoundedCornerShape(Dimens.radius16),
-                )
-                .padding(horizontal = Dimens.spacing16),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_down_2),
-                contentDescription = null,
-                tint = AppTheme.colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-private fun categoryColor(colorHex: String): Color = runCatching {
-    Color(colorHex.toColorInt())
-}.getOrDefault(fallbackCategoryColor)
 
 private fun Context.createCameraAttachmentUri(): Uri {
     val attachmentDirectory = File(cacheDir, ATTACHMENT_CACHE_DIR).apply {
@@ -1953,6 +1075,7 @@ private fun Context.showExpenseTimePicker(
     ).show()
 }
 
+@Suppress("UnusedPrivateMember")
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
 @Composable
 private fun ExpenseScreenPreview() {

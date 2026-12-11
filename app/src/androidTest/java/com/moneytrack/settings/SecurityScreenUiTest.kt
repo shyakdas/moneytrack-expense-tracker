@@ -36,7 +36,7 @@ class SecurityScreenUiTest {
 
         composeRule.onNodeWithText("PIN").assertIsDisplayed()
         composeRule.onNodeWithText("Biometric").assertIsDisplayed()
-        composeRule.onNodeWithText("None").assertIsDisplayed()
+        composeRule.onNodeWithText("Off").assertIsDisplayed()
     }
 
     @Test

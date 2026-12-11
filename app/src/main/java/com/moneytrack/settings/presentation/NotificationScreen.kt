@@ -1,46 +1,48 @@
 // Copyright (c) 2026 shyakdas
 
+@file:Suppress("LongMethod", "MagicNumber")
+
 package com.moneytrack.settings.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
-import com.moneytrack.designsystem.R as DsR
 import com.moneytrack.reminder.notification.ExpenseReminderScheduler
-import ui.components.surface.MoneyTrackScreenBackground
+import ui.components.calm.CalmCard
+import ui.components.calm.CalmDivider
+import ui.components.calm.CalmListRow
+import ui.components.calm.CalmTopBar
+import ui.components.calm.HeroIcon
+import ui.components.calm.RadioCheck
+import ui.components.calm.ScreenPadding
+import ui.motion.enterUp
 import ui.theme.AppTheme
-import ui.theme.Dimens
 import ui.theme.MoneyTrackTheme
 
 private data class NotificationOptionUiModel(
@@ -84,60 +86,63 @@ fun NotificationScreen(
     val options = notificationOptions()
     Scaffold(
         containerColor = AppTheme.colors.background,
+        topBar = {
+            CalmTopBar(title = stringResource(id = R.string.notification_title), onBack = onBackClick)
+        },
     ) { innerPadding ->
-        MoneyTrackScreenBackground {
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            HeroIcon(icon = Icons.Outlined.NotificationsNone, size = 80.dp, modifier = Modifier.enterUp(0))
+            Text(
+                text = stringResource(id = R.string.notification_intro),
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = Dimens.spacing16)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Spacer(modifier = Modifier.padding(top = Dimens.spacing8))
-                NotificationHeader(onBackClick = onBackClick)
-                Spacer(modifier = Modifier.padding(top = 22.dp))
-                options.forEach { option ->
-                    NotificationOptionCard(
-                        notificationOption = option,
-                        isSelected = option.notificationsPerDay == uiState.selectedNotificationsPerDay,
+                    .padding(horizontal = 24.dp)
+                    .enterUp(1),
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            CalmCard(modifier = Modifier.fillMaxWidth().enterUp(2)) {
+                options.forEachIndexed { index, option ->
+                    val selected = option.notificationsPerDay == uiState.selectedNotificationsPerDay
+                    CalmListRow(
+                        title = option.title,
+                        subtitle = option.subtitle,
                         onClick = { onNotificationCountSelected(option.notificationsPerDay) },
+                        leading = { CountTile(count = option.notificationsPerDay, selected = selected) },
+                        trailing = { RadioCheck(selected = selected) },
                     )
-                    Spacer(modifier = Modifier.padding(top = 14.dp))
+                    if (index != options.lastIndex) CalmDivider(inset = 68.dp)
                 }
-                NotificationInfoCard()
-                Spacer(modifier = Modifier.padding(top = Dimens.spacing20))
             }
         }
     }
 }
 
 @Composable
-private fun NotificationHeader(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+private fun CountTile(count: Int, selected: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .background(
+                color = if (selected) AppTheme.colors.primaryContainer else AppTheme.colors.surfaceVariant,
+                shape = RoundedCornerShape(12.dp),
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier = Modifier
-                .size(44.dp)
-                .clickable(onClick = onBackClick),
-            shape = CircleShape,
-            color = AppTheme.colors.surfaceVariant.copy(alpha = 0.55f),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_left),
-                    contentDescription = null,
-                    tint = AppTheme.colors.onSurface,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(Dimens.spacing12))
         Text(
-            text = stringResource(id = R.string.notification_title),
-            style = AppTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = AppTheme.colors.onBackground,
+            text = count.toString(),
+            style = AppTheme.typography.titleMedium,
+            color = if (selected) AppTheme.colors.primary else AppTheme.colors.onSurface,
         )
     }
 }
@@ -147,154 +152,19 @@ private fun notificationOptions(): List<NotificationOptionUiModel> = listOf(
     NotificationOptionUiModel(
         notificationsPerDay = 1,
         title = stringResource(id = R.string.settings_notification_one),
-        subtitle = "Gentle reminder",
+        subtitle = stringResource(id = R.string.notification_one_desc),
     ),
     NotificationOptionUiModel(
         notificationsPerDay = 3,
         title = stringResource(id = R.string.settings_notification_three),
-        subtitle = "Balanced reminder",
+        subtitle = stringResource(id = R.string.notification_three_desc),
     ),
     NotificationOptionUiModel(
         notificationsPerDay = 5,
         title = stringResource(id = R.string.settings_notification_five),
-        subtitle = "Frequent reminder",
+        subtitle = stringResource(id = R.string.notification_five_desc),
     ),
 )
-
-@Composable
-@Suppress("LongMethod")
-private fun NotificationOptionCard(
-    notificationOption: NotificationOptionUiModel,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = if (isSelected) {
-                    AppTheme.colors.primary.copy(alpha = 0.5f)
-                } else {
-                    AppTheme.colors.outline.copy(alpha = 0.28f)
-                },
-                shape = RoundedCornerShape(Dimens.radius24),
-            )
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.radius24),
-        color = AppTheme.colors.surface.copy(alpha = 0.88f),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(
-                        color = AppTheme.colors.primary.copy(alpha = 0.14f),
-                        shape = CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.notifiaction),
-                    contentDescription = null,
-                    tint = AppTheme.colors.primary,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(Dimens.spacing12))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = notificationOption.title,
-                    style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = AppTheme.colors.onBackground,
-                )
-                Text(
-                    text = notificationOption.subtitle,
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.onSurfaceVariant,
-                )
-            }
-            if (isSelected) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .background(
-                            color = AppTheme.colors.primary.copy(alpha = 0.24f),
-                            shape = CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = DsR.drawable.success),
-                        contentDescription = null,
-                        tint = AppTheme.colors.primary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .border(
-                            width = 1.dp,
-                            color = AppTheme.colors.outline.copy(alpha = 0.6f),
-                            shape = CircleShape,
-                        ),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NotificationInfoCard() {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = AppTheme.colors.outline.copy(alpha = 0.22f),
-                shape = RoundedCornerShape(Dimens.radius24),
-            ),
-        shape = RoundedCornerShape(Dimens.radius24),
-        color = AppTheme.colors.surface.copy(alpha = 0.88f),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(
-                        color = AppTheme.colors.primary.copy(alpha = 0.14f),
-                        shape = CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.warning),
-                    contentDescription = null,
-                    tint = AppTheme.colors.primary,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(Dimens.spacing12))
-            Text(
-                text = "Helps you remember to log expenses so nothing gets missed.",
-                style = AppTheme.typography.bodySmall,
-                color = AppTheme.colors.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 @Suppress("UnusedPrivateMember")
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)

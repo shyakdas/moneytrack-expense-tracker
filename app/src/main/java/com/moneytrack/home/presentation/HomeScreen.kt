@@ -1,73 +1,84 @@
 // Copyright (c) 2026 shyakdas
 
-@file:Suppress("MagicNumber", "LongMethod", "TooManyFunctions", "UnusedPrivateMember", "LongParameterList")
+@file:Suppress("LongParameterList", "LongMethod", "MagicNumber")
 
 package com.moneytrack.home.presentation
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
-import com.moneytrack.R as AppR
-import com.moneytrack.common.ui.LottieAnimationView
-import com.moneytrack.designsystem.R
+import androidx.compose.ui.unit.dp
+import com.moneytrack.common.ui.MainTabScaffold
+import com.moneytrack.common.ui.SwipeToDeleteRow
+import java.util.Calendar
+import java.util.Locale
+import ui.components.calm.AnimatedNumberText
+import ui.components.calm.CalmCard
+import ui.components.calm.CalmProgressBar
+import ui.components.calm.EmptyState
+import ui.components.calm.IconTile
+import ui.components.calm.MonthYearPickerSheet
+import ui.components.calm.PageHeader
+import ui.components.calm.SectionHeader
+import ui.components.calm.SelectorPill
+import ui.components.calm.TileTone
+import ui.components.calm.formatLike
 import ui.components.card.transaction.TransactionCard
-import ui.components.navigation.bottomNav.BottomNavItem
-import ui.components.navigation.bottomNav.PrimaryBottomNavigation
-import ui.components.navigation.common.SeeAllPill
-import ui.components.navigation.tabs.TimeRangeTab
-import ui.components.navigation.topNav.TopNavigation
-import ui.components.navigation.topNav.TopNavigationConfig
-import ui.components.surface.MoneyTrackScreenBackground
+import ui.components.card.transaction.TransactionType
+import ui.components.navigation.button.LargeButton
+import ui.motion.enterUp
+import ui.motion.isMotionReduced
+import ui.motion.tactileClickable
 import ui.theme.AppTheme
-import ui.theme.Dimens
 import ui.theme.MoneyTrackTheme
+import ui.theme.MotionTokens
+import com.moneytrack.R as AppR
+
+private const val WEEK_DAYS = 7
+private const val MORNING_END_HOUR = 12
+private const val AFTERNOON_END_HOUR = 17
+private const val BAR_MAX_HEIGHT_DP = 64
+private const val BAR_MIN_HEIGHT_DP = 6
+private const val BAR_GROW_DURATION_MS = 600
 
 @Composable
 fun HomeScreen(
@@ -84,39 +95,28 @@ fun HomeScreen(
     onSetBudgetClick: (Double?) -> Unit,
     onAddExpenseClick: () -> Unit = {},
 ) {
-    val bottomItems = remember {
-        listOf(
-            BottomNavItem(ROUTE_HOME, R.drawable.home, "Home"),
-            BottomNavItem(ROUTE_TRANSACTION, R.drawable.transaction, "Transaction"),
-            BottomNavItem(ROUTE_PROFILE, R.drawable.user, "Profile"),
-        )
+    // The redesigned Home always shows the last 7 days, so make sure the week range is active.
+    LaunchedEffect(uiState.selectedRange) {
+        if (uiState.selectedRange != RANGE_WEEK_LABEL) onTimeRangeSelected(RANGE_WEEK_LABEL)
     }
-    Scaffold(
-        containerColor = AppTheme.colors.background,
-        bottomBar = {
-            Box(modifier = Modifier.navigationBarsPadding()) {
-                PrimaryBottomNavigation(
-                    items = bottomItems,
-                    selectedRoute = ROUTE_HOME,
-                    onItemClick = { item -> onBottomRouteSelected(item.route) },
-                    onFabClick = onAddExpenseClick,
-                )
-            }
-        },
+    MainTabScaffold(
+        selectedRoute = ROUTE_HOME,
+        onTabSelected = onBottomRouteSelected,
+        onAddExpenseClick = onAddExpenseClick,
     ) { innerPadding ->
-        HomeContent(
-            innerPadding = innerPadding,
-            uiState = uiState,
-            isBudgetLoaded = isBudgetLoaded,
-            onSeeAllTransactionsClick = onSeeAllTransactionsClick,
-            onExpensesClick = onExpensesClick,
-            onTransactionCardClick = onTransactionCardClick,
-            onDeleteTransaction = onDeleteTransaction,
-            onTimeRangeSelected = onTimeRangeSelected,
-            onMonthSelected = onMonthSelected,
-            onYearSelected = onYearSelected,
-            onSetBudgetClick = onSetBudgetClick,
-        )
+        if (isBudgetLoaded) {
+            HomeContent(
+                innerPadding = innerPadding,
+                uiState = uiState,
+                onSeeAllTransactionsClick = onSeeAllTransactionsClick,
+                onExpensesClick = onExpensesClick,
+                onTransactionCardClick = onTransactionCardClick,
+                onDeleteTransaction = onDeleteTransaction,
+                onMonthSelected = onMonthSelected,
+                onYearSelected = onYearSelected,
+                onSetBudgetClick = onSetBudgetClick,
+            )
+        }
     }
 }
 
@@ -124,355 +124,342 @@ fun HomeScreen(
 private fun HomeContent(
     innerPadding: PaddingValues,
     uiState: HomeUiState,
-    isBudgetLoaded: Boolean,
     onSeeAllTransactionsClick: () -> Unit,
     onExpensesClick: () -> Unit,
     onTransactionCardClick: (Long) -> Unit,
     onDeleteTransaction: (Long) -> Unit,
-    onTimeRangeSelected: (String) -> Unit,
     onMonthSelected: (HomeMonthOption) -> Unit,
     onYearSelected: (Int) -> Unit,
     onSetBudgetClick: (Double?) -> Unit,
 ) {
-    if (!isBudgetLoaded) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .background(AppTheme.colors.background),
+    var isPickerVisible by rememberSaveable { mutableStateOf(false) }
+    val monthLabel = uiState.selectedMonth.label.ifBlank { uiState.selectedMonth.shortLabel }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        PageHeader(
+            title = greeting(),
+            eyebrow = stringResource(AppR.string.home_overview),
+            trailing = {
+                SelectorPill(
+                    label = "${uiState.selectedMonth.shortLabel.ifBlank { monthLabel }} ${uiState.selectedMonth.year}",
+                    expanded = isPickerVisible,
+                    onClick = { isPickerVisible = true },
+                )
+            },
         )
-        return
-    }
-
-    if (!uiState.hasBudget) {
-        BudgetRequiredState(
-            innerPadding = innerPadding,
-            onSetBudgetClick = { onSetBudgetClick(null) },
-        )
-        return
-    }
-
-    MoneyTrackScreenBackground {
-        var isMonthPickerVisible by remember { mutableStateOf(false) }
-        var isYearPickerVisible by remember { mutableStateOf(false) }
-        val monthPickerTransition = remember {
-            MutableTransitionState(false)
-        }
-        monthPickerTransition.targetState = isMonthPickerVisible
-        val yearPickerTransition = remember {
-            MutableTransitionState(false)
-        }
-        yearPickerTransition.targetState = isYearPickerVisible
-        val density = LocalDensity.current
-        val monthPopupYOffset = with(density) {
-            Dimens.buttonLLargeHeight.roundToPx()
-        }
-        val monthPopupXOffset = with(density) {
-            -YEAR_MONTH_POPUP_X_DISTANCE.roundToPx()
-        }
-        val yearPopupXOffset = with(density) {
-            YEAR_MONTH_POPUP_X_DISTANCE.roundToPx()
-        }
-
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            TopNavigation(
-                config = TopNavigationConfig.ProfileWithSelector(
-                    profileImage = ColorPainter(AppTheme.colors.primaryContainer),
-                    profileAvatarContent = {
-                        LottieAnimationView(
-                            rawRes = AppR.raw.lottie_profile_people,
-                            modifier = Modifier.fillMaxSize(),
-                            speed = 1.2f,
-                        )
-                    },
-                    selectedMonth = uiState.selectedMonth.shortLabel.ifBlank { uiState.selectedMonth.label },
-                    onMonthClick = {
-                        isMonthPickerVisible = !isMonthPickerVisible
-                        isYearPickerVisible = false
-                    },
-                    selectedYear = uiState.selectedMonth.year.toString(),
-                    onYearClick = {
-                        isYearPickerVisible = !isYearPickerVisible
-                        isMonthPickerVisible = false
-                    },
-                    onActionClick = {},
-                    actionIconTint = AppTheme.colors.primary,
-                ),
-                containerColor = Color.Transparent,
-            )
-            if (monthPickerTransition.currentState || monthPickerTransition.targetState) {
-                Popup(
-                    alignment = Alignment.TopCenter,
-                    offset = IntOffset(x = monthPopupXOffset, y = monthPopupYOffset),
-                    onDismissRequest = { isMonthPickerVisible = false },
-                    properties = PopupProperties(focusable = true),
-                ) {
-                    AnimatedPickerVisibility(visibleState = monthPickerTransition) {
-                        MonthSelectorPopup(
-                            months = uiState.monthOptions,
-                            selectedMonth = uiState.selectedMonth,
-                            onMonthSelected = { month ->
-                                onMonthSelected(month)
-                                isMonthPickerVisible = false
-                            },
-                        )
-                    }
-                }
-            }
-            if (yearPickerTransition.currentState || yearPickerTransition.targetState) {
-                Popup(
-                    alignment = Alignment.TopCenter,
-                    offset = IntOffset(x = yearPopupXOffset, y = monthPopupYOffset),
-                    onDismissRequest = { isYearPickerVisible = false },
-                    properties = PopupProperties(focusable = true),
-                ) {
-                    AnimatedPickerVisibility(visibleState = yearPickerTransition) {
-                        YearSelectorPopup(
-                            years = uiState.yearOptions,
-                            selectedYear = uiState.selectedMonth.year,
-                            onYearSelected = { year ->
-                                onYearSelected(year)
-                                isYearPickerVisible = false
-                            },
-                        )
-                    }
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(Dimens.spacing12))
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.spacing16),
-            ) {
-            BalanceSummaryCard(
-                accountBalanceText = uiState.accountBalanceText,
-                hasBudget = uiState.hasBudget,
-                budgetAmount = uiState.budgetAmount,
-                budgetText = uiState.budgetText,
-                expensesAmount = uiState.expensesAmount,
-                expensesText = uiState.expensesText,
-                onSetBudgetClick = onSetBudgetClick,
-                onExpensesClick = onExpensesClick,
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing24))
-
-            Text(
-                text = "Spend Frequency",
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.onBackground,
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing16))
-            if (uiState.hasSpendFrequencyData) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Dimens.radius16),
-                    color = AppTheme.colors.surface,
-                    tonalElevation = Dimens.elevation2,
-                ) {
-                    Crossfade(
-                        targetState = uiState.spendFrequencyPoints,
-                        label = "SpendFrequencyData",
-                    ) { points ->
-                        SpendFrequencyChart(
-                            points = points,
-                            modifier = Modifier.padding(Dimens.spacing16),
-                        )
-                    }
-                }
-            } else {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Dimens.radius16),
-                    color = AppTheme.colors.surface,
-                    tonalElevation = Dimens.elevation2,
-                ) {
-                    Text(
-                        text = stringResource(id = AppR.string.home_spend_frequency_empty),
-                        modifier = Modifier.padding(Dimens.spacing16),
-                        style = AppTheme.typography.bodySmall,
-                        color = AppTheme.colors.onSurfaceVariant,
+            AnimatedContent(
+                targetState = uiState.hasBudget,
+                transitionSpec = {
+                    fadeIn(MotionTokens.standardTween()) togetherWith fadeOut(MotionTokens.standardTween())
+                },
+                label = "BudgetCard",
+            ) { hasBudget ->
+                if (hasBudget) {
+                    BudgetSummaryCard(
+                        uiState = uiState,
+                        monthLabel = monthLabel,
+                        onClick = onExpensesClick,
+                        onEditBudget = { onSetBudgetClick(uiState.budgetAmount) },
+                        modifier = Modifier.enterUp(0),
+                    )
+                } else {
+                    SetBudgetCard(
+                        monthLabel = monthLabel,
+                        onSetBudgetClick = { onSetBudgetClick(null) },
+                        modifier = Modifier.enterUp(0),
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(Dimens.spacing16))
-
-            TimeRangeTab(
-                options = listOf("Today", "Week", "Month", "Year"),
-                selectedOption = uiState.selectedRange,
-                onOptionSelected = onTimeRangeSelected,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing20))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Recent Transaction",
-                    style = AppTheme.typography.titleMedium,
-                    color = AppTheme.colors.onBackground,
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                SeeAllPill(onClick = onSeeAllTransactionsClick)
+            if (uiState.hasBudget || uiState.hasSpendFrequencyData) {
+                WeekCard(points = uiState.spendFrequencyPoints, modifier = Modifier.enterUp(1))
             }
-            Spacer(modifier = Modifier.height(Dimens.spacing12))
-
+            SectionHeader(
+                title = stringResource(AppR.string.home_recent),
+                actionLabel = if (uiState.transactions.isNotEmpty()) stringResource(AppR.string.home_see_all) else null,
+                onAction = onSeeAllTransactionsClick,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .enterUp(2),
+            )
             if (uiState.transactions.isEmpty()) {
-                Text(
-                    text = stringResource(id = AppR.string.home_empty_transactions_desc),
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.onSurfaceVariant,
+                EmptyState(
+                    icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                    title = stringResource(AppR.string.home_no_expenses_title),
+                    message = stringResource(AppR.string.home_empty_transactions_desc),
+                    modifier = Modifier.enterUp(3),
                 )
             } else {
-                uiState.transactions.forEach { transaction ->
-                    key(transaction.id) {
-                        SwipeToDeleteTransactionCard(
-                            onDelete = { onDeleteTransaction(transaction.id) },
-                        ) {
-                        TransactionCard(
-                            icon = ImageVector.vectorResource(id = transaction.icon),
-                            category = transaction.category,
-                            title = transaction.title,
-                            subtitle = transaction.subtitle,
-                            amount = transaction.amount,
-                            date = transaction.date,
-                            time = transaction.time,
-                            type = transaction.type,
-                            modifier = Modifier.clickable {
-                                if (transaction.type == ui.components.card.transaction.TransactionType.EXPENSE) {
-                                    onTransactionCardClick(transaction.id)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    uiState.transactions.forEachIndexed { index, transaction ->
+                        key(transaction.id) {
+                            SwipeToDeleteRow(
+                                onDelete = { onDeleteTransaction(transaction.id) },
+                                modifier = Modifier.enterUp(index + 3),
+                            ) {
+                                TransactionCard(
+                                    icon = ImageVector.vectorResource(id = transaction.icon),
+                                    category = transaction.category,
+                                    title = transaction.title,
+                                    subtitle = transaction.subtitle,
+                                    amount = transaction.amount,
+                                    date = transaction.date,
+                                    time = transaction.time,
+                                    type = transaction.type,
+                                    modifier = Modifier.tactileClickable(
+                                        enabled = transaction.type == TransactionType.EXPENSE,
+                                        pressedScale = 0.98f,
+                                        shape = RoundedCornerShape(16.dp),
+                                        onClick = { onTransactionCardClick(transaction.id) },
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            // Leaves room so the floating Add expense button never covers the last row.
+            Spacer(modifier = Modifier.height(72.dp))
+        }
+    }
+
+    if (isPickerVisible) {
+        MonthYearPickerSheet(
+            title = stringResource(AppR.string.month_picker_title),
+            monthLabels = uiState.monthOptions.map { it.shortLabel.ifBlank { it.label } },
+            selectedMonthIndex = uiState.monthOptions.indexOfFirst {
+                it.monthIndex == uiState.selectedMonth.monthIndex
+            },
+            years = uiState.yearOptions,
+            selectedYear = uiState.selectedMonth.year,
+            onMonthSelected = { index ->
+                uiState.monthOptions.getOrNull(index)?.let(onMonthSelected)
+                isPickerVisible = false
+            },
+            onYearSelected = onYearSelected,
+            onDismiss = { isPickerVisible = false },
+        )
+    }
+}
+
+@Composable
+private fun BudgetSummaryCard(
+    uiState: HomeUiState,
+    monthLabel: String,
+    onClick: () -> Unit,
+    onEditBudget: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val budget = uiState.budgetAmount ?: 0.0
+    val left = budget - uiState.expensesAmount
+    val isOver = left < 0
+    val progress = if (budget > 0) (uiState.expensesAmount / budget).toFloat() else 0f
+
+    CalmCard(
+        modifier = modifier.tactileClickable(
+            pressedScale = 0.985f,
+            shape = RoundedCornerShape(16.dp),
+            onClick = onClick,
+        ),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(
+                    if (isOver) AppR.string.home_over_budget else AppR.string.home_left_to_spend,
+                    monthLabel,
+                ),
+                style = AppTheme.typography.labelLarge,
+                color = AppTheme.colors.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(AppR.string.home_edit_budget),
+                style = AppTheme.typography.labelLarge,
+                color = AppTheme.colors.primary,
+                modifier = Modifier
+                    .tactileClickable(shape = RoundedCornerShape(8.dp), onClick = onEditBudget)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+        AnimatedNumberText(
+            value = left,
+            text = uiState.accountBalanceText,
+            format = remember(uiState.accountBalanceText) { formatLike(uiState.accountBalanceText) },
+            style = AppTheme.typography.headlineLarge,
+            color = if (isOver) AppTheme.colors.error else AppTheme.colors.onSurface,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        CalmProgressBar(
+            progress = progress,
+            color = if (isOver) AppTheme.colors.error else AppTheme.colors.primary,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                text = stringResource(AppR.string.home_spent_value, uiState.expensesText),
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(AppR.string.home_budget_value, uiState.budgetText.orEmpty()),
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetBudgetCard(
+    monthLabel: String,
+    onSetBudgetClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CalmCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconTile(icon = Icons.Outlined.AccountBalanceWallet, tone = TileTone.Primary)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = stringResource(AppR.string.home_set_budget_title),
+            style = AppTheme.typography.titleMedium,
+            color = AppTheme.colors.onSurface,
+        )
+        Text(
+            text = stringResource(AppR.string.home_set_budget_body, monthLabel),
+            style = AppTheme.typography.bodyMedium,
+            color = AppTheme.colors.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        LargeButton(text = stringResource(AppR.string.home_set_budget_button), onClick = onSetBudgetClick)
+    }
+}
+
+/** Seven soft bars for the last 7 days; today is the solid one. Bars grow in on first show. */
+@Composable
+private fun WeekCard(points: List<Float>, modifier: Modifier = Modifier) {
+    val values = points.takeLast(WEEK_DAYS).let { list -> List(WEEK_DAYS - list.size) { 0f } + list }
+    val max = values.maxOrNull()?.takeIf { it > 0f } ?: 1f
+    val labels = remember { lastSevenDayInitials() }
+    val isPreview = isMotionReduced()
+    val grow = remember { Animatable(if (isPreview) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        grow.animateTo(1f, tween(BAR_GROW_DURATION_MS, easing = MotionTokens.EmphasizedEasing))
+    }
+
+    CalmCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(AppR.string.home_last_7_days),
+            style = AppTheme.typography.titleSmall,
+            color = AppTheme.colors.onSurface,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            values.forEachIndexed { index, value ->
+                val isToday = index == WEEK_DAYS - 1
+                val target = BAR_MIN_HEIGHT_DP + (BAR_MAX_HEIGHT_DP - BAR_MIN_HEIGHT_DP) * (value / max)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .height(BAR_MAX_HEIGHT_DP.dp)
+                            .width(24.dp),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(24.dp)
+                                .height(target.dp)
+                                .graphicsLayer {
+                                    transformOrigin = TransformOrigin(0.5f, 1f)
+                                    scaleY = grow.value
                                 }
-                            },
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (isToday) AppTheme.colors.primary else AppTheme.colors.primaryContainer),
                         )
                     }
-                    }
-                    Spacer(modifier = Modifier.height(Dimens.spacing12))
-                }
-                Spacer(modifier = Modifier.height(Dimens.spacing12))
-            }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AnimatedPickerVisibility(
-    visibleState: MutableTransitionState<Boolean>,
-    content: @Composable () -> Unit,
-) {
-    androidx.compose.animation.AnimatedVisibility(
-        visibleState = visibleState,
-        enter = fadeIn(
-            animationSpec = tween(
-                durationMillis = MONTH_POPUP_ENTER_DURATION_MS,
-                easing = FastOutSlowInEasing,
-            ),
-        ) +
-            expandVertically(
-                animationSpec = tween(
-                    durationMillis = MONTH_POPUP_ENTER_DURATION_MS,
-                    easing = FastOutSlowInEasing,
-                ),
-                expandFrom = Alignment.Top,
-            ),
-        exit = fadeOut(
-            animationSpec = tween(
-                durationMillis = MONTH_POPUP_EXIT_DURATION_MS,
-                easing = FastOutSlowInEasing,
-            ),
-        ) +
-            shrinkVertically(
-                animationSpec = tween(
-                    durationMillis = MONTH_POPUP_EXIT_DURATION_MS,
-                    easing = FastOutSlowInEasing,
-                ),
-                shrinkTowards = Alignment.Top,
-            ),
-    ) {
-        content()
-    }
-}
-
-private const val MONTH_POPUP_ENTER_DURATION_MS = 260
-private const val MONTH_POPUP_EXIT_DURATION_MS = 220
-private val YEAR_MONTH_POPUP_X_DISTANCE = Dimens.spacing48
-
-@Composable
-private fun SwipeToDeleteTransactionCard(
-    onDelete: () -> Unit,
-    content: @Composable RowScope.() -> Unit,
-) {
-    var deleteHandled by remember { mutableStateOf(false) }
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            value == SwipeToDismissBoxValue.EndToStart
-        },
-    )
-    LaunchedEffect(dismissState.currentValue) {
-        if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart && !deleteHandled) {
-            deleteHandled = true
-            onDelete()
-            dismissState.reset()
-            deleteHandled = false
-        }
-    }
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            listOf(
-                                AppTheme.colors.error.copy(alpha = 0.2f),
-                                AppTheme.colors.error.copy(alpha = 0.45f),
-                            ),
-                        ),
-                        shape = RoundedCornerShape(Dimens.radius16),
+                    Text(
+                        text = labels[index],
+                        style = AppTheme.typography.bodySmall,
+                        color = if (isToday) AppTheme.colors.onSurface else AppTheme.colors.onSurfaceVariant,
                     )
-                    .padding(horizontal = Dimens.spacing16),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                androidx.compose.material3.Icon(
-                    imageVector = ImageVector.vectorResource(id = R.drawable.trash),
-                    contentDescription = null,
-                    tint = AppTheme.colors.onPrimary,
-                )
+                }
             }
+        }
+    }
+}
+
+private fun lastSevenDayInitials(): List<String> {
+    val calendar = Calendar.getInstance()
+    calendar.add(Calendar.DAY_OF_YEAR, -(WEEK_DAYS - 1))
+    return List(WEEK_DAYS) {
+        val label = calendar.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, Locale.getDefault())
+            ?.take(1)
+            .orEmpty()
+        calendar.add(Calendar.DAY_OF_YEAR, 1)
+        label
+    }
+}
+
+@Composable
+private fun greeting(): String {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return stringResource(
+        when {
+            hour < MORNING_END_HOUR -> AppR.string.greeting_morning
+            hour < AFTERNOON_END_HOUR -> AppR.string.greeting_afternoon
+            else -> AppR.string.greeting_evening
         },
-        content = content,
     )
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+private const val RANGE_WEEK_LABEL = "Week"
+
+@Suppress("UnusedPrivateMember")
+@Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
     MoneyTrackTheme(darkTheme = false) {
         HomeScreen(
             uiState = HomeUiState(
-                accountBalanceText = "$0",
-                hasBudget = false,
-                budgetAmount = null,
-                budgetText = null,
-                hasExpenses = false,
-                expensesAmount = 0.0,
-                expensesText = "$0",
-                spendFrequencyPoints = emptyList(),
-                hasSpendFrequencyData = false,
+                accountBalanceText = "₹38,800",
+                hasBudget = true,
+                budgetAmount = 40000.0,
+                budgetText = "₹40,000",
+                hasExpenses = true,
+                expensesAmount = 1200.0,
+                expensesText = "₹1,200",
+                spendFrequencyPoints = listOf(120f, 280f, 60f, 360f, 240f, 40f, 180f),
+                hasSpendFrequencyData = true,
                 transactions = emptyList(),
                 selectedBottomRoute = ROUTE_HOME,
-                selectedRange = "Today",
+                selectedRange = "Week",
                 selectedMonth = currentHomeMonthOption(),
                 monthOptions = homeMonthOptions(),
                 yearOptions = homeYearOptions(),
@@ -483,8 +470,7 @@ private fun HomeScreenPreview() {
             onTransactionCardClick = {},
             onDeleteTransaction = {},
             onTimeRangeSelected = {},
-            onSetBudgetClick = { },
-            onAddExpenseClick = {},
+            onSetBudgetClick = {},
         )
     }
 }

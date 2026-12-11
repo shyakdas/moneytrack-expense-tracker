@@ -1,89 +1,68 @@
 // Copyright (c) 2026 shyakdas
 
-@file:Suppress("LongMethod", "UnusedPrivateMember", "LongParameterList", "TooManyFunctions")
+@file:Suppress("LongParameterList", "LongMethod", "MagicNumber")
 
 package com.moneytrack.transaction.presentation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
-import com.moneytrack.designsystem.R as DsR
+import com.moneytrack.common.ui.MainTabScaffold
+import com.moneytrack.common.ui.SwipeToDeleteRow
+import com.moneytrack.home.presentation.ROUTE_HOME
+import com.moneytrack.home.presentation.ROUTE_PROFILE
+import ui.components.calm.CalmCard
+import ui.components.calm.CalmChip
+import ui.components.calm.CalmDivider
+import ui.components.calm.CalmOptionRow
+import ui.components.calm.EmptyState
+import ui.components.calm.MonthYearPickerSheet
+import ui.components.calm.PageHeader
+import ui.components.calm.SectionLabel
+import ui.components.calm.SelectorPill
 import ui.components.card.transaction.TransactionCard
-import ui.components.navigation.bottomNav.BottomNavItem
-import ui.components.navigation.bottomNav.PrimaryBottomNavigation
-import ui.components.navigation.common.SelectorChip
-import ui.components.surface.MoneyTrackScreenBackground
+import ui.components.card.transaction.TransactionType
+import ui.motion.enterUp
+import ui.motion.tactileClickable
 import ui.theme.AppTheme
-import ui.theme.Dimens
-import ui.theme.MoneyTrackTheme
-import kotlin.math.roundToInt
 
-private const val ROUTE_HOME = "home"
-private const val ROUTE_TRANSACTION = "transaction"
-private const val ROUTE_PROFILE = "profile"
-private const val MONTH_POPUP_ENTER_DURATION_MS = 260
-private const val MONTH_POPUP_EXIT_DURATION_MS = 220
 @Composable
 fun TransactionRoute(
     onHomeClick: () -> Unit,
@@ -125,609 +104,205 @@ fun TransactionScreen(
     onSortOptionSelected: (TransactionSortOption) -> Unit,
     onCategorySelected: (String) -> Unit,
 ) {
-    val bottomItems = remember {
-        listOf(
-            BottomNavItem(ROUTE_HOME, DsR.drawable.home, "Home"),
-            BottomNavItem(ROUTE_TRANSACTION, DsR.drawable.transaction, "Transaction"),
-            BottomNavItem(ROUTE_PROFILE, DsR.drawable.user, "Profile"),
-        )
-    }
+    var isMonthPickerVisible by rememberSaveable { mutableStateOf(false) }
+    var isSortSheetVisible by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = AppTheme.colors.background,
-        bottomBar = {
-            Box(modifier = Modifier.navigationBarsPadding()) {
-                PrimaryBottomNavigation(
-                    items = bottomItems,
-                    selectedRoute = ROUTE_TRANSACTION,
-                    onItemClick = { item -> onBottomRouteClick(item.route) },
-                    onFabClick = onAddExpenseClick,
-                )
-            }
-        },
+    MainTabScaffold(
+        selectedRoute = com.moneytrack.home.presentation.ROUTE_TRANSACTION,
+        onTabSelected = onBottomRouteClick,
+        onAddExpenseClick = onAddExpenseClick,
     ) { innerPadding ->
-        TransactionContent(
-            uiState = uiState,
-            innerPadding = innerPadding,
-            onTransactionCardClick = onTransactionCardClick,
-            onDeleteTransaction = onDeleteTransaction,
-            onMonthSelected = onMonthSelected,
-            onYearSelected = onYearSelected,
-            onSortOptionSelected = onSortOptionSelected,
-            onCategorySelected = onCategorySelected,
-        )
-    }
-}
-
-@Composable
-private fun TransactionContent(
-    uiState: TransactionUiState,
-    innerPadding: PaddingValues,
-    onTransactionCardClick: (Long) -> Unit,
-    onDeleteTransaction: (Long) -> Unit,
-    onMonthSelected: (TransactionMonthOption) -> Unit,
-    onYearSelected: (Int) -> Unit,
-    onSortOptionSelected: (TransactionSortOption) -> Unit,
-    onCategorySelected: (String) -> Unit,
-) {
-    MoneyTrackScreenBackground {
-        var isMonthPickerVisible by remember { mutableStateOf(false) }
-        var isYearPickerVisible by remember { mutableStateOf(false) }
-        var pendingSortOption by remember { mutableStateOf(uiState.selectedSortOption) }
-        var pendingCategory by remember { mutableStateOf(uiState.selectedCategory) }
-        var monthAnchorX by remember { mutableIntStateOf(0) }
-        var yearAnchorX by remember { mutableIntStateOf(0) }
-        var sortAnchorX by remember { mutableIntStateOf(0) }
-        var popupAnchorY by remember { mutableIntStateOf(0) }
-        var isSortOverlayVisible by remember { mutableStateOf(false) }
-        val monthPickerTransition = remember { MutableTransitionState(false) }
-        monthPickerTransition.targetState = isMonthPickerVisible
-        val yearPickerTransition = remember { MutableTransitionState(false) }
-        yearPickerTransition.targetState = isYearPickerVisible
-        val density = LocalDensity.current
-        val monthPopupYOffset = if (popupAnchorY == 0) {
-            with(density) { Dimens.buttonLLargeHeight.roundToPx() }
-        } else {
-            popupAnchorY
-        }
-
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = Dimens.spacing16),
-            contentPadding = PaddingValues(bottom = Dimens.spacing24),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacing16),
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    TransactionMonthYearHeader(
-                        selectedMonth = uiState.selectedMonth.shortLabel.ifBlank { uiState.selectedMonth.label },
-                        selectedYear = uiState.selectedMonth.year.toString(),
-                        onMonthAnchorChanged = { monthX, anchorY ->
-                            monthAnchorX = monthX
-                            popupAnchorY = anchorY
-                        },
-                        onYearAnchorChanged = { yearX, anchorY ->
-                            yearAnchorX = yearX
-                            popupAnchorY = anchorY
-                        },
-                        onSortAnchorChanged = { sortX, anchorY ->
-                            sortAnchorX = sortX
-                            popupAnchorY = anchorY
-                        },
-                        onMonthClick = {
-                            isMonthPickerVisible = !isMonthPickerVisible
-                            isYearPickerVisible = false
-                            isSortOverlayVisible = false
-                        },
-                        onYearClick = {
-                            isYearPickerVisible = !isYearPickerVisible
-                            isMonthPickerVisible = false
-                            isSortOverlayVisible = false
-                        },
-                        onSortClick = {
-                            isSortOverlayVisible = !isSortOverlayVisible
-                            isMonthPickerVisible = false
-                            isYearPickerVisible = false
-                            if (isSortOverlayVisible) {
-                                pendingSortOption = uiState.selectedSortOption
-                                pendingCategory = uiState.selectedCategory
-                            }
-                        },
-                    )
-                    if (monthPickerTransition.currentState || monthPickerTransition.targetState) {
-                        Popup(
-                            alignment = Alignment.TopStart,
-                            offset = IntOffset(x = monthAnchorX, y = monthPopupYOffset),
-                            onDismissRequest = { isMonthPickerVisible = false },
-                            properties = PopupProperties(focusable = true),
-                        ) {
-                            AnimatedPickerVisibility(visibleState = monthPickerTransition) {
-                                TransactionMonthSelectorPopup(
-                                    months = uiState.monthOptions,
-                                    selectedMonth = uiState.selectedMonth,
-                                    onMonthSelected = { month ->
-                                        onMonthSelected(month)
-                                        isMonthPickerVisible = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (yearPickerTransition.currentState || yearPickerTransition.targetState) {
-                        Popup(
-                            alignment = Alignment.TopStart,
-                            offset = IntOffset(x = yearAnchorX, y = monthPopupYOffset),
-                            onDismissRequest = { isYearPickerVisible = false },
-                            properties = PopupProperties(focusable = true),
-                        ) {
-                            AnimatedPickerVisibility(visibleState = yearPickerTransition) {
-                                TransactionYearSelectorPopup(
-                                    years = uiState.yearOptions,
-                                    selectedYear = uiState.selectedMonth.year,
-                                    onYearSelected = { year ->
-                                        onYearSelected(year)
-                                        isYearPickerVisible = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (isSortOverlayVisible) {
-                        Popup(
-                            alignment = Alignment.TopStart,
-                            offset = IntOffset(x = sortAnchorX - 220, y = monthPopupYOffset),
-                            onDismissRequest = { isSortOverlayVisible = false },
-                            properties = PopupProperties(focusable = true),
-                        ) {
-                            SortFilterOverlay(
-                                selectedSortOption = pendingSortOption,
-                                sortOptions = TransactionSortOption.entries,
-                                selectedCategory = pendingCategory,
-                                categoryOptions = uiState.categoryOptions,
-                                onSortOptionSelected = {
-                                    pendingSortOption = it
-                                },
-                                onCategorySelected = {
-                                    pendingCategory = it
-                                },
-                                onApplyClick = {
-                                    onSortOptionSelected(pendingSortOption)
-                                    onCategorySelected(pendingCategory)
-                                    isSortOverlayVisible = false
-                                },
-                            )
-                        }
-                    }
-                }
+            item(key = "header") {
+                PageHeader(
+                    title = stringResource(R.string.nav_activity),
+                    horizontalPadding = 0.dp,
+                    trailing = {
+                        SelectorPill(
+                            label = "${uiState.selectedMonth.shortLabel.ifBlank { uiState.selectedMonth.label }} " +
+                                "${uiState.selectedMonth.year}",
+                            expanded = isMonthPickerVisible,
+                            onClick = { isMonthPickerVisible = true },
+                        )
+                    },
+                )
             }
-
+            item(key = "filters") {
+                FilterRow(
+                    categories = uiState.categoryOptions,
+                    selectedCategory = uiState.selectedCategory,
+                    onCategorySelected = onCategorySelected,
+                    onSortClick = { isSortSheetVisible = true },
+                )
+            }
             if (uiState.sections.isEmpty()) {
-                item {
-                    AnimatedVisibility(
-                        visible = true,
-                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 }),
-                        exit = fadeOut(),
-                    ) {
-                        EmptyTransactionState()
-                    }
+                item(key = "empty") {
+                    EmptyState(
+                        icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                        title = stringResource(R.string.transaction_empty_title),
+                        message = stringResource(R.string.transaction_empty_desc),
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .enterUp(),
+                    )
                 }
             } else {
-                items(uiState.sections, key = { section -> section.title }) { section ->
-                    Column(
-                        modifier = Modifier.animateItem(),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.spacing12),
-                    ) {
-                        Text(
+                uiState.sections.forEachIndexed { sectionIndex, section ->
+                    item(key = "section-${section.title}") {
+                        SectionLabel(
                             text = section.title,
-                            style = AppTheme.typography.titleMedium,
-                            color = AppTheme.colors.onBackground,
+                            modifier = Modifier
+                                .animateItem()
+                                .padding(top = 12.dp)
+                                .enterUp(sectionIndex),
                         )
-                        section.items.forEach { transaction ->
-                            key(transaction.id) {
-                                SwipeToDeleteTransactionCard(
-                                    onDelete = { onDeleteTransaction(transaction.id) },
-                                ) {
-                                    TransactionCard(
-                                        icon = ImageVector.vectorResource(id = transaction.iconRes),
-                                        category = transaction.category,
-                                        title = transaction.title,
-                                        subtitle = transaction.subtitle,
-                                        amount = transaction.amount,
-                                        date = transaction.date,
-                                        time = transaction.time,
-                                        type = transaction.type,
-                                        modifier = Modifier.clickable {
-                                            val isExpense = transaction.type ==
-                                                ui.components.card.transaction.TransactionType.EXPENSE
-                                            if (isExpense) {
-                                                onTransactionCardClick(transaction.id)
-                                            }
-                                        },
-                                    )
-                                }
+                    }
+                    items(section.items, key = { it.id }) { transaction ->
+                        SwipeToDeleteRow(
+                                onDelete = { onDeleteTransaction(transaction.id) },
+                                modifier = Modifier
+                                    .animateItem()
+                                    .enterUp(sectionIndex + 1),
+                            ) {
+                                TransactionCard(
+                                    icon = ImageVector.vectorResource(id = transaction.iconRes),
+                                    category = transaction.category,
+                                    title = transaction.title,
+                                    subtitle = transaction.subtitle,
+                                    amount = transaction.amount,
+                                    date = transaction.date,
+                                    time = transaction.time,
+                                    type = transaction.type,
+                                    modifier = Modifier.tactileClickable(
+                                        enabled = transaction.type == TransactionType.EXPENSE,
+                                        pressedScale = 0.98f,
+                                        shape = RoundedCornerShape(16.dp),
+                                        onClick = { onTransactionCardClick(transaction.id) },
+                                    ),
+                                )
                             }
-                        }
                     }
                 }
             }
         }
     }
+
+    if (isMonthPickerVisible) {
+        MonthYearPickerSheet(
+            title = stringResource(R.string.month_picker_title),
+            monthLabels = uiState.monthOptions.map { it.shortLabel.ifBlank { it.label } },
+            selectedMonthIndex = uiState.monthOptions.indexOfFirst {
+                it.monthIndex == uiState.selectedMonth.monthIndex
+            },
+            years = uiState.yearOptions,
+            selectedYear = uiState.selectedMonth.year,
+            onMonthSelected = { index ->
+                uiState.monthOptions.getOrNull(index)?.let(onMonthSelected)
+                isMonthPickerVisible = false
+            },
+            onYearSelected = onYearSelected,
+            onDismiss = { isMonthPickerVisible = false },
+        )
+    }
+    if (isSortSheetVisible) {
+        SortSheet(
+            selected = uiState.selectedSortOption,
+            onSelected = {
+                onSortOptionSelected(it)
+                isSortSheetVisible = false
+            },
+            onDismiss = { isSortSheetVisible = false },
+        )
+    }
 }
 
 @Composable
-private fun TransactionMonthYearHeader(
-    selectedMonth: String,
-    selectedYear: String,
-    onMonthAnchorChanged: (Int, Int) -> Unit,
-    onYearAnchorChanged: (Int, Int) -> Unit,
-    onSortAnchorChanged: (Int, Int) -> Unit,
-    onMonthClick: () -> Unit,
-    onYearClick: () -> Unit,
+private fun FilterRow(
+    categories: List<String>,
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit,
     onSortClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = Dimens.spacing8),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8)) {
-            SelectorChip(
-                label = selectedMonth,
-                selected = false,
-                modifier = Modifier.onGloballyPositioned { coordinates ->
-                    val parentCoordinates = coordinates.parentLayoutCoordinates ?: return@onGloballyPositioned
-                    val position = parentCoordinates.localPositionOf(coordinates, Offset.Zero)
-                    onMonthAnchorChanged(
-                        position.x.roundToInt(),
-                        (position.y + coordinates.size.height).roundToInt(),
-                    )
-                },
-                onClick = onMonthClick,
-                leadingIcon = ImageVector.vectorResource(id = DsR.drawable.arrow_down_2),
-                highlighted = true,
-            )
-            SelectorChip(
-                label = selectedYear,
-                selected = false,
-                modifier = Modifier.onGloballyPositioned { coordinates ->
-                    val parentCoordinates = coordinates.parentLayoutCoordinates ?: return@onGloballyPositioned
-                    val position = parentCoordinates.localPositionOf(coordinates, Offset.Zero)
-                    onYearAnchorChanged(
-                        position.x.roundToInt(),
-                        (position.y + coordinates.size.height).roundToInt(),
-                    )
-                },
-                onClick = onYearClick,
-                leadingIcon = ImageVector.vectorResource(id = DsR.drawable.arrow_down_2),
-                highlighted = true,
-            )
-        }
-        Surface(
+        Row(
             modifier = Modifier
-                .size(Dimens.iconButtonSize)
-                .onGloballyPositioned { coordinates ->
-                    val parentCoordinates = coordinates.parentLayoutCoordinates ?: return@onGloballyPositioned
-                    val position = parentCoordinates.localPositionOf(coordinates, Offset.Zero)
-                    onSortAnchorChanged(
-                        position.x.roundToInt(),
-                        (position.y + coordinates.size.height).roundToInt(),
-                    )
-                }
-                .clickable(onClick = onSortClick),
-            shape = RoundedCornerShape(Dimens.radius16),
-            color = AppTheme.colors.surface,
-            tonalElevation = Dimens.elevation2,
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.sort),
-                    contentDescription = null,
-                    tint = AppTheme.colors.onSurface,
-                    modifier = Modifier.size(Dimens.icon20),
+            categories.forEach { category ->
+                CalmChip(
+                    label = category,
+                    selected = category == selectedCategory,
+                    onClick = { onCategorySelected(category) },
                 )
             }
+        }
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .tactileClickable(
+                    pressedScale = 0.9f,
+                    shape = CircleShape,
+                    onClickLabel = stringResource(R.string.transaction_sort),
+                    onClick = onSortClick,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.Sort,
+                contentDescription = stringResource(R.string.transaction_sort),
+                tint = AppTheme.colors.onSurface,
+            )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SortFilterOverlay(
-    selectedSortOption: TransactionSortOption,
-    sortOptions: List<TransactionSortOption>,
-    selectedCategory: String,
-    categoryOptions: List<String>,
-    onSortOptionSelected: (TransactionSortOption) -> Unit,
-    onCategorySelected: (String) -> Unit,
-    onApplyClick: () -> Unit,
+private fun SortSheet(
+    selected: TransactionSortOption,
+    onSelected: (TransactionSortOption) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(Dimens.radius20),
-        color = AppTheme.colors.surface,
-        tonalElevation = Dimens.elevation4,
-        modifier = Modifier
-            .widthIn(min = 250.dp, max = 320.dp)
-            .border(
-                width = Dimens.spacing1,
-                color = AppTheme.colors.outline.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(Dimens.radius20),
-            ),
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = AppTheme.colors.surface,
     ) {
         Column(
-            modifier = Modifier.padding(Dimens.spacing12),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacing8),
+            modifier = Modifier
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Sort By",
-                style = AppTheme.typography.titleSmall,
+                text = stringResource(R.string.transaction_sort),
+                style = AppTheme.typography.titleLarge,
                 color = AppTheme.colors.onSurface,
             )
-            sortOptions.forEach { option ->
-                FilterOptionRow(
-                    text = option.label,
-                    selected = selectedSortOption == option,
-                    onClick = { onSortOptionSelected(option) },
-                )
-            }
-            HorizontalDivider(color = AppTheme.colors.outline.copy(alpha = 0.35f))
-            Text(
-                text = "Category",
-                style = AppTheme.typography.titleSmall,
-                color = AppTheme.colors.onSurface,
-            )
-            Column(
-                modifier = Modifier.heightIn(max = 220.dp),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacing6),
-            ) {
-                categoryOptions.forEach { category ->
-                    FilterOptionRow(
-                        text = category,
-                        selected = selectedCategory == category,
-                        onClick = { onCategorySelected(category) },
+            CalmCard {
+                TransactionSortOption.entries.forEachIndexed { index, option ->
+                    if (index > 0) CalmDivider()
+                    CalmOptionRow(
+                        title = option.label,
+                        selected = option == selected,
+                        onClick = { onSelected(option) },
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(Dimens.spacing4))
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onApplyClick),
-                shape = RoundedCornerShape(Dimens.radius16),
-                color = AppTheme.colors.primary,
-            ) {
-                Box(
-                    modifier = Modifier.padding(vertical = Dimens.spacing10),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "Apply",
-                        style = AppTheme.typography.titleSmall,
-                        color = AppTheme.colors.onPrimary,
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
-    }
-}
-
-@Composable
-private fun FilterOptionRow(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = if (selected) AppTheme.colors.primaryContainer else Color.Transparent,
-                shape = RoundedCornerShape(Dimens.radius16),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = Dimens.spacing12, vertical = Dimens.spacing10),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = text,
-            style = AppTheme.typography.bodyMedium,
-            color = if (selected) AppTheme.colors.onPrimaryContainer else AppTheme.colors.onSurface,
-        )
-    }
-}
-
-@Composable
-private fun FinancialReportBanner() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.colors.primaryContainer,
-        shape = RoundedCornerShape(Dimens.radius20),
-        tonalElevation = Dimens.elevation2,
-    ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing16),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(id = R.string.transaction_financial_report_cta),
-                modifier = Modifier.weight(1f),
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.onPrimaryContainer,
-            )
-            Icon(
-                imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_right_2),
-                contentDescription = null,
-                tint = AppTheme.colors.primary,
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmptyTransactionState() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = Dimens.spacing32),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacing12),
-    ) {
-        Text(
-            text = stringResource(id = R.string.transaction_empty_title),
-            style = AppTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = AppTheme.colors.onBackground,
-        )
-        Text(
-            text = stringResource(id = R.string.transaction_empty_desc),
-            style = AppTheme.typography.bodyMedium,
-            color = AppTheme.colors.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun AnimatedPickerVisibility(
-    visibleState: MutableTransitionState<Boolean>,
-    content: @Composable () -> Unit,
-) {
-    AnimatedVisibility(
-        visibleState = visibleState,
-        enter = fadeIn(
-            animationSpec = tween(
-                durationMillis = MONTH_POPUP_ENTER_DURATION_MS,
-                easing = FastOutSlowInEasing,
-            ),
-        ) + expandVertically(
-            animationSpec = tween(
-                durationMillis = MONTH_POPUP_ENTER_DURATION_MS,
-                easing = FastOutSlowInEasing,
-            ),
-            expandFrom = Alignment.Top,
-        ),
-        exit = fadeOut(
-            animationSpec = tween(
-                durationMillis = MONTH_POPUP_EXIT_DURATION_MS,
-                easing = FastOutSlowInEasing,
-            ),
-        ) + shrinkVertically(
-            animationSpec = tween(
-                durationMillis = MONTH_POPUP_EXIT_DURATION_MS,
-                easing = FastOutSlowInEasing,
-            ),
-            shrinkTowards = Alignment.Top,
-        ),
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun SwipeToDeleteTransactionCard(
-    onDelete: () -> Unit,
-    content: @Composable RowScope.() -> Unit,
-) {
-    var deleteHandled by remember { mutableStateOf(false) }
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            value == SwipeToDismissBoxValue.EndToStart
-        },
-    )
-    LaunchedEffect(dismissState.currentValue) {
-        if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart && !deleteHandled) {
-            deleteHandled = true
-            onDelete()
-            dismissState.reset()
-            deleteHandled = false
-        }
-    }
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        AppTheme.colors.error.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(Dimens.radius16),
-                    )
-                    .padding(horizontal = Dimens.spacing16),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = DsR.drawable.trash),
-                    contentDescription = null,
-                    tint = AppTheme.colors.onPrimary,
-                )
-            }
-        },
-        content = content,
-    )
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
-@Composable
-private fun TransactionScreenPreview() {
-    MoneyTrackTheme(darkTheme = false) {
-        TransactionScreen(
-            uiState = TransactionUiState(
-                sections = listOf(
-                    TransactionSectionUiState(
-                        title = "Today",
-                        items = listOf(
-                            TransactionItemUiState(
-                                id = 1L,
-                                iconRes = DsR.drawable.shopping_bag,
-                                category = "Shopping",
-                                title = "Shopping",
-                                subtitle = "Buy some grocery",
-                                amount = "-\u20b9120",
-                                date = "17 May 2025",
-                                time = "10:00 AM",
-                                type = ui.components.card.transaction.TransactionType.EXPENSE,
-                            ),
-                            TransactionItemUiState(
-                                id = 2L,
-                                iconRes = DsR.drawable.recurring_bill,
-                                category = "Subscription",
-                                title = "Subscription",
-                                subtitle = "Disney+ Annual",
-                                amount = "-\u20b980",
-                                date = "17 May 2025",
-                                time = "03:30 PM",
-                                type = ui.components.card.transaction.TransactionType.EXPENSE,
-                            ),
-                        ),
-                    ),
-                    TransactionSectionUiState(
-                        title = "Yesterday",
-                        items = listOf(
-                            TransactionItemUiState(
-                                id = 3L,
-                                iconRes = DsR.drawable.salary,
-                                category = "Salary",
-                                title = "Salary",
-                                subtitle = "Salary for July",
-                                amount = "\u20b95,000",
-                                date = "16 May 2025",
-                                time = "04:30 PM",
-                                type = ui.components.card.transaction.TransactionType.INCOME,
-                            ),
-                        ),
-                    ),
-                ),
-            ),
-            onBottomRouteClick = {},
-            onAddExpenseClick = {},
-            onTransactionCardClick = {},
-            onDeleteTransaction = {},
-            onMonthSelected = {},
-            onYearSelected = {},
-            onSortOptionSelected = {},
-            onCategorySelected = {},
-        )
     }
 }

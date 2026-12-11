@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import ui.theme.AppTheme
 import ui.theme.Dimens
@@ -26,15 +25,7 @@ fun MoneyTrackScreenBackground(
     androidx.compose.foundation.layout.Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        AppTheme.colors.primaryContainer.copy(alpha = 0.34f),
-                        AppTheme.colors.warningContainer.copy(alpha = 0.28f),
-                        AppTheme.colors.background,
-                    ),
-                ),
-            ),
+            .background(AppTheme.colors.background),
     ) {
         content()
     }
@@ -52,7 +43,7 @@ fun MoneyTrackCard(
             .fillMaxWidth()
             .border(
                 width = Dimens.borderNormal,
-                color = AppTheme.colors.outline.copy(alpha = 0.42f),
+                color = AppTheme.colors.outline,
                 shape = RoundedCornerShape(Dimens.radius16),
             ),
         shape = RoundedCornerShape(Dimens.radius16),

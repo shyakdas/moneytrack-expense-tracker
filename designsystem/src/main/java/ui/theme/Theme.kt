@@ -14,76 +14,131 @@ import androidx.compose.ui.graphics.Color
 // Material Light Scheme (INTERNAL)
 // --------------------
 internal val LightColorScheme = lightColorScheme(
-    primary = BlueInk100,
-    onPrimary = Light100,
-    primaryContainer = BlueInk20,
-    onPrimaryContainer = BlueInk90,
+    primary = CalmPrimaryLight,
+    onPrimary = CalmSurfaceLight,
+    primaryContainer = CalmPrimarySoftLight,
+    onPrimaryContainer = CalmPrimaryLight,
 
-    secondary = Green100,
-    onSecondary = Light100,
-    secondaryContainer = Green20,
-    onSecondaryContainer = Green100,
+    secondary = CalmIncomeLight,
+    onSecondary = CalmSurfaceLight,
+    secondaryContainer = CalmIncomeSoftLight,
+    onSecondaryContainer = CalmIncomeLight,
 
-    tertiary = Blue100,
-    onTertiary = Light100,
-    tertiaryContainer = Blue20,
-    onTertiaryContainer = Blue100,
+    tertiary = CalmPrimaryLight,
+    onTertiary = CalmSurfaceLight,
+    tertiaryContainer = CalmPrimarySoftLight,
+    onTertiaryContainer = CalmPrimaryLight,
 
-    background = Light80,
-    onBackground = Slate900,
+    background = CalmBgLight,
+    onBackground = CalmTextLight,
 
-    surface = Light100,
-    onSurface = Slate900,
+    surface = CalmSurfaceLight,
+    onSurface = CalmTextLight,
 
-    surfaceVariant = Light60,
-    onSurfaceVariant = Light20,
+    surfaceVariant = CalmSurfaceMutedLight,
+    onSurfaceVariant = CalmTextSecondaryLight,
+    surfaceContainerLow = CalmSurfaceLight,
+    surfaceContainer = CalmSurfaceLight,
+    surfaceContainerHigh = CalmSurfaceLight,
 
-    outline = Light40,
-    outlineVariant = Light40,
+    outline = CalmBorderLight,
+    outlineVariant = CalmBorderLight,
 
-    error = Red100,
-    onError = Light100,
-    errorContainer = Red20,
-    onErrorContainer = Red100,
+    error = CalmExpenseLight,
+    onError = CalmSurfaceLight,
+    errorContainer = CalmExpenseSoftLight,
+    onErrorContainer = CalmExpenseLight,
 )
 
 // --------------------
 // Material Dark Scheme (INTERNAL)
 // --------------------
 internal val DarkColorScheme = darkColorScheme(
-    primary = BlueInk40,
-    onPrimary = Dark100,
-    primaryContainer = BlueInk90,
-    onPrimaryContainer = BlueInk20,
+    primary = CalmPrimaryDark,
+    onPrimary = CalmOnPrimaryDark,
+    primaryContainer = CalmPrimarySoftDark,
+    onPrimaryContainer = CalmPrimaryDark,
 
-    secondary = Green60,
-    onSecondary = Dark100,
-    secondaryContainer = Green100,
-    onSecondaryContainer = Green20,
+    secondary = CalmIncomeDark,
+    onSecondary = CalmBgDark,
+    secondaryContainer = CalmIncomeSoftDark,
+    onSecondaryContainer = CalmIncomeDark,
 
-    tertiary = Blue60,
-    onTertiary = Dark100,
-    tertiaryContainer = Blue100,
-    onTertiaryContainer = Blue20,
+    tertiary = CalmPrimaryDark,
+    onTertiary = CalmOnPrimaryDark,
+    tertiaryContainer = CalmPrimarySoftDark,
+    onTertiaryContainer = CalmPrimaryDark,
 
-    background = Dark100,
-    onBackground = Color(0xFFE6EDF2),
+    background = CalmBgDark,
+    onBackground = CalmTextDark,
 
-    surface = Dark75,
-    onSurface = Color(0xFFE6EDF2),
+    surface = CalmSurfaceDark,
+    onSurface = CalmTextDark,
 
-    surfaceVariant = Dark50,
-    onSurfaceVariant = Color(0xFF9FB0BC),
+    surfaceVariant = CalmSurfaceMutedDark,
+    onSurfaceVariant = CalmTextSecondaryDark,
+    surfaceContainerLow = CalmSurfaceDark,
+    surfaceContainer = CalmSurfaceDark,
+    surfaceContainerHigh = CalmSurfaceMutedDark,
 
-    outline = Dark25,
-    outlineVariant = Dark25,
+    outline = CalmBorderDark,
+    outlineVariant = CalmBorderDark,
 
-    error = Red60,
-    onError = Dark100,
-    errorContainer = Color(0xFF7A271A),
-    onErrorContainer = Red20,
+    error = CalmExpenseDark,
+    onError = CalmBgDark,
+    errorContainer = CalmExpenseSoftDark,
+    onErrorContainer = CalmExpenseDark,
 )
 
+internal val DarkAppColors = AppColors(
+    primary = CalmPrimaryDark,
+    onPrimary = CalmOnPrimaryDark,
+    primaryContainer = CalmPrimarySoftDark,
+    onPrimaryContainer = CalmPrimaryDark,
+    background = CalmBgDark,
+    onBackground = CalmTextDark,
+    surface = CalmSurfaceDark,
+    onSurface = CalmTextDark,
+    surfaceVariant = CalmSurfaceMutedDark,
+    onSurfaceVariant = CalmTextSecondaryDark,
+    outline = CalmBorderDark,
+    success = CalmIncomeDark,
+    onSuccess = CalmBgDark,
+    successContainer = CalmIncomeSoftDark,
+    warning = CalmWarningDark,
+    onWarning = CalmBgDark,
+    warningContainer = CalmWarningSoftDark,
+    error = CalmExpenseDark,
+    errorContainer = CalmExpenseSoftDark,
+    primaryGradientStart = CalmButtonGradientStartDark,
+    primaryGradientEnd = CalmButtonGradientEndDark,
+    onPrimaryGradient = CalmOnButtonGradient,
+)
+
+internal val LightAppColors = AppColors(
+    primary = CalmPrimaryLight,
+    onPrimary = CalmSurfaceLight,
+    primaryContainer = CalmPrimarySoftLight,
+    onPrimaryContainer = CalmPrimaryLight,
+    background = CalmBgLight,
+    onBackground = CalmTextLight,
+    surface = CalmSurfaceLight,
+    onSurface = CalmTextLight,
+    surfaceVariant = CalmSurfaceMutedLight,
+    onSurfaceVariant = CalmTextSecondaryLight,
+    outline = CalmBorderLight,
+    success = CalmIncomeLight,
+    onSuccess = CalmSurfaceLight,
+    successContainer = CalmIncomeSoftLight,
+    warning = CalmWarningLight,
+    onWarning = CalmTextLight,
+    warningContainer = CalmWarningSoftLight,
+    error = CalmExpenseLight,
+    errorContainer = CalmExpenseSoftLight,
+    primaryGradientStart = CalmButtonGradientStartLight,
+    primaryGradientEnd = CalmButtonGradientEndLight,
+    onPrimaryGradient = CalmOnButtonGradient,
+)
 
 @Composable
 fun MoneyTrackTheme(
@@ -91,50 +146,7 @@ fun MoneyTrackTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val appColors = if (darkTheme) {
-        AppColors(
-            primary = BlueInk40,
-            onPrimary = Dark100,
-            primaryContainer = BlueInk90,
-            onPrimaryContainer = BlueInk20,
-            background = Dark100,
-            onBackground = Color(0xFFE6EDF2),
-            surface = Dark75,
-            onSurface = Color(0xFFE6EDF2),
-            surfaceVariant = Dark50,
-            onSurfaceVariant = Color(0xFF9FB0BC),
-            outline = Dark25,
-            success = Green60,
-            onSuccess = Dark100,
-            successContainer = Color(0xFF064E3B),
-            warning = Yellow60,
-            onWarning = Dark100,
-            warningContainer = Color(0xFF78350F),
-            error = Red60,
-        )
-    } else {
-        AppColors(
-            primary = BlueInk100,
-            onPrimary = Light100,
-            primaryContainer = BlueInk20,
-            onPrimaryContainer = BlueInk90,
-            background = Light80,
-            onBackground = Slate900,
-            surface = Light100,
-            onSurface = Slate900,
-            surfaceVariant = Light60,
-            onSurfaceVariant = Slate500,
-            outline = Light40,
-            success = Green100,
-            onSuccess = Light100,
-            successContainer = Green20,
-            warning = Yellow100,
-            onWarning = Slate900,
-            warningContainer = Yellow20,
-            error = Red100,
-        )
-    }
-
+    val appColors = if (darkTheme) DarkAppColors else LightAppColors
     val materialScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     CompositionLocalProvider(
@@ -143,6 +155,7 @@ fun MoneyTrackTheme(
         MaterialTheme(
             colorScheme = materialScheme,
             typography = Typography,
+            shapes = MoneyTrackShapes,
             content = content
         )
     }
