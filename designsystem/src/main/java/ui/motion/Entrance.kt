@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalInspectionMode
 import kotlinx.coroutines.delay
 import ui.theme.MotionTokens
 
@@ -24,7 +23,7 @@ private const val ENTRANCE_OFFSET_PX = 24f
  */
 @Composable
 fun Modifier.enterUp(index: Int = 0): Modifier {
-    if (LocalInspectionMode.current) return this
+    if (isMotionReduced()) return this
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(ENTRANCE_STAGGER_MS * index.coerceAtMost(ENTRANCE_MAX_STAGGER_INDEX))

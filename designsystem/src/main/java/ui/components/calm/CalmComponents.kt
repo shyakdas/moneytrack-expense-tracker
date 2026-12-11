@@ -46,7 +46,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +58,7 @@ import ui.motion.tactileClickable
 import ui.theme.AppTheme
 import ui.theme.Dimens
 import ui.theme.MotionTokens
+import ui.motion.isMotionReduced
 
 /** Tones for [IconTile]. Color is only used where it carries meaning. */
 enum class TileTone { Primary, Neutral, Expense, Income }
@@ -533,7 +533,7 @@ fun CalmProgressBar(
         animationSpec = tween(durationMillis = 700, easing = MotionTokens.EmphasizedEasing),
         label = "Progress",
     )
-    val shown = if (LocalInspectionMode.current) target else animated
+    val shown = if (isMotionReduced()) target else animated
     Box(
         modifier = modifier
             .fillMaxWidth()

@@ -99,12 +99,12 @@ fun OnboardingScreen(
                 .weight(1f)
                 .fillMaxWidth(),
         ) { pageIndex ->
-            val offset = (pagerState.currentPage - pageIndex + pagerState.currentPageOffsetFraction).absoluteValue
             OnboardingPageItem(
                 page = pages[pageIndex],
                 pageIndex = pageIndex,
                 modifier = Modifier.graphicsLayer {
-                    val fraction = offset.coerceIn(0f, 1f)
+                    val offset = pagerState.currentPage - pageIndex + pagerState.currentPageOffsetFraction
+                    val fraction = offset.absoluteValue.coerceIn(0f, 1f)
                     alpha = 1f - fraction * 0.6f
                     translationY = fraction * 48f
                 },

@@ -43,12 +43,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.moneytrack.R as AppR
 import com.moneytrack.common.ui.MainTabScaffold
 import com.moneytrack.common.ui.SwipeToDeleteRow
 import java.util.Calendar
@@ -68,10 +66,12 @@ import ui.components.card.transaction.TransactionCard
 import ui.components.card.transaction.TransactionType
 import ui.components.navigation.button.LargeButton
 import ui.motion.enterUp
+import ui.motion.isMotionReduced
 import ui.motion.tactileClickable
 import ui.theme.AppTheme
 import ui.theme.MoneyTrackTheme
 import ui.theme.MotionTokens
+import com.moneytrack.R as AppR
 
 private const val WEEK_DAYS = 7
 private const val MORNING_END_HOUR = 12
@@ -358,7 +358,7 @@ private fun WeekCard(points: List<Float>, modifier: Modifier = Modifier) {
     val values = points.takeLast(WEEK_DAYS).let { list -> List(WEEK_DAYS - list.size) { 0f } + list }
     val max = values.maxOrNull()?.takeIf { it > 0f } ?: 1f
     val labels = remember { lastSevenDayInitials() }
-    val isPreview = LocalInspectionMode.current
+    val isPreview = isMotionReduced()
     val grow = remember { Animatable(if (isPreview) 1f else 0f) }
     LaunchedEffect(Unit) {
         grow.animateTo(1f, tween(BAR_GROW_DURATION_MS, easing = MotionTokens.EmphasizedEasing))
