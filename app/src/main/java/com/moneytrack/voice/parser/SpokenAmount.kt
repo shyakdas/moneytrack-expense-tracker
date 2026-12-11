@@ -11,7 +11,7 @@ internal data class SpokenAmountMatch(
 
 /**
  * Finds the amount in a list of spoken words. Speech recognizers usually write amounts as digits, but people
- * also say "1.5k", "dhai sau", "দুশো" or "ಐನೂರು", so common number words in all four languages are read too.
+ * also say "1.5k", "dhai sau", "দুশো", "ಐನೂರು" or "三百", so common number words are read too.
  */
 internal object SpokenAmount {
 
@@ -87,12 +87,14 @@ internal object SpokenAmount {
         val digits = token.toDoubleOrNull() ?: token.trimEnd('.').toDoubleOrNull()
         val word = NumberWords.values[token]
         val scale = NumberWords.scales[token]
+        val cjk = NumberWords.cjkValue(token)
         return when {
             digits != null -> Part.Value(digits, isDigits = true)
             word != null -> Part.Value(word, isDigits = false)
             token in NumberWords.hundreds -> Part.Hundred
             token == "k" && isFirst -> null
             scale != null -> Part.Scale(scale)
+            cjk != null -> Part.Value(cjk, isDigits = false)
             else -> null
         }
     }

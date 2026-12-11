@@ -10,6 +10,7 @@ import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
 import com.moneytrack.expense.domain.model.SubmitExpenseRequest
+import com.moneytrack.expense.domain.usecase.AddCategoryUseCase
 import com.moneytrack.expense.domain.usecase.EnsureDefaultCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.ObserveCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.SubmitExpenseUseCase
@@ -34,6 +35,7 @@ import kotlinx.coroutines.launch
 @Suppress("TooManyFunctions")
 class ExpenseViewModel @Inject constructor(
     private val observeCategoriesUseCase: ObserveCategoriesUseCase,
+    private val addCategoryUseCase: AddCategoryUseCase,
     private val ensureDefaultCategoriesUseCase: EnsureDefaultCategoriesUseCase,
     private val submitExpenseUseCase: SubmitExpenseUseCase,
     observeAppCurrencyCodeUseCase: ObserveAppCurrencyCodeUseCase,
@@ -142,14 +144,20 @@ class ExpenseViewModel @Inject constructor(
         )
         if (draft.note.isBlank()) return
         draft.amount?.let { amount -> onAmountChanged(amount.roundToLong().toString()) }
+        val newCategoryName = draft.newCategoryName
+            ?.takeIf { name -> _uiState.value.categories.none { it.name.equals(name, ignoreCase = true) } }
         _uiState.update { state ->
-            val category = draft.categoryName?.let { name ->
+            val category = (draft.categoryName ?: draft.newCategoryName)?.let { name ->
                 state.categories.firstOrNull { it.name.equals(name, ignoreCase = true) }
             }
             state.copy(
-                selectedCategoryId = category?.id ?: state.selectedCategoryId,
-                selectedCategory = category ?: state.selectedCategory,
-                pendingCategoryName = if (category != null) null else state.pendingCategoryName,
+                selectedCategoryId = category?.id ?: state.selectedCategoryId.takeIf { newCategoryName == null },
+                selectedCategory = category ?: state.selectedCategory.takeIf { newCategoryName == null },
+                pendingCategoryName = when {
+                    category != null -> null
+                    newCategoryName != null -> newCategoryName
+                    else -> state.pendingCategoryName
+                },
                 paymentMethod = draft.paymentMethod ?: state.paymentMethod,
                 isPaymentMethodRowRequested = state.isPaymentMethodRowRequested || draft.paymentMethod != null,
                 occurredAtEpochMillis = if (draft.dateWasSpoken) {
@@ -159,6 +167,10 @@ class ExpenseViewModel @Inject constructor(
                 },
                 description = draft.note.take(VOICE_NOTE_MAX_LENGTH),
             )
+        }
+        // The new category is selected once it shows up in the observed list, through pendingCategoryName.
+        if (newCategoryName != null) {
+            viewModelScope.launch { addCategoryUseCase(newCategoryName) }
         }
     }
 

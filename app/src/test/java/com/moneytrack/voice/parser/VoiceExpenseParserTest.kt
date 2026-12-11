@@ -213,7 +213,8 @@ class VoiceExpenseParserTest {
         assertEquals(VoiceLanguage.BENGALI, VoiceLanguage.fromTag("bn-IN"))
         assertEquals(VoiceLanguage.KANNADA, VoiceLanguage.fromTag("kn"))
         assertEquals(VoiceLanguage.HINDI, VoiceLanguage.fromTag("hi_IN"))
-        assertNull(VoiceLanguage.fromTag("ta-IN"))
+        assertEquals(VoiceLanguage.TAMIL, VoiceLanguage.fromTag("ta-IN"))
+        assertNull(VoiceLanguage.fromTag("sw-KE"))
         assertNull(VoiceLanguage.fromTag(null))
     }
 
