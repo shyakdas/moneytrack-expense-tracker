@@ -3,7 +3,10 @@
 package com.moneytrack.voice.parser
 
 /** Languages voice entry understands, with the speech recognizer tag used for each. */
-enum class VoiceLanguage(val tag: String, val nativeName: String) {
+enum class VoiceLanguage(
+    val tag: String,
+    val nativeName: String,
+) {
     ENGLISH("en-IN", "English"),
     HINDI("hi-IN", "हिन्दी"),
     BENGALI("bn-IN", "বাংলা"),
@@ -49,31 +52,37 @@ enum class VoiceLanguage(val tag: String, val nativeName: String) {
             return refine(bestLanguage, text, counts)
         }
 
-        private fun refine(language: VoiceLanguage, text: String, counts: IntArray): VoiceLanguage = when {
-            language == BENGALI && text.any { it in ASSAMESE_ONLY_LETTERS } -> ASSAMESE
-            language == ARABIC && text.any { it in URDU_ONLY_LETTERS } -> URDU
-            language == CHINESE && counts[JAPANESE.ordinal] > 0 -> JAPANESE
-            else -> language
-        }
+        private fun refine(
+            language: VoiceLanguage,
+            text: String,
+            counts: IntArray,
+        ): VoiceLanguage =
+            when {
+                language == BENGALI && text.any { it in ASSAMESE_ONLY_LETTERS } -> ASSAMESE
+                language == ARABIC && text.any { it in URDU_ONLY_LETTERS } -> URDU
+                language == CHINESE && counts[JAPANESE.ordinal] > 0 -> JAPANESE
+                else -> language
+            }
 
         @Suppress("CyclomaticComplexMethod")
-        private fun scriptOf(char: Char): VoiceLanguage? = when (char) {
-            in 'ऀ'..'ॿ' -> HINDI
-            in 'ঀ'..'৿' -> BENGALI
-            in '਀'..'੿' -> PUNJABI
-            in '઀'..'૿' -> GUJARATI
-            in '଀'..'୿' -> ODIA
-            in '஀'..'௿' -> TAMIL
-            in 'ఀ'..'౿' -> TELUGU
-            in 'ಀ'..'೿' -> KANNADA
-            in 'ഀ'..'ൿ' -> MALAYALAM
-            in '؀'..'ۿ' -> ARABIC
-            in 'Ѐ'..'ӿ' -> RUSSIAN
-            in '぀'..'ヿ' -> JAPANESE
-            in '一'..'鿿' -> CHINESE
-            in '가'..'힯', in 'ᄀ'..'ᇿ', in '㄰'..'㆏' -> KOREAN
-            else -> null
-        }
+        private fun scriptOf(char: Char): VoiceLanguage? =
+            when (char) {
+                in 'ऀ'..'ॿ' -> HINDI
+                in 'ঀ'..'৿' -> BENGALI
+                in '਀'..'੿' -> PUNJABI
+                in '઀'..'૿' -> GUJARATI
+                in '଀'..'୿' -> ODIA
+                in '஀'..'௿' -> TAMIL
+                in 'ఀ'..'౿' -> TELUGU
+                in 'ಀ'..'೿' -> KANNADA
+                in 'ഀ'..'ൿ' -> MALAYALAM
+                in '؀'..'ۿ' -> ARABIC
+                in 'Ѐ'..'ӿ' -> RUSSIAN
+                in '぀'..'ヿ' -> JAPANESE
+                in '一'..'鿿' -> CHINESE
+                in '가'..'힯', in 'ᄀ'..'ᇿ', in '㄰'..'㆏' -> KOREAN
+                else -> null
+            }
 
         private fun latinLanguage(text: String): VoiceLanguage {
             val lower = text.lowercase()
@@ -87,12 +96,13 @@ enum class VoiceLanguage(val tag: String, val nativeName: String) {
         private const val URDU_ONLY_LETTERS = "ٹڈڑںےۓھکگیپچ"
 
         /** Letters that only one of the Latin-script languages uses, checked in this order. */
-        private val LATIN_HINTS = listOf(
-            TURKISH to "ğışİ",
-            GERMAN to "ßäöü",
-            SPANISH to "ñ¿¡",
-            PORTUGUESE to "ãõ",
-            FRENCH to "œèêëîûù",
-        )
+        private val LATIN_HINTS =
+            listOf(
+                TURKISH to "ğışİ",
+                GERMAN to "ßäöü",
+                SPANISH to "ñ¿¡",
+                PORTUGUESE to "ãõ",
+                FRENCH to "œèêëîûù",
+            )
     }
 }

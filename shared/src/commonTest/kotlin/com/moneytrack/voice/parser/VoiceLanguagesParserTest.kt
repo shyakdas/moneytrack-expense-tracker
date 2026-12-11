@@ -7,12 +7,20 @@ import kotlin.test.Test
 
 /** Voice entry in every language the app speaks, beyond the English, Hindi, Bengali and Kannada cases. */
 class VoiceLanguagesParserTest {
-
     private val parser = VoiceExpenseParser { INDIA_OFFSET_MILLIS }
-    private val categories = listOf(
-        "Food", "Transport", "Shopping", "Bills", "Rent", "Health",
-        "Entertainment", "Education", "Subscription", "Others",
-    )
+    private val categories =
+        listOf(
+            "Food",
+            "Transport",
+            "Shopping",
+            "Bills",
+            "Rent",
+            "Health",
+            "Entertainment",
+            "Education",
+            "Subscription",
+            "Others",
+        )
 
     // Thursday, 10 December 2026, 14:30 in India.
     private val now: Long = THURSDAY_10_DEC_2026_1430_IST
@@ -25,7 +33,10 @@ class VoiceLanguagesParserTest {
         val language: VoiceLanguage? = null,
     )
 
-    private fun check(text: String, expected: Expected) {
+    private fun check(
+        text: String,
+        expected: Expected,
+    ) {
         val draft = parser.parse(text, categories, now)
         assertEquals(text, expected.amount, draft.amount ?: -1.0, 0.0)
         assertEquals(text, expected.category, draft.categoryName)

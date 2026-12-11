@@ -3,7 +3,9 @@
 package com.moneytrack.expense.domain.model
 
 /** How an expense was paid. Stored by [name], so the order and labels can change safely. */
-enum class PaymentMethod(val label: String) {
+enum class PaymentMethod(
+    val label: String,
+) {
     GPAY("GPay"),
     PHONEPE("PhonePe"),
     PAYTM("Paytm"),
