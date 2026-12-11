@@ -271,7 +271,7 @@
     <string name="transaction_pulse_less">%1$d%% a menos que no mês passado</string>
     <string name="transaction_pulse_more">%1$d%% a mais que no mês passado</string>
     <string name="transaction_pulse_other">Outros</string>
-    <string name="a11y_category_share">%1$s, %2$d por cento, %3$s</string>
+    <string name="a11y_category_share">%1$s, %2$s, %3$s</string>
     <string name="a11y_filter_by">Mostrar só %1$s</string>
     <string name="transaction_today">Hoje</string>
     <string name="transaction_yesterday">Ontem</string>

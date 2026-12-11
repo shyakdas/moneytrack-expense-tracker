@@ -266,7 +266,7 @@
     <string name="transaction_pulse_less">గత నెల కంటే %1$d%% తక్కువ</string>
     <string name="transaction_pulse_more">గత నెల కంటే %1$d%% ఎక్కువ</string>
     <string name="transaction_pulse_other">ఇతర</string>
-    <string name="a11y_category_share">%1$s, %2$d శాతం, %3$s</string>
+    <string name="a11y_category_share">%1$s, %2$s, %3$s</string>
     <string name="a11y_filter_by">%1$s మాత్రమే చూపించు</string>
     <string name="transaction_today">ఈరోజు</string>
     <string name="transaction_yesterday">నిన్న</string>

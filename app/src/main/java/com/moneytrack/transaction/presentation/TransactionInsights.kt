@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.moneytrack.R
+import java.text.NumberFormat
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import ui.components.calm.AnimatedNumberText
@@ -213,6 +215,8 @@ private fun RibbonLegend(
     onCategorySelected: (String) -> Unit,
 ) {
     val otherLabel = stringResource(R.string.transaction_pulse_other)
+    // A locale-aware percent ("40%", "40 %", "%40") that screen readers say as "40 percent" in every language.
+    val percentFormat = NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0])
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -222,7 +226,7 @@ private fun RibbonLegend(
         shares.forEach { share ->
             val name = if (share.isOther) otherLabel else share.category
             val selected = !share.isOther && share.category.equals(selectedCategory, ignoreCase = true)
-            val percent = (share.fraction * 100).roundToInt()
+            val percent = percentFormat.format(share.fraction.toDouble())
             val description = stringResource(R.string.a11y_category_share, name, percent, share.amountText)
             val border = if (selected) AppTheme.colors.primary else AppTheme.colors.outline
             Row(

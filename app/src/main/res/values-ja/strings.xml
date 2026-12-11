@@ -261,7 +261,7 @@
     <string name="transaction_pulse_less">先月より%1$d%%少ない</string>
     <string name="transaction_pulse_more">先月より%1$d%%多い</string>
     <string name="transaction_pulse_other">その他</string>
-    <string name="a11y_category_share">%1$s、%2$dパーセント、%3$s</string>
+    <string name="a11y_category_share">%1$s、%2$s、%3$s</string>
     <string name="a11y_filter_by">%1$sのみ表示</string>
     <string name="transaction_today">今日</string>
     <string name="transaction_yesterday">昨日</string>
