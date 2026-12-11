@@ -21,6 +21,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 class CollapsingTopBarState internal constructor(internal val behavior: TopAppBarScrollBehavior) {
     /** 0 when the large title is fully shown, 1 when the bar has collapsed to one line. */
     val collapsedFraction: Float get() = behavior.state.collapsedFraction
+
+    /** Current offset in px, from 0 (expanded) down to the limit (collapsed). */
+    internal val heightOffset: Float get() = behavior.state.heightOffset
+
+    internal fun setCollapseDistance(px: Float) {
+        if (behavior.state.heightOffsetLimit != -px) behavior.state.heightOffsetLimit = -px
+    }
 }
 
 @Composable

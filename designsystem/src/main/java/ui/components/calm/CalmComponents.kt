@@ -417,16 +417,12 @@ fun CalmTopBar(
     val density = LocalDensity.current
     val expandedExtra = 52.dp
     if (collapsing != null) {
-        val limit = with(density) { -expandedExtra.toPx() }
-        SideEffect {
-            if (collapsing.behavior.state.heightOffsetLimit != limit) {
-                collapsing.behavior.state.heightOffsetLimit = limit
-            }
-        }
+        val distance = with(density) { expandedExtra.toPx() }
+        SideEffect { collapsing.setCollapseDistance(distance) }
     }
     val fraction = collapsing?.collapsedFraction ?: 1f
     val extra = if (collapsing == null) 0.dp else with(density) {
-        (expandedExtra.toPx() + collapsing.behavior.state.heightOffset).coerceAtLeast(0f).toDp()
+        (expandedExtra.toPx() + collapsing.heightOffset).coerceAtLeast(0f).toDp()
     }
     Column(
         modifier = modifier
