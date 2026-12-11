@@ -255,4 +255,36 @@
     <string name="voice_saved">સેવ થયું</string>
     <string name="paid_with_label">ચુકવણીની રીત</string>
     <string name="paid_with_add">કેવી રીતે ચૂકવ્યું તે ઉમેરો</string>
+    <string name="settings_language">ભાષા</string>
+    <string name="home_greeting_morning">સુપ્રભાત</string>
+    <string name="home_greeting_afternoon">શુભ બપોર</string>
+    <string name="home_greeting_evening">શુભ સાંજ</string>
+    <string name="home_greeting_night">રાતનો આરામ</string>
+    <string name="a11y_month_picker">%1$s બતાવે છે. મહિનો બદલવા બે વાર ટૅપ કરો</string>
+    <string name="transaction_pulse_title">%1$sમાં ખર્ચ</string>
+    <string name="transaction_pulse_empty">આ મહિને હજી કોઈ ખર્ચ નથી</string>
+    <string name="transaction_pulse_less">ગયા મહિના કરતાં %1$d%% ઓછો</string>
+    <string name="transaction_pulse_more">ગયા મહિના કરતાં %1$d%% વધુ</string>
+    <string name="transaction_pulse_other">અન્ય</string>
+    <string name="a11y_category_share">%1$s, %2$d ટકા, %3$s</string>
+    <string name="a11y_filter_by">ફક્ત %1$s બતાવો</string>
+    <string name="transaction_today">આજે</string>
+    <string name="transaction_yesterday">ગઈકાલે</string>
+    <string name="transaction_day_total">%1$s ખર્ચ</string>
+    <string name="transaction_filter_all">બધા</string>
+    <string name="transaction_sort_newest">નવા પહેલા</string>
+    <string name="transaction_sort_highest">સૌથી વધુ</string>
+    <string name="transaction_sort_lowest">સૌથી ઓછા</string>
+    <string name="profile_photo_change">પ્રોફાઇલ ફોટો બદલો</string>
+    <string name="profile_photo_state_set">ફોટો મૂકેલો છે</string>
+    <string name="profile_photo_state_empty">હજી ફોટો નથી</string>
+    <string name="profile_photo_title">પ્રોફાઇલ ફોટો</string>
+    <string name="profile_photo_camera">ફોટો લો</string>
+    <string name="profile_photo_gallery">ગૅલેરીમાંથી પસંદ કરો</string>
+    <string name="profile_photo_remove">ફોટો દૂર કરો</string>
+    <string name="profile_photo_failed">આ ફોટો વાપરી શકાયો નહીં. બીજો અજમાવો.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d ખર્ચ · રોજ આશરે %2$s</item>
+        <item quantity="other">%1$d ખર્ચ · રોજ આશરે %2$s</item>
+    </plurals>
 </resources>

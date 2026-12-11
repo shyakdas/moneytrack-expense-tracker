@@ -250,4 +250,35 @@
     <string name="voice_saved">저장됨</string>
     <string name="paid_with_label">결제 수단</string>
     <string name="paid_with_add">결제 수단 추가</string>
+    <string name="settings_language">언어</string>
+    <string name="home_greeting_morning">좋은 아침이에요</string>
+    <string name="home_greeting_afternoon">좋은 오후예요</string>
+    <string name="home_greeting_evening">좋은 저녁이에요</string>
+    <string name="home_greeting_night">쉴 시간이에요</string>
+    <string name="a11y_month_picker">%1$s 표시 중. 월을 바꾸려면 두 번 탭하세요</string>
+    <string name="transaction_pulse_title">%1$s 지출</string>
+    <string name="transaction_pulse_empty">이번 달 지출이 아직 없어요</string>
+    <string name="transaction_pulse_less">지난달보다 %1$d%% 적음</string>
+    <string name="transaction_pulse_more">지난달보다 %1$d%% 많음</string>
+    <string name="transaction_pulse_other">기타</string>
+    <string name="a11y_category_share">%1$s, %2$d퍼센트, %3$s</string>
+    <string name="a11y_filter_by">%1$s만 보기</string>
+    <string name="transaction_today">오늘</string>
+    <string name="transaction_yesterday">어제</string>
+    <string name="transaction_day_total">%1$s 지출</string>
+    <string name="transaction_filter_all">전체</string>
+    <string name="transaction_sort_newest">최신순</string>
+    <string name="transaction_sort_highest">높은 순</string>
+    <string name="transaction_sort_lowest">낮은 순</string>
+    <string name="profile_photo_change">프로필 사진 변경</string>
+    <string name="profile_photo_state_set">사진 설정됨</string>
+    <string name="profile_photo_state_empty">아직 사진 없음</string>
+    <string name="profile_photo_title">프로필 사진</string>
+    <string name="profile_photo_camera">사진 찍기</string>
+    <string name="profile_photo_gallery">갤러리에서 선택</string>
+    <string name="profile_photo_remove">사진 삭제</string>
+    <string name="profile_photo_failed">이 사진을 사용할 수 없어요. 다른 사진을 선택해 보세요.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="other">지출 %1$d건 · 하루 약 %2$s</item>
+    </plurals>
 </resources>

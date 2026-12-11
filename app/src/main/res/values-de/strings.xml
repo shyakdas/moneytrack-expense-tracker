@@ -255,4 +255,36 @@
     <string name="voice_saved">Gespeichert</string>
     <string name="paid_with_label">Bezahlt mit</string>
     <string name="paid_with_add">Zahlungsart hinzufügen</string>
+    <string name="settings_language">Sprache</string>
+    <string name="home_greeting_morning">Guten Morgen</string>
+    <string name="home_greeting_afternoon">Guten Tag</string>
+    <string name="home_greeting_evening">Guten Abend</string>
+    <string name="home_greeting_night">Zeit zum Ausruhen</string>
+    <string name="a11y_month_picker">%1$s wird angezeigt. Zum Ändern des Monats zweimal tippen</string>
+    <string name="transaction_pulse_title">Ausgaben im %1$s</string>
+    <string name="transaction_pulse_empty">Noch keine Ausgaben in diesem Monat</string>
+    <string name="transaction_pulse_less">%1$d%% weniger als im Vormonat</string>
+    <string name="transaction_pulse_more">%1$d%% mehr als im Vormonat</string>
+    <string name="transaction_pulse_other">Sonstiges</string>
+    <string name="a11y_category_share">%1$s, %2$d Prozent, %3$s</string>
+    <string name="a11y_filter_by">Nur %1$s anzeigen</string>
+    <string name="transaction_today">Heute</string>
+    <string name="transaction_yesterday">Gestern</string>
+    <string name="transaction_day_total">%1$s ausgegeben</string>
+    <string name="transaction_filter_all">Alle</string>
+    <string name="transaction_sort_newest">Neueste</string>
+    <string name="transaction_sort_highest">Höchste</string>
+    <string name="transaction_sort_lowest">Niedrigste</string>
+    <string name="profile_photo_change">Profilfoto ändern</string>
+    <string name="profile_photo_state_set">Foto festgelegt</string>
+    <string name="profile_photo_state_empty">Noch kein Foto</string>
+    <string name="profile_photo_title">Profilfoto</string>
+    <string name="profile_photo_camera">Foto aufnehmen</string>
+    <string name="profile_photo_gallery">Aus Galerie wählen</string>
+    <string name="profile_photo_remove">Foto entfernen</string>
+    <string name="profile_photo_failed">Dieses Foto konnte nicht verwendet werden. Versuche ein anderes.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d Ausgabe · etwa %2$s pro Tag</item>
+        <item quantity="other">%1$d Ausgaben · etwa %2$s pro Tag</item>
+    </plurals>
 </resources>

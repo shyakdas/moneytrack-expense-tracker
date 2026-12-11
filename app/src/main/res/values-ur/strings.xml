@@ -260,4 +260,36 @@
     <string name="voice_saved">محفوظ ہو گیا</string>
     <string name="paid_with_label">ادائیگی کا ذریعہ</string>
     <string name="paid_with_add">بتائیں کیسے ادائیگی کی</string>
+    <string name="settings_language">زبان</string>
+    <string name="home_greeting_morning">صبح بخیر</string>
+    <string name="home_greeting_afternoon">سہ پہر بخیر</string>
+    <string name="home_greeting_evening">شام بخیر</string>
+    <string name="home_greeting_night">رات کا آرام</string>
+    <string name="a11y_month_picker">%1$s دکھایا جا رہا ہے۔ مہینہ بدلنے کے لیے دو بار تھپتھپائیں</string>
+    <string name="transaction_pulse_title">%1$s میں خرچ</string>
+    <string name="transaction_pulse_empty">اس مہینے ابھی کوئی خرچ نہیں</string>
+    <string name="transaction_pulse_less">پچھلے مہینے سے %1$d%% کم</string>
+    <string name="transaction_pulse_more">پچھلے مہینے سے %1$d%% زیادہ</string>
+    <string name="transaction_pulse_other">دیگر</string>
+    <string name="a11y_category_share">%1$s، %2$d فیصد، %3$s</string>
+    <string name="a11y_filter_by">صرف %1$s دکھائیں</string>
+    <string name="transaction_today">آج</string>
+    <string name="transaction_yesterday">کل</string>
+    <string name="transaction_day_total">%1$s خرچ</string>
+    <string name="transaction_filter_all">سب</string>
+    <string name="transaction_sort_newest">نئے پہلے</string>
+    <string name="transaction_sort_highest">سب سے زیادہ</string>
+    <string name="transaction_sort_lowest">سب سے کم</string>
+    <string name="profile_photo_change">پروفائل تصویر بدلیں</string>
+    <string name="profile_photo_state_set">تصویر لگی ہے</string>
+    <string name="profile_photo_state_empty">ابھی کوئی تصویر نہیں</string>
+    <string name="profile_photo_title">پروفائل تصویر</string>
+    <string name="profile_photo_camera">تصویر کھینچیں</string>
+    <string name="profile_photo_gallery">گیلری سے چنیں</string>
+    <string name="profile_photo_remove">تصویر ہٹائیں</string>
+    <string name="profile_photo_failed">یہ تصویر استعمال نہیں ہو سکی۔ کوئی اور آزمائیں۔</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d خرچ · روزانہ تقریباً %2$s</item>
+        <item quantity="other">%1$d خرچ · روزانہ تقریباً %2$s</item>
+    </plurals>
 </resources>

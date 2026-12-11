@@ -255,4 +255,36 @@
     <string name="voice_saved">सेव्ह झालं</string>
     <string name="paid_with_label">पेमेंटची पद्धत</string>
     <string name="paid_with_add">कसं पेमेंट केलं ते जोडा</string>
+    <string name="settings_language">भाषा</string>
+    <string name="home_greeting_morning">सुप्रभात</string>
+    <string name="home_greeting_afternoon">नमस्कार</string>
+    <string name="home_greeting_evening">शुभ संध्याकाळ</string>
+    <string name="home_greeting_night">रात्रीची विश्रांती</string>
+    <string name="a11y_month_picker">%1$s दिसत आहे. महिना बदलण्यासाठी दोनदा टॅप करा</string>
+    <string name="transaction_pulse_title">%1$s मध्ये खर्च</string>
+    <string name="transaction_pulse_empty">या महिन्यात अजून काही खर्च नाही</string>
+    <string name="transaction_pulse_less">मागील महिन्यापेक्षा %1$d%% कमी</string>
+    <string name="transaction_pulse_more">मागील महिन्यापेक्षा %1$d%% जास्त</string>
+    <string name="transaction_pulse_other">इतर</string>
+    <string name="a11y_category_share">%1$s, %2$d टक्के, %3$s</string>
+    <string name="a11y_filter_by">फक्त %1$s दाखवा</string>
+    <string name="transaction_today">आज</string>
+    <string name="transaction_yesterday">काल</string>
+    <string name="transaction_day_total">%1$s खर्च</string>
+    <string name="transaction_filter_all">सर्व</string>
+    <string name="transaction_sort_newest">नवीन आधी</string>
+    <string name="transaction_sort_highest">सर्वाधिक</string>
+    <string name="transaction_sort_lowest">सर्वात कमी</string>
+    <string name="profile_photo_change">प्रोफाइल फोटो बदला</string>
+    <string name="profile_photo_state_set">फोटो लावला आहे</string>
+    <string name="profile_photo_state_empty">अजून फोटो नाही</string>
+    <string name="profile_photo_title">प्रोफाइल फोटो</string>
+    <string name="profile_photo_camera">फोटो काढा</string>
+    <string name="profile_photo_gallery">गॅलरीतून निवडा</string>
+    <string name="profile_photo_remove">फोटो काढून टाका</string>
+    <string name="profile_photo_failed">हा फोटो वापरता आला नाही. दुसरा वापरून पाहा.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d खर्च · दिवसाला सुमारे %2$s</item>
+        <item quantity="other">%1$d खर्च · दिवसाला सुमारे %2$s</item>
+    </plurals>
 </resources>

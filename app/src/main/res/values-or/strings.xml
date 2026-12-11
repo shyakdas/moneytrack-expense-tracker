@@ -260,4 +260,36 @@
     <string name="voice_saved">ସେଭ୍ ହେଲା</string>
     <string name="paid_with_label">ପେମେଣ୍ଟ ମାଧ୍ୟମ</string>
     <string name="paid_with_add">କିପରି ପେମେଣ୍ଟ କଲେ ଯୋଡ଼ନ୍ତୁ</string>
+    <string name="settings_language">ଭାଷା</string>
+    <string name="home_greeting_morning">ଶୁଭ ସକାଳ</string>
+    <string name="home_greeting_afternoon">ଶୁଭ ଅପରାହ୍ନ</string>
+    <string name="home_greeting_evening">ଶୁଭ ସନ୍ଧ୍ୟା</string>
+    <string name="home_greeting_night">ରାତିର ବିଶ୍ରାମ</string>
+    <string name="a11y_month_picker">%1$s ଦେଖାଉଛି। ମାସ ବଦଳାଇବାକୁ ଦୁଇଥର ଟାପ୍ କରନ୍ତୁ</string>
+    <string name="transaction_pulse_title">%1$sରେ ଖର୍ଚ୍ଚ</string>
+    <string name="transaction_pulse_empty">ଏହି ମାସରେ ଏପର୍ଯ୍ୟନ୍ତ କିଛି ଖର୍ଚ୍ଚ ନାହିଁ</string>
+    <string name="transaction_pulse_less">ଗତ ମାସଠାରୁ %1$d%% କମ୍</string>
+    <string name="transaction_pulse_more">ଗତ ମାସଠାରୁ %1$d%% ଅଧିକ</string>
+    <string name="transaction_pulse_other">ଅନ୍ୟାନ୍ୟ</string>
+    <string name="a11y_category_share">%1$s, %2$d ପ୍ରତିଶତ, %3$s</string>
+    <string name="a11y_filter_by">କେବଳ %1$s ଦେଖାନ୍ତୁ</string>
+    <string name="transaction_today">ଆଜି</string>
+    <string name="transaction_yesterday">ଗତକାଲି</string>
+    <string name="transaction_day_total">%1$s ଖର୍ଚ୍ଚ</string>
+    <string name="transaction_filter_all">ସବୁ</string>
+    <string name="transaction_sort_newest">ନୂଆ ପ୍ରଥମେ</string>
+    <string name="transaction_sort_highest">ସବୁଠୁ ଅଧିକ</string>
+    <string name="transaction_sort_lowest">ସବୁଠୁ କମ୍</string>
+    <string name="profile_photo_change">ପ୍ରୋଫାଇଲ୍ ଫଟୋ ବଦଳାନ୍ତୁ</string>
+    <string name="profile_photo_state_set">ଫଟୋ ଲାଗିଛି</string>
+    <string name="profile_photo_state_empty">ଏପର୍ଯ୍ୟନ୍ତ ଫଟୋ ନାହିଁ</string>
+    <string name="profile_photo_title">ପ୍ରୋଫାଇଲ୍ ଫଟୋ</string>
+    <string name="profile_photo_camera">ଫଟୋ ଉଠାନ୍ତୁ</string>
+    <string name="profile_photo_gallery">ଗ୍ୟାଲେରୀରୁ ବାଛନ୍ତୁ</string>
+    <string name="profile_photo_remove">ଫଟୋ ହଟାନ୍ତୁ</string>
+    <string name="profile_photo_failed">ଏହି ଫଟୋ ବ୍ୟବହାର ହୋଇପାରିଲା ନାହିଁ। ଅନ୍ୟ ଗୋଟିଏ ଚେଷ୍ଟା କରନ୍ତୁ।</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d ଖର୍ଚ୍ଚ · ଦିନକୁ ପ୍ରାୟ %2$s</item>
+        <item quantity="other">%1$d ଖର୍ଚ୍ଚ · ଦିନକୁ ପ୍ରାୟ %2$s</item>
+    </plurals>
 </resources>

@@ -260,4 +260,36 @@
     <string name="voice_saved">സേവ് ചെയ്തു</string>
     <string name="paid_with_label">പണമടച്ചത്</string>
     <string name="paid_with_add">എങ്ങനെ പണമടച്ചു എന്ന് ചേർക്കുക</string>
+    <string name="settings_language">ഭാഷ</string>
+    <string name="home_greeting_morning">സുപ്രഭാതം</string>
+    <string name="home_greeting_afternoon">ശുഭ ഉച്ച</string>
+    <string name="home_greeting_evening">ശുഭ സായാഹ്നം</string>
+    <string name="home_greeting_night">രാത്രി വിശ്രമ സമയം</string>
+    <string name="a11y_month_picker">%1$s കാണിക്കുന്നു. മാസം മാറ്റാൻ രണ്ടുതവണ ടാപ്പ് ചെയ്യുക</string>
+    <string name="transaction_pulse_title">%1$s ൽ ചെലവ്</string>
+    <string name="transaction_pulse_empty">ഈ മാസം ഇതുവരെ ചെലവില്ല</string>
+    <string name="transaction_pulse_less">കഴിഞ്ഞ മാസത്തേക്കാൾ %1$d%% കുറവ്</string>
+    <string name="transaction_pulse_more">കഴിഞ്ഞ മാസത്തേക്കാൾ %1$d%% കൂടുതൽ</string>
+    <string name="transaction_pulse_other">മറ്റുള്ളവ</string>
+    <string name="a11y_category_share">%1$s, %2$d ശതമാനം, %3$s</string>
+    <string name="a11y_filter_by">%1$s മാത്രം കാണിക്കുക</string>
+    <string name="transaction_today">ഇന്ന്</string>
+    <string name="transaction_yesterday">ഇന്നലെ</string>
+    <string name="transaction_day_total">%1$s ചെലവ്</string>
+    <string name="transaction_filter_all">എല്ലാം</string>
+    <string name="transaction_sort_newest">പുതിയത് ആദ്യം</string>
+    <string name="transaction_sort_highest">ഏറ്റവും കൂടുതൽ</string>
+    <string name="transaction_sort_lowest">ഏറ്റവും കുറവ്</string>
+    <string name="profile_photo_change">പ്രൊഫൈൽ ഫോട്ടോ മാറ്റുക</string>
+    <string name="profile_photo_state_set">ഫോട്ടോ ഉണ്ട്</string>
+    <string name="profile_photo_state_empty">ഇതുവരെ ഫോട്ടോ ഇല്ല</string>
+    <string name="profile_photo_title">പ്രൊഫൈൽ ഫോട്ടോ</string>
+    <string name="profile_photo_camera">ഫോട്ടോ എടുക്കുക</string>
+    <string name="profile_photo_gallery">ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക</string>
+    <string name="profile_photo_remove">ഫോട്ടോ നീക്കുക</string>
+    <string name="profile_photo_failed">ഈ ഫോട്ടോ ഉപയോഗിക്കാനായില്ല. മറ്റൊന്ന് ശ്രമിക്കുക.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d ചെലവ് · ദിവസം ഏകദേശം %2$s</item>
+        <item quantity="other">%1$d ചെലവുകൾ · ദിവസം ഏകദേശം %2$s</item>
+    </plurals>
 </resources>
