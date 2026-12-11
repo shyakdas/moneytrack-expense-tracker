@@ -12,6 +12,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import androidx.core.graphics.scale
+import androidx.core.net.toUri
 import com.moneytrack.profile.domain.repository.ProfilePhoto
 import com.moneytrack.profile.domain.repository.ProfilePhotoRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,7 +42,7 @@ class ProfilePhotoStore @Inject constructor(
 
     override suspend fun savePhoto(sourceUri: String): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            val uri = Uri.parse(sourceUri)
+            val uri = sourceUri.toUri()
             val square = decodeSquare(uri)
             val directory = photoFile.parentFile?.apply { mkdirs() } ?: error("No photo folder")
             val temporary = File(directory, TEMPORARY_FILE_NAME)
@@ -80,7 +82,7 @@ class ProfilePhotoStore @Inject constructor(
         val side = minOf(upright.width, upright.height)
         val cropped = Bitmap.createBitmap(upright, (upright.width - side) / 2, (upright.height - side) / 2, side, side)
         val target = minOf(side, PHOTO_SIZE_PX)
-        return if (side > target) Bitmap.createScaledBitmap(cropped, target, target, true) else cropped
+        return if (side > target) cropped.scale(target, target) else cropped
     }
 
     private fun sampleSizeFor(shortSide: Int): Int {
