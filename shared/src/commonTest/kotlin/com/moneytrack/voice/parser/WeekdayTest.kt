@@ -5,7 +5,6 @@ package com.moneytrack.voice.parser
 import kotlin.test.Test
 
 class WeekdayTest {
-
     @Test
     fun of_knownDates() {
         assertEquals(Weekday.THURSDAY, Weekday.of(0L))

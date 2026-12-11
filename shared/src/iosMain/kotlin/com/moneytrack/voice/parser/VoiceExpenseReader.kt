@@ -10,6 +10,9 @@ package com.moneytrack.voice.parser
 class VoiceExpenseReader {
     private val parser = VoiceExpenseParser()
 
-    fun read(text: String, categories: List<String>, nowEpochMillis: Long): VoiceExpenseDraft =
-        parser.parse(text, categories, nowEpochMillis)
+    fun read(
+        text: String,
+        categories: List<String>,
+        nowEpochMillis: Long,
+    ): VoiceExpenseDraft = parser.parse(text, categories, nowEpochMillis)
 }
