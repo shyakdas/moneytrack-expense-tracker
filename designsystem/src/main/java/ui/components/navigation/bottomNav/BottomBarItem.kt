@@ -3,17 +3,13 @@
 package ui.components.navigation.bottomNav
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -44,18 +40,8 @@ internal fun BottomBarItem(
         animationSpec = MotionTokens.standardTween(),
         label = "BottomNavColor",
     )
-    val pillWidth by animateDpAsState(
-        targetValue = if (isSelected) 56.dp else 32.dp,
-        animationSpec = MotionTokens.pressSpring(),
-        label = "BottomNavPillWidth",
-    )
-    val pillAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
-        animationSpec = MotionTokens.standardTween(),
-        label = "BottomNavPillAlpha",
-    )
     val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.06f else 1f,
+        targetValue = if (isSelected) 1.12f else 1f,
         animationSpec = MotionTokens.pressSpring(),
         label = "BottomNavIconScale",
     )
@@ -66,22 +52,15 @@ internal fun BottomBarItem(
                 haptic = HapticKind.Select,
                 pressedScale = 0.9f,
                 role = Role.Tab,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(vertical = 6.dp)
             .testTag("NavItem_${item.route}"),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.height(30.dp).width(56.dp)) {
-            Box(
-                modifier = Modifier
-                    .height(30.dp)
-                    .width(pillWidth)
-                    .graphicsLayer { alpha = pillAlpha }
-                    .background(AppTheme.colors.primaryContainer, CircleShape),
-            )
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.height(28.dp)) {
             Icon(
                 imageVector = ImageVector.vectorResource(id = item.icon),
                 contentDescription = item.label,

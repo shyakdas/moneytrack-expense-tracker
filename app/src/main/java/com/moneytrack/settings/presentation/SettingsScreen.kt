@@ -33,6 +33,8 @@ import ui.components.calm.CalmCard
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmListRow
 import ui.components.calm.CalmTopBar
+import ui.components.calm.collapsingTopBar
+import ui.components.calm.rememberCollapsingTopBar
 import ui.components.calm.ScreenPadding
 import ui.components.calm.SectionLabel
 import ui.motion.enterUp
@@ -68,10 +70,13 @@ fun SettingsScreen(
     uiState: SettingsUiState,
     actions: SettingsScreenActions,
 ) {
+    val topBar = rememberCollapsingTopBar()
     Scaffold(
+        modifier = Modifier.collapsingTopBar(topBar),
         containerColor = AppTheme.colors.background,
         topBar = {
             CalmTopBar(
+                collapsing = topBar,
                 title = stringResource(id = R.string.settings_title),
                 onBack = actions.onBackClick,
             )

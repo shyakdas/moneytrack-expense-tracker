@@ -41,6 +41,8 @@ import com.moneytrack.R
 import com.moneytrack.settings.domain.model.CurrencyOption
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmTopBar
+import ui.components.calm.collapsingTopBar
+import ui.components.calm.rememberCollapsingTopBar
 import ui.components.calm.RadioCheck
 import ui.components.calm.ScreenPadding
 import ui.motion.HapticKind
@@ -76,10 +78,16 @@ fun CurrencyScreen(
     onSearchQueryChanged: (String) -> Unit,
     onCurrencySelected: (String) -> Unit,
 ) {
+    val topBar = rememberCollapsingTopBar()
     Scaffold(
+        modifier = Modifier.collapsingTopBar(topBar),
         containerColor = AppTheme.colors.background,
         topBar = {
-            CalmTopBar(title = stringResource(id = R.string.currency_title), onBack = onBackClick)
+            CalmTopBar(
+                collapsing = topBar,
+                title = stringResource(id = R.string.currency_title),
+                onBack = onBackClick,
+            )
         },
     ) { innerPadding ->
         Column(

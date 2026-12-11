@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,14 +39,21 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -53,15 +61,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ui.motion.HapticKind
+import ui.motion.isMotionReduced
 import ui.motion.rememberHaptics
 import ui.motion.tactileClickable
 import ui.theme.AppTheme
 import ui.theme.Dimens
 import ui.theme.MotionTokens
-import ui.motion.isMotionReduced
 
 /** Tones for [IconTile]. Color is only used where it carries meaning. */
-enum class TileTone { Primary, Neutral, Expense, Income }
+/** [Auto] colours the tile from its label, so every category or setting gets its own hue. */
+enum class TileTone { Primary, Neutral, Expense, Income, Auto }
 
 private val CardShape = RoundedCornerShape(16.dp)
 
@@ -139,8 +148,9 @@ fun IconTile(
     tone: TileTone = TileTone.Neutral,
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
+    key: String? = null,
 ) {
-    val (bg, fg) = toneColors(tone)
+    val (bg, fg) = toneColors(tone, key)
     Box(
         modifier = modifier
             .size(size)
@@ -173,9 +183,10 @@ fun HeroIcon(
 }
 
 @Composable
-private fun toneColors(tone: TileTone): Pair<Color, Color> {
+private fun toneColors(tone: TileTone, key: String? = null): Pair<Color, Color> {
     val c = AppTheme.colors
     return when (tone) {
+        TileTone.Auto -> if (key.isNullOrBlank()) c.primaryContainer to c.primary else accentColors(accentFor(key))
         TileTone.Primary -> c.primaryContainer to c.primary
         TileTone.Neutral -> c.surfaceVariant to c.onSurface
         TileTone.Expense -> c.errorContainer to c.error
@@ -193,7 +204,7 @@ fun CalmListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: ImageVector? = null,
-    tone: TileTone = TileTone.Neutral,
+    tone: TileTone = TileTone.Auto,
     value: String? = null,
     titleColor: Color = AppTheme.colors.onSurface,
     showChevron: Boolean = true,
@@ -219,7 +230,7 @@ fun CalmListRow(
         if (leading != null) {
             leading()
         } else if (icon != null) {
-            IconTile(icon = icon, tone = tone)
+            IconTile(icon = icon, tone = tone, key = title)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = title, style = AppTheme.typography.bodyLarge, color = titleColor)
@@ -385,54 +396,118 @@ fun SelectorPill(
     }
 }
 
-/** Back arrow and centered title for secondary screens. */
+/**
+ * Transparent top bar for secondary screens.
+ *
+ * Without [collapsing] it is a single 56dp row: back arrow, centered title, actions.
+ * With [collapsing] it starts tall with a large left-aligned title over the page; as the
+ * content scrolls the large title slides away, the small centered title fades in, and a
+ * frosted backdrop with a hairline appears so content reads cleanly underneath.
+ */
 @Composable
 fun CalmTopBar(
     title: String,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     backContentDescription: String = "Back",
+    collapsing: CollapsingTopBarState? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    Row(
+    val colors = AppTheme.colors
+    val density = LocalDensity.current
+    val expandedExtra = 52.dp
+    if (collapsing != null) {
+        val limit = with(density) { -expandedExtra.toPx() }
+        SideEffect {
+            if (collapsing.behavior.state.heightOffsetLimit != limit) {
+                collapsing.behavior.state.heightOffsetLimit = limit
+            }
+        }
+    }
+    val fraction = collapsing?.collapsedFraction ?: 1f
+    val extra = if (collapsing == null) 0.dp else with(density) {
+        (expandedExtra.toPx() + collapsing.behavior.state.heightOffset).coerceAtLeast(0f).toDp()
+    }
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            if (onBack != null) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .tactileClickable(
-                            pressedScale = 0.9f,
-                            onClickLabel = backContentDescription,
-                            shape = CircleShape,
-                            onClick = onBack,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = backContentDescription,
-                        tint = AppTheme.colors.onSurface,
+            .drawBehind {
+                if (collapsing != null && fraction > 0f) {
+                    drawRect(colors.background.copy(alpha = 0.92f * fraction))
+                    drawRect(
+                        color = colors.outline.copy(alpha = fraction),
+                        topLeft = Offset(0f, size.height - 1.dp.toPx()),
+                        size = Size(size.width, 1.dp.toPx()),
                     )
                 }
             }
+            .statusBarsPadding(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (onBack != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .tactileClickable(
+                                pressedScale = 0.9f,
+                                onClickLabel = backContentDescription,
+                                shape = CircleShape,
+                                onClick = onBack,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = backContentDescription,
+                            tint = colors.onSurface,
+                        )
+                    }
+                }
+            }
+            Text(
+                text = title,
+                style = AppTheme.typography.titleLarge,
+                color = colors.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .graphicsLayer { alpha = ((fraction - 0.5f) * 2f).coerceIn(0f, 1f) },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(modifier = Modifier.width(48.dp), horizontalArrangement = Arrangement.End) {
+                actions?.invoke(this)
+            }
         }
-        Text(
-            text = title,
-            style = AppTheme.typography.titleLarge,
-            color = AppTheme.colors.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row(modifier = Modifier.width(48.dp), horizontalArrangement = Arrangement.End) {
-            actions?.invoke(this)
+        if (collapsing != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(extra)
+                    .clipToBounds(),
+                contentAlignment = Alignment.BottomStart,
+            ) {
+                Text(
+                    text = title,
+                    style = AppTheme.typography.headlineMedium,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
+                        .graphicsLayer {
+                            alpha = (1f - fraction * 1.6f).coerceIn(0f, 1f)
+                            translationY = fraction * -12.dp.toPx()
+                        },
+                )
+            }
         }
     }
 }

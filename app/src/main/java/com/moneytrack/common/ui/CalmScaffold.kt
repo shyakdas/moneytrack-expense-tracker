@@ -41,7 +41,7 @@ import ui.motion.rememberHaptics
 import ui.theme.AppTheme
 
 /**
- * Scaffold shared by the three top-level tabs: flat background, 3-tab bar,
+ * Scaffold shared by the three top-level tabs: flat background, floating glass 3-tab bar,
  * and the single floating "Add expense" button when [onAddExpenseClick] is set.
  */
 @Composable
@@ -59,11 +59,7 @@ fun MainTabScaffold(
     Scaffold(
         containerColor = AppTheme.colors.background,
         bottomBar = {
-            Box(
-                modifier = Modifier
-                    .background(AppTheme.colors.surface)
-                    .navigationBarsPadding(),
-            ) {
+            Box(modifier = Modifier.navigationBarsPadding()) {
                 PrimaryBottomNavigation(
                     items = items,
                     selectedRoute = selectedRoute,

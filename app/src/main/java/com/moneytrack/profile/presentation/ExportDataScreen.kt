@@ -47,6 +47,8 @@ import ui.components.calm.CalmChip
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmListRow
 import ui.components.calm.CalmTopBar
+import ui.components.calm.collapsingTopBar
+import ui.components.calm.rememberCollapsingTopBar
 import ui.components.calm.HeroIcon
 import ui.components.calm.ScreenPadding
 import ui.components.calm.SectionLabel
@@ -124,10 +126,16 @@ fun ExportDataScreen(
         ExportDateRange.LAST_120_DAYS to stringResource(id = R.string.export_data_range_120),
     )
 
+    val topBar = rememberCollapsingTopBar()
     Scaffold(
+        modifier = Modifier.collapsingTopBar(topBar),
         containerColor = AppTheme.colors.background,
         topBar = {
-            CalmTopBar(title = stringResource(id = R.string.export_data_title), onBack = actions.onBackClick)
+            CalmTopBar(
+                collapsing = topBar,
+                title = stringResource(id = R.string.export_data_title),
+                onBack = actions.onBackClick,
+            )
         },
         bottomBar = {
             LargeButton(
