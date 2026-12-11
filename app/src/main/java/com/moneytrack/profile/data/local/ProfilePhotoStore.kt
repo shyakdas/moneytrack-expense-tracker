@@ -1,5 +1,8 @@
 // Copyright (c) 2026 shyakdas
 
+// The framework ExifInterface reads streams from API 24, the app's minimum, so no extra library is needed.
+@file:SuppressLint("ExifInterface")
+
 package com.moneytrack.profile.data.local
 
 import android.annotation.SuppressLint
@@ -86,8 +89,6 @@ class ProfilePhotoStore @Inject constructor(
         return sample
     }
 
-    // The framework ExifInterface reads streams from API 24, the app's minimum, so no extra library is needed.
-    @SuppressLint("ExifInterface")
     private fun orientationOf(uri: Uri): Int =
         runCatching {
             context.contentResolver.openInputStream(uri)?.use { stream ->
