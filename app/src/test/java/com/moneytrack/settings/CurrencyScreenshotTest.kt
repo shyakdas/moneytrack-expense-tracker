@@ -39,8 +39,18 @@ class CurrencyScreenshotTest {
                         selectedCurrencyCode = "GBP",
                         searchQuery = "Uni",
                         currencies = listOf(
-                            CurrencyOption(countryName = "United Kingdom", code = "GBP", symbol = "£"),
-                            CurrencyOption(countryName = "United States", code = "USD", symbol = "$"),
+                            CurrencyOption(
+                                countryName = "United Kingdom",
+                                code = "GBP",
+                                symbol = "£",
+                                countryCode = "GB",
+                            ),
+                            CurrencyOption(
+                                countryName = "United States",
+                                code = "USD",
+                                symbol = "$",
+                                countryCode = "US",
+                            ),
                         ),
                     ),
                     onBackClick = {},
@@ -55,10 +65,10 @@ class CurrencyScreenshotTest {
         selectedCurrencyCode: String = "INR",
         searchQuery: String = "",
         currencies: List<CurrencyOption> = listOf(
-            CurrencyOption(countryName = "India", code = "INR", symbol = "₹"),
-            CurrencyOption(countryName = "United Kingdom", code = "GBP", symbol = "£"),
-            CurrencyOption(countryName = "United States", code = "USD", symbol = "$"),
-            CurrencyOption(countryName = "Germany", code = "EUR", symbol = "€"),
+            CurrencyOption(countryName = "India", code = "INR", symbol = "₹", countryCode = "IN"),
+            CurrencyOption(countryName = "United Kingdom", code = "GBP", symbol = "£", countryCode = "GB"),
+            CurrencyOption(countryName = "United States", code = "USD", symbol = "$", countryCode = "US"),
+            CurrencyOption(countryName = "Eurozone", code = "EUR", symbol = "€", countryCode = "EU"),
         ),
     ): CurrencyUiState = CurrencyUiState(
         selectedCurrencyCode = selectedCurrencyCode,

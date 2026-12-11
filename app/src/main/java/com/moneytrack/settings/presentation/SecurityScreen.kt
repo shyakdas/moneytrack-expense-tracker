@@ -12,19 +12,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Pin
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -35,16 +37,15 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
+import com.moneytrack.pinsetup.presentation.SecureIllustration
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
-import ui.components.calm.CalmCard
-import ui.components.calm.CalmDivider
-import ui.components.calm.CalmOptionRow
 import ui.components.calm.CalmTopBar
+import ui.components.calm.OptionCard
+import ui.components.calm.ScreenPadding
+import ui.components.calm.TileTone
 import ui.components.calm.collapsingTopBar
 import ui.components.calm.rememberCollapsingTopBar
-import ui.components.calm.HeroIcon
-import ui.components.calm.ScreenPadding
 import ui.motion.enterUp
 import ui.theme.AppTheme
 import ui.theme.MoneyTrackTheme
@@ -53,6 +54,8 @@ private data class SecurityOptionUiModel(
     val option: SecurityOption,
     val title: String,
     val subtitle: String,
+    val icon: ImageVector,
+    val tone: TileTone,
 )
 
 @Composable
@@ -95,16 +98,22 @@ fun SecurityScreen(
             option = SecurityOption.PIN,
             title = stringResource(id = R.string.settings_security_pin),
             subtitle = stringResource(id = R.string.security_pin_desc),
+            icon = Icons.Outlined.Pin,
+            tone = TileTone.Auto,
         ),
         SecurityOptionUiModel(
             option = SecurityOption.BIOMETRIC,
             title = stringResource(id = R.string.settings_security_biometric),
             subtitle = stringResource(id = R.string.security_biometric_desc),
+            icon = Icons.Outlined.Fingerprint,
+            tone = TileTone.Auto,
         ),
         SecurityOptionUiModel(
             option = SecurityOption.NONE,
             title = stringResource(id = R.string.settings_security_none),
             subtitle = stringResource(id = R.string.security_none_desc),
+            icon = Icons.Outlined.LockOpen,
+            tone = TileTone.Neutral,
         ),
     )
 
@@ -130,7 +139,7 @@ fun SecurityScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Spacer(modifier = Modifier.height(8.dp))
-            HeroIcon(icon = Icons.Outlined.Lock, size = 80.dp, modifier = Modifier.enterUp(0))
+            SecureIllustration(modifier = Modifier.enterUp(0))
             Text(
                 text = stringResource(id = R.string.security_intro),
                 style = AppTheme.typography.bodyMedium,
@@ -141,16 +150,16 @@ fun SecurityScreen(
                     .enterUp(1),
             )
             Spacer(modifier = Modifier.height(4.dp))
-            CalmCard(modifier = Modifier.fillMaxWidth().enterUp(2)) {
-                options.forEachIndexed { index, item ->
-                    CalmOptionRow(
-                        title = item.title,
-                        subtitle = item.subtitle,
-                        selected = item.option == uiState.selectedOption,
-                        onClick = { onOptionSelected(item.option) },
-                    )
-                    if (index != options.lastIndex) CalmDivider(inset = 16.dp)
-                }
+            options.forEachIndexed { index, item ->
+                OptionCard(
+                    title = item.title,
+                    subtitle = item.subtitle,
+                    icon = item.icon,
+                    tone = item.tone,
+                    selected = item.option == uiState.selectedOption,
+                    onClick = { onOptionSelected(item.option) },
+                    modifier = Modifier.enterUp(index + 2),
+                )
             }
         }
     }

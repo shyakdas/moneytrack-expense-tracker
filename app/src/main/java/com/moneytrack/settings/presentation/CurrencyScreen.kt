@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -41,10 +42,10 @@ import com.moneytrack.R
 import com.moneytrack.settings.domain.model.CurrencyOption
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmTopBar
-import ui.components.calm.collapsingTopBar
-import ui.components.calm.rememberCollapsingTopBar
 import ui.components.calm.RadioCheck
 import ui.components.calm.ScreenPadding
+import ui.components.calm.collapsingTopBar
+import ui.components.calm.rememberCollapsingTopBar
 import ui.motion.HapticKind
 import ui.motion.tactileClickable
 import ui.theme.AppTheme
@@ -102,12 +103,16 @@ fun CurrencyScreen(
                 onSearchQueryChanged = onSearchQueryChanged,
             )
             Spacer(modifier = Modifier.height(12.dp))
+            val selected = uiState.currencies.firstOrNull { it.code == uiState.selectedCurrencyCode }
+            if (selected != null && uiState.searchQuery.isBlank()) {
+                SelectedCurrencyCard(currency = selected)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .background(AppTheme.colors.surface, ListShape)
-                    .border(1.dp, AppTheme.colors.outline, ListShape),
+                    .background(AppTheme.colors.surface, ListShape),
                 contentPadding = PaddingValues(vertical = 4.dp),
             ) {
                 itemsIndexed(
@@ -123,6 +128,47 @@ fun CurrencyScreen(
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+/** The current currency, big and friendly: flag, symbol in the brand gradient, name and code. */
+@Composable
+private fun SelectedCurrencyCard(currency: CurrencyOption) {
+    val colors = AppTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.primaryContainer.copy(alpha = 0.55f), ListShape)
+            .border(1.5.dp, colors.primaryGradient, ListShape)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .background(colors.surface, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = currency.symbol,
+                style = AppTheme.typography.headlineSmall.copy(brush = colors.primaryGradient),
+                maxLines = 1,
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(id = R.string.currency_selected_label),
+                style = AppTheme.typography.labelMedium,
+                color = colors.primary,
+            )
+            Text(
+                text = listOf(currency.flag, currency.countryName).filter { it.isNotEmpty() }.joinToString(" "),
+                style = AppTheme.typography.titleMedium,
+                color = colors.onSurface,
+            )
+            Text(text = currency.code, style = AppTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -186,12 +232,12 @@ private fun CurrencyRow(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .background(color = AppTheme.colors.surfaceVariant, shape = RoundedCornerShape(12.dp)),
+                .background(color = AppTheme.colors.surfaceVariant, shape = CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = currency.symbol,
-                style = AppTheme.typography.titleSmall,
+                text = currency.flag.ifEmpty { currency.code.take(2) },
+                style = AppTheme.typography.titleLarge,
                 color = AppTheme.colors.onSurface,
                 maxLines = 1,
             )
@@ -199,15 +245,21 @@ private fun CurrencyRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = currency.countryName,
-                style = AppTheme.typography.titleSmall,
+                style = AppTheme.typography.bodyLarge,
                 color = AppTheme.colors.onSurface,
             )
             Text(
                 text = currency.code,
-                style = AppTheme.typography.bodySmall,
+                style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colors.onSurfaceVariant,
             )
         }
+        Text(
+            text = currency.symbol,
+            style = AppTheme.typography.titleMedium,
+            color = if (isSelected) AppTheme.colors.primary else AppTheme.colors.onSurfaceVariant,
+            maxLines = 1,
+        )
         RadioCheck(selected = isSelected)
     }
 }
@@ -230,9 +282,9 @@ private fun currencyPreviewState(): CurrencyUiState = CurrencyUiState(
     selectedCurrencyCode = "INR",
     searchQuery = "",
     currencies = listOf(
-        CurrencyOption(countryName = "India", code = "INR", symbol = "₹"),
-        CurrencyOption(countryName = "United Kingdom", code = "GBP", symbol = "£"),
-        CurrencyOption(countryName = "United States", code = "USD", symbol = "$"),
-        CurrencyOption(countryName = "Germany", code = "EUR", symbol = "€"),
+        CurrencyOption(countryName = "India", code = "INR", symbol = "₹", countryCode = "IN"),
+        CurrencyOption(countryName = "United Kingdom", code = "GBP", symbol = "£", countryCode = "GB"),
+        CurrencyOption(countryName = "United States", code = "USD", symbol = "$", countryCode = "US"),
+        CurrencyOption(countryName = "Eurozone", code = "EUR", symbol = "€", countryCode = "EU"),
     ),
 )
