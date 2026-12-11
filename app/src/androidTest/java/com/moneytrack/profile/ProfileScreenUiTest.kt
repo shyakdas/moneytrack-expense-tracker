@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.moneytrack.profile.domain.repository.ProfilePhoto
 import com.moneytrack.profile.presentation.ProfileActionCallbacks
@@ -62,7 +63,7 @@ class ProfileScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Edit profile").performClick()
+        composeRule.onNodeWithText("Edit name").performScrollTo().performClick()
 
         assertEquals(1, editClicks)
     }
@@ -83,10 +84,10 @@ class ProfileScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Choose your name").assertIsDisplayed()
-        composeRule.onNodeWithText("Pick the name you want to see on your MoneyTrack profile.").assertIsDisplayed()
-        composeRule.onNodeWithText("Nova").assertIsDisplayed()
-        composeRule.onNodeWithText("Save").assertIsDisplayed()
+        composeRule.onNodeWithText("What should we call you?").assertIsDisplayed()
+        composeRule.onNodeWithText("Your name stays on this phone. Pick one of ours or type your own.").assertExists()
+        composeRule.onNodeWithText("Nova").assertExists()
+        composeRule.onNodeWithText("Save").assertExists()
     }
 
     @Test

@@ -5,6 +5,7 @@ package com.moneytrack.settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.moneytrack.settings.presentation.AboutScreen
 import com.moneytrack.settings.presentation.AboutUiState
@@ -30,10 +31,17 @@ class AboutScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("MoneyTrack").assertIsDisplayed()
-        composeRule.onNodeWithText("Version").assertIsDisplayed()
-        composeRule.onNodeWithText("Privacy").assertIsDisplayed()
-        composeRule.onNodeWithText("Data on your device").assertIsDisplayed()
-        composeRule.onNodeWithText("Helpful reminders").assertIsDisplayed()
+        listOf(
+            "MoneyTrack",
+            "Version 1.0.0-dev",
+            "Stays on your phone",
+            "No account needed",
+            "No ads, ever",
+            "Privacy policy",
+            "Source code",
+            "Report a problem",
+        ).forEach { text ->
+            composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+        }
     }
 }

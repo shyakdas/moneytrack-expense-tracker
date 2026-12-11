@@ -3,9 +3,12 @@
 package com.moneytrack.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.moneytrack.settings.domain.model.AppThemeMode
 import com.moneytrack.settings.presentation.ThemeScreen
@@ -22,40 +25,41 @@ class ThemeScreenUiTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun allThemeOptions_areDisplayed() {
+    private fun show(selected: AppThemeMode, onSelected: (AppThemeMode) -> Unit = {}) {
         composeRule.setContent {
             MoneyTrackTheme {
                 ThemeScreen(
-                    uiState = ThemeUiState(selectedThemeMode = AppThemeMode.SYSTEM),
+                    uiState = ThemeUiState(selectedThemeMode = selected),
                     onBackClick = {},
-                    onThemeModeSelected = {},
+                    onThemeModeSelected = onSelected,
                 )
             }
         }
+    }
 
-        composeRule.onNodeWithText("Dark").assertIsDisplayed()
-        composeRule.onNodeWithText("Light").assertIsDisplayed()
-        composeRule.onNodeWithText("System").assertIsDisplayed()
+    @Test
+    fun allThemeOptions_areDisplayed() {
+        show(AppThemeMode.SYSTEM)
+
+        composeRule.onNodeWithText("Dark").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Light").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("System").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun selectedTheme_isAnnouncedAsSelected() {
+        show(AppThemeMode.DARK)
+
+        composeRule.onNodeWithText("Dark").assertIsSelected()
+        composeRule.onNodeWithText("Light").assertIsNotSelected()
     }
 
     @Test
     fun tappingThemeOption_callsSelectionCallback() {
         var selectedThemeMode: AppThemeMode? = null
+        show(AppThemeMode.SYSTEM) { selectedThemeMode = it }
 
-        composeRule.setContent {
-            MoneyTrackTheme {
-                ThemeScreen(
-                    uiState = ThemeUiState(selectedThemeMode = AppThemeMode.SYSTEM),
-                    onBackClick = {},
-                    onThemeModeSelected = { appThemeMode ->
-                        selectedThemeMode = appThemeMode
-                    },
-                )
-            }
-        }
-
-        composeRule.onNodeWithText("Dark").performClick()
+        composeRule.onNodeWithText("Dark").performScrollTo().performClick()
 
         assertEquals(AppThemeMode.DARK, selectedThemeMode)
     }
