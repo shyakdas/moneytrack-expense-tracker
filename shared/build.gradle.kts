@@ -15,6 +15,12 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+// Declared here because the settings repositories give way to project ones (see settings.gradle.kts).
+repositories {
+    google()
+    mavenCentral()
+}
+
 kotlin {
     androidLibrary {
         namespace = "com.moneytrack.shared"

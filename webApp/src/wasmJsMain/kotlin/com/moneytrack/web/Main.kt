@@ -7,10 +7,19 @@ import com.moneytrack.voice.parser.VoiceExpenseParser
 private val parser = VoiceExpenseParser()
 
 /** The categories a new MoneyTrack user starts with, so the demo matches what the phone app would pick. */
-private val starterCategories = listOf(
-    "Food", "Transport", "Shopping", "Bills", "Rent", "Health",
-    "Entertainment", "Education", "Subscription", "Others",
-)
+private val starterCategories =
+    listOf(
+        "Food",
+        "Transport",
+        "Shopping",
+        "Bills",
+        "Rent",
+        "Health",
+        "Entertainment",
+        "Education",
+        "Subscription",
+        "Others",
+    )
 
 /** Hands the page a `moneytrackParse(text)` function once the WebAssembly module has loaded. */
 @JsFun(

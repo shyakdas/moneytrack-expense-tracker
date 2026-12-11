@@ -14,6 +14,12 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
+// Declared here because the settings repositories give way to project ones (see settings.gradle.kts).
+repositories {
+    google()
+    mavenCentral()
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
