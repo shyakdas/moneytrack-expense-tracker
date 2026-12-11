@@ -255,4 +255,36 @@
     <string name="voice_saved">Kaydedildi</string>
     <string name="paid_with_label">Ödeme yöntemi</string>
     <string name="paid_with_add">Ödeme yöntemini ekleyin</string>
+    <string name="settings_language">Dil</string>
+    <string name="home_greeting_morning">Günaydın</string>
+    <string name="home_greeting_afternoon">Tünaydın</string>
+    <string name="home_greeting_evening">İyi akşamlar</string>
+    <string name="home_greeting_night">Dinlenme zamanı</string>
+    <string name="a11y_month_picker">%1$s gösteriliyor. Ayı değiştirmek için iki kez dokunun</string>
+    <string name="transaction_pulse_title">%1$s harcaması</string>
+    <string name="transaction_pulse_empty">Bu ay henüz harcama yok</string>
+    <string name="transaction_pulse_less">Geçen aydan %%%1$d daha az</string>
+    <string name="transaction_pulse_more">Geçen aydan %%%1$d daha fazla</string>
+    <string name="transaction_pulse_other">Diğer</string>
+    <string name="a11y_category_share">%1$s, yüzde %2$d, %3$s</string>
+    <string name="a11y_filter_by">Yalnızca %1$s göster</string>
+    <string name="transaction_today">Bugün</string>
+    <string name="transaction_yesterday">Dün</string>
+    <string name="transaction_day_total">%1$s harcandı</string>
+    <string name="transaction_filter_all">Tümü</string>
+    <string name="transaction_sort_newest">En yeni</string>
+    <string name="transaction_sort_highest">En yüksek</string>
+    <string name="transaction_sort_lowest">En düşük</string>
+    <string name="profile_photo_change">Profil fotoğrafını değiştir</string>
+    <string name="profile_photo_state_set">Fotoğraf eklendi</string>
+    <string name="profile_photo_state_empty">Henüz fotoğraf yok</string>
+    <string name="profile_photo_title">Profil fotoğrafı</string>
+    <string name="profile_photo_camera">Fotoğraf çek</string>
+    <string name="profile_photo_gallery">Galeriden seç</string>
+    <string name="profile_photo_remove">Fotoğrafı kaldır</string>
+    <string name="profile_photo_failed">Bu fotoğraf kullanılamadı. Başka bir tane deneyin.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d harcama · günde yaklaşık %2$s</item>
+        <item quantity="other">%1$d harcama · günde yaklaşık %2$s</item>
+    </plurals>
 </resources>

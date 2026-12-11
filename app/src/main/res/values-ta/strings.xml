@@ -255,4 +255,36 @@
     <string name="voice_saved">சேமிக்கப்பட்டது</string>
     <string name="paid_with_label">செலுத்திய முறை</string>
     <string name="paid_with_add">எப்படிச் செலுத்தினீர்கள் எனச் சேர்க்கவும்</string>
+    <string name="settings_language">மொழி</string>
+    <string name="home_greeting_morning">காலை வணக்கம்</string>
+    <string name="home_greeting_afternoon">மதிய வணக்கம்</string>
+    <string name="home_greeting_evening">மாலை வணக்கம்</string>
+    <string name="home_greeting_night">இரவு ஓய்வு நேரம்</string>
+    <string name="a11y_month_picker">%1$s காட்டப்படுகிறது. மாதத்தை மாற்ற இருமுறை தட்டவும்</string>
+    <string name="transaction_pulse_title">%1$s இல் செலவு</string>
+    <string name="transaction_pulse_empty">இந்த மாதம் இன்னும் செலவு இல்லை</string>
+    <string name="transaction_pulse_less">கடந்த மாதத்தை விட %1$d%% குறைவு</string>
+    <string name="transaction_pulse_more">கடந்த மாதத்தை விட %1$d%% அதிகம்</string>
+    <string name="transaction_pulse_other">மற்றவை</string>
+    <string name="a11y_category_share">%1$s, %2$d சதவீதம், %3$s</string>
+    <string name="a11y_filter_by">%1$s மட்டும் காட்டு</string>
+    <string name="transaction_today">இன்று</string>
+    <string name="transaction_yesterday">நேற்று</string>
+    <string name="transaction_day_total">%1$s செலவு</string>
+    <string name="transaction_filter_all">அனைத்தும்</string>
+    <string name="transaction_sort_newest">புதியவை முதலில்</string>
+    <string name="transaction_sort_highest">அதிகம்</string>
+    <string name="transaction_sort_lowest">குறைவு</string>
+    <string name="profile_photo_change">சுயவிவரப் படத்தை மாற்று</string>
+    <string name="profile_photo_state_set">படம் உள்ளது</string>
+    <string name="profile_photo_state_empty">இன்னும் படம் இல்லை</string>
+    <string name="profile_photo_title">சுயவிவரப் படம்</string>
+    <string name="profile_photo_camera">படம் எடு</string>
+    <string name="profile_photo_gallery">கேலரியிலிருந்து தேர்வு செய்</string>
+    <string name="profile_photo_remove">படத்தை நீக்கு</string>
+    <string name="profile_photo_failed">இந்தப் படத்தைப் பயன்படுத்த முடியவில்லை. வேறொன்றை முயலவும்.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d செலவு · நாளுக்கு சுமார் %2$s</item>
+        <item quantity="other">%1$d செலவுகள் · நாளுக்கு சுமார் %2$s</item>
+    </plurals>
 </resources>

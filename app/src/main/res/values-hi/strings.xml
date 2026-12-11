@@ -255,4 +255,36 @@
     <string name="voice_saved">सेव हो गया</string>
     <string name="paid_with_label">भुगतान का तरीका</string>
     <string name="paid_with_add">बताएँ कि कैसे भुगतान किया</string>
+    <string name="settings_language">भाषा</string>
+    <string name="home_greeting_morning">सुप्रभात</string>
+    <string name="home_greeting_afternoon">नमस्ते</string>
+    <string name="home_greeting_evening">शुभ संध्या</string>
+    <string name="home_greeting_night">रात का आराम</string>
+    <string name="a11y_month_picker">%1$s दिख रहा है। महीना बदलने के लिए दो बार टैप करें</string>
+    <string name="transaction_pulse_title">%1$s में खर्च</string>
+    <string name="transaction_pulse_empty">इस महीने अभी कोई खर्च नहीं</string>
+    <string name="transaction_pulse_less">पिछले महीने से %1$d%% कम</string>
+    <string name="transaction_pulse_more">पिछले महीने से %1$d%% ज़्यादा</string>
+    <string name="transaction_pulse_other">अन्य</string>
+    <string name="a11y_category_share">%1$s, %2$d प्रतिशत, %3$s</string>
+    <string name="a11y_filter_by">सिर्फ़ %1$s दिखाएँ</string>
+    <string name="transaction_today">आज</string>
+    <string name="transaction_yesterday">कल</string>
+    <string name="transaction_day_total">%1$s खर्च</string>
+    <string name="transaction_filter_all">सभी</string>
+    <string name="transaction_sort_newest">नए पहले</string>
+    <string name="transaction_sort_highest">सबसे ज़्यादा</string>
+    <string name="transaction_sort_lowest">सबसे कम</string>
+    <string name="profile_photo_change">प्रोफ़ाइल फ़ोटो बदलें</string>
+    <string name="profile_photo_state_set">फ़ोटो लगी है</string>
+    <string name="profile_photo_state_empty">अभी कोई फ़ोटो नहीं</string>
+    <string name="profile_photo_title">प्रोफ़ाइल फ़ोटो</string>
+    <string name="profile_photo_camera">फ़ोटो खींचें</string>
+    <string name="profile_photo_gallery">गैलरी से चुनें</string>
+    <string name="profile_photo_remove">फ़ोटो हटाएँ</string>
+    <string name="profile_photo_failed">यह फ़ोटो इस्तेमाल नहीं हो सकी। कोई दूसरी आज़माएँ।</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d खर्च · रोज़ लगभग %2$s</item>
+        <item quantity="other">%1$d खर्च · रोज़ लगभग %2$s</item>
+    </plurals>
 </resources>

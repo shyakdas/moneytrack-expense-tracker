@@ -260,4 +260,37 @@
     <string name="voice_saved">Salvo</string>
     <string name="paid_with_label">Pago com</string>
     <string name="paid_with_add">Adicione como você pagou</string>
+    <string name="settings_language">Idioma</string>
+    <string name="home_greeting_morning">Bom dia</string>
+    <string name="home_greeting_afternoon">Boa tarde</string>
+    <string name="home_greeting_evening">Boa noite</string>
+    <string name="home_greeting_night">Hora de descansar</string>
+    <string name="a11y_month_picker">Mostrando %1$s. Toque duas vezes para mudar o mês</string>
+    <string name="transaction_pulse_title">Gasto em %1$s</string>
+    <string name="transaction_pulse_empty">Nenhum gasto neste mês ainda</string>
+    <string name="transaction_pulse_less">%1$d%% a menos que no mês passado</string>
+    <string name="transaction_pulse_more">%1$d%% a mais que no mês passado</string>
+    <string name="transaction_pulse_other">Outros</string>
+    <string name="a11y_category_share">%1$s, %2$d por cento, %3$s</string>
+    <string name="a11y_filter_by">Mostrar só %1$s</string>
+    <string name="transaction_today">Hoje</string>
+    <string name="transaction_yesterday">Ontem</string>
+    <string name="transaction_day_total">%1$s gastos</string>
+    <string name="transaction_filter_all">Tudo</string>
+    <string name="transaction_sort_newest">Mais recentes</string>
+    <string name="transaction_sort_highest">Maiores</string>
+    <string name="transaction_sort_lowest">Menores</string>
+    <string name="profile_photo_change">Alterar foto do perfil</string>
+    <string name="profile_photo_state_set">Foto definida</string>
+    <string name="profile_photo_state_empty">Sem foto ainda</string>
+    <string name="profile_photo_title">Foto do perfil</string>
+    <string name="profile_photo_camera">Tirar foto</string>
+    <string name="profile_photo_gallery">Escolher da galeria</string>
+    <string name="profile_photo_remove">Remover foto</string>
+    <string name="profile_photo_failed">Não foi possível usar essa foto. Tente outra.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d gasto · cerca de %2$s por dia</item>
+        <item quantity="many">%1$d gastos · cerca de %2$s por dia</item>
+        <item quantity="other">%1$d gastos · cerca de %2$s por dia</item>
+    </plurals>
 </resources>

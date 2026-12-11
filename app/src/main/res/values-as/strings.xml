@@ -260,4 +260,36 @@
     <string name="voice_saved">ছেভ হ\'ল</string>
     <string name="paid_with_label">পৰিশোধৰ মাধ্যম</string>
     <string name="paid_with_add">কেনেকৈ পৰিশোধ কৰিলে যোগ কৰক</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="home_greeting_morning">শুভ পুৱা</string>
+    <string name="home_greeting_afternoon">শুভ দুপৰীয়া</string>
+    <string name="home_greeting_evening">শুভ সন্ধিয়া</string>
+    <string name="home_greeting_night">ৰাতিৰ জিৰণিৰ সময়</string>
+    <string name="a11y_month_picker">%1$s দেখুওৱা হৈছে। মাহ সলনি কৰিবলৈ দুবাৰ টেপ কৰক</string>
+    <string name="transaction_pulse_title">%1$sত খৰচ</string>
+    <string name="transaction_pulse_empty">এই মাহত এতিয়ালৈ কোনো খৰচ নাই</string>
+    <string name="transaction_pulse_less">যোৱা মাহতকৈ %1$d%% কম</string>
+    <string name="transaction_pulse_more">যোৱা মাহতকৈ %1$d%% বেছি</string>
+    <string name="transaction_pulse_other">অন্যান্য</string>
+    <string name="a11y_category_share">%1$s, %2$d শতাংশ, %3$s</string>
+    <string name="a11y_filter_by">কেৱল %1$s দেখুৱাওক</string>
+    <string name="transaction_today">আজি</string>
+    <string name="transaction_yesterday">কালি</string>
+    <string name="transaction_day_total">%1$s খৰচ</string>
+    <string name="transaction_filter_all">সকলো</string>
+    <string name="transaction_sort_newest">নতুনবোৰ আগত</string>
+    <string name="transaction_sort_highest">আটাইতকৈ বেছি</string>
+    <string name="transaction_sort_lowest">আটাইতকৈ কম</string>
+    <string name="profile_photo_change">প্ৰ\'ফাইলৰ ফটো সলনি কৰক</string>
+    <string name="profile_photo_state_set">ফটো দিয়া আছে</string>
+    <string name="profile_photo_state_empty">এতিয়ালৈ ফটো নাই</string>
+    <string name="profile_photo_title">প্ৰ\'ফাইলৰ ফটো</string>
+    <string name="profile_photo_camera">ফটো তোলক</string>
+    <string name="profile_photo_gallery">গেলেৰীৰ পৰা বাছক</string>
+    <string name="profile_photo_remove">ফটো আঁতৰাওক</string>
+    <string name="profile_photo_failed">এই ফটোখন ব্যৱহাৰ কৰিব পৰা নগ\'ল। আন এখন চেষ্টা কৰক।</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$dটা খৰচ · দিনে প্ৰায় %2$s</item>
+        <item quantity="other">%1$dটা খৰচ · দিনে প্ৰায় %2$s</item>
+    </plurals>
 </resources>

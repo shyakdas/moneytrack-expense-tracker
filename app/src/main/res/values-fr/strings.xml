@@ -260,4 +260,37 @@
     <string name="voice_saved">Enregistré</string>
     <string name="paid_with_label">Payé avec</string>
     <string name="paid_with_add">Indiquez le moyen de paiement</string>
+    <string name="settings_language">Langue</string>
+    <string name="home_greeting_morning">Bonjour</string>
+    <string name="home_greeting_afternoon">Bon après-midi</string>
+    <string name="home_greeting_evening">Bonsoir</string>
+    <string name="home_greeting_night">L\'heure de se reposer</string>
+    <string name="a11y_month_picker">Affichage de %1$s. Appuyez deux fois pour changer de mois</string>
+    <string name="transaction_pulse_title">Dépensé en %1$s</string>
+    <string name="transaction_pulse_empty">Aucune dépense ce mois-ci</string>
+    <string name="transaction_pulse_less">%1$d%% de moins que le mois dernier</string>
+    <string name="transaction_pulse_more">%1$d%% de plus que le mois dernier</string>
+    <string name="transaction_pulse_other">Autres</string>
+    <string name="a11y_category_share">%1$s, %2$d pour cent, %3$s</string>
+    <string name="a11y_filter_by">Afficher seulement %1$s</string>
+    <string name="transaction_today">Aujourd\'hui</string>
+    <string name="transaction_yesterday">Hier</string>
+    <string name="transaction_day_total">%1$s dépensés</string>
+    <string name="transaction_filter_all">Tout</string>
+    <string name="transaction_sort_newest">Plus récents</string>
+    <string name="transaction_sort_highest">Plus élevés</string>
+    <string name="transaction_sort_lowest">Plus faibles</string>
+    <string name="profile_photo_change">Changer la photo de profil</string>
+    <string name="profile_photo_state_set">Photo ajoutée</string>
+    <string name="profile_photo_state_empty">Pas encore de photo</string>
+    <string name="profile_photo_title">Photo de profil</string>
+    <string name="profile_photo_camera">Prendre une photo</string>
+    <string name="profile_photo_gallery">Choisir dans la galerie</string>
+    <string name="profile_photo_remove">Supprimer la photo</string>
+    <string name="profile_photo_failed">Impossible d\'utiliser cette photo. Essayez-en une autre.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d dépense · environ %2$s par jour</item>
+        <item quantity="many">%1$d dépenses · environ %2$s par jour</item>
+        <item quantity="other">%1$d dépenses · environ %2$s par jour</item>
+    </plurals>
 </resources>

@@ -250,4 +250,35 @@
     <string name="voice_saved">已保存</string>
     <string name="paid_with_label">支付方式</string>
     <string name="paid_with_add">添加支付方式</string>
+    <string name="settings_language">语言</string>
+    <string name="home_greeting_morning">早上好</string>
+    <string name="home_greeting_afternoon">下午好</string>
+    <string name="home_greeting_evening">晚上好</string>
+    <string name="home_greeting_night">该休息了</string>
+    <string name="a11y_month_picker">正在显示%1$s。点按两次可切换月份</string>
+    <string name="transaction_pulse_title">%1$s支出</string>
+    <string name="transaction_pulse_empty">本月还没有支出</string>
+    <string name="transaction_pulse_less">比上月少 %1$d%%</string>
+    <string name="transaction_pulse_more">比上月多 %1$d%%</string>
+    <string name="transaction_pulse_other">其他</string>
+    <string name="a11y_category_share">%1$s，百分之%2$d，%3$s</string>
+    <string name="a11y_filter_by">只显示%1$s</string>
+    <string name="transaction_today">今天</string>
+    <string name="transaction_yesterday">昨天</string>
+    <string name="transaction_day_total">支出 %1$s</string>
+    <string name="transaction_filter_all">全部</string>
+    <string name="transaction_sort_newest">最新</string>
+    <string name="transaction_sort_highest">最高</string>
+    <string name="transaction_sort_lowest">最低</string>
+    <string name="profile_photo_change">更换头像</string>
+    <string name="profile_photo_state_set">已设置头像</string>
+    <string name="profile_photo_state_empty">还没有头像</string>
+    <string name="profile_photo_title">头像</string>
+    <string name="profile_photo_camera">拍照</string>
+    <string name="profile_photo_gallery">从相册选择</string>
+    <string name="profile_photo_remove">移除头像</string>
+    <string name="profile_photo_failed">无法使用这张照片，请换一张试试。</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="other">%1$d 笔支出 · 平均每天约 %2$s</item>
+    </plurals>
 </resources>

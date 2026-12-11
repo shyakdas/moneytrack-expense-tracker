@@ -260,4 +260,36 @@
     <string name="voice_saved">ਸੇਵ ਹੋ ਗਿਆ</string>
     <string name="paid_with_label">ਭੁਗਤਾਨ ਦਾ ਤਰੀਕਾ</string>
     <string name="paid_with_add">ਦੱਸੋ ਕਿਵੇਂ ਭੁਗਤਾਨ ਕੀਤਾ</string>
+    <string name="settings_language">ਭਾਸ਼ਾ</string>
+    <string name="home_greeting_morning">ਸ਼ੁਭ ਸਵੇਰ</string>
+    <string name="home_greeting_afternoon">ਸ਼ੁਭ ਦੁਪਹਿਰ</string>
+    <string name="home_greeting_evening">ਸ਼ੁਭ ਸ਼ਾਮ</string>
+    <string name="home_greeting_night">ਰਾਤ ਦਾ ਆਰਾਮ</string>
+    <string name="a11y_month_picker">%1$s ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ। ਮਹੀਨਾ ਬਦਲਣ ਲਈ ਦੋ ਵਾਰ ਟੈਪ ਕਰੋ</string>
+    <string name="transaction_pulse_title">%1$s ਵਿੱਚ ਖ਼ਰਚ</string>
+    <string name="transaction_pulse_empty">ਇਸ ਮਹੀਨੇ ਅਜੇ ਕੋਈ ਖ਼ਰਚ ਨਹੀਂ</string>
+    <string name="transaction_pulse_less">ਪਿਛਲੇ ਮਹੀਨੇ ਨਾਲੋਂ %1$d%% ਘੱਟ</string>
+    <string name="transaction_pulse_more">ਪਿਛਲੇ ਮਹੀਨੇ ਨਾਲੋਂ %1$d%% ਵੱਧ</string>
+    <string name="transaction_pulse_other">ਹੋਰ</string>
+    <string name="a11y_category_share">%1$s, %2$d ਪ੍ਰਤੀਸ਼ਤ, %3$s</string>
+    <string name="a11y_filter_by">ਸਿਰਫ਼ %1$s ਦਿਖਾਓ</string>
+    <string name="transaction_today">ਅੱਜ</string>
+    <string name="transaction_yesterday">ਕੱਲ੍ਹ</string>
+    <string name="transaction_day_total">%1$s ਖ਼ਰਚ</string>
+    <string name="transaction_filter_all">ਸਾਰੇ</string>
+    <string name="transaction_sort_newest">ਨਵੇਂ ਪਹਿਲਾਂ</string>
+    <string name="transaction_sort_highest">ਸਭ ਤੋਂ ਵੱਧ</string>
+    <string name="transaction_sort_lowest">ਸਭ ਤੋਂ ਘੱਟ</string>
+    <string name="profile_photo_change">ਪ੍ਰੋਫਾਈਲ ਫ਼ੋਟੋ ਬਦਲੋ</string>
+    <string name="profile_photo_state_set">ਫ਼ੋਟੋ ਲੱਗੀ ਹੈ</string>
+    <string name="profile_photo_state_empty">ਅਜੇ ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ</string>
+    <string name="profile_photo_title">ਪ੍ਰੋਫਾਈਲ ਫ਼ੋਟੋ</string>
+    <string name="profile_photo_camera">ਫ਼ੋਟੋ ਖਿੱਚੋ</string>
+    <string name="profile_photo_gallery">ਗੈਲਰੀ ਵਿੱਚੋਂ ਚੁਣੋ</string>
+    <string name="profile_photo_remove">ਫ਼ੋਟੋ ਹਟਾਓ</string>
+    <string name="profile_photo_failed">ਇਹ ਫ਼ੋਟੋ ਵਰਤੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕੋਈ ਹੋਰ ਅਜ਼ਮਾਓ।</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d ਖ਼ਰਚ · ਰੋਜ਼ਾਨਾ ਲਗਭਗ %2$s</item>
+        <item quantity="other">%1$d ਖ਼ਰਚ · ਰੋਜ਼ਾਨਾ ਲਗਭਗ %2$s</item>
+    </plurals>
 </resources>

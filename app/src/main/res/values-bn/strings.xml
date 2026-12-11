@@ -255,4 +255,36 @@
     <string name="voice_saved">সেভ হয়েছে</string>
     <string name="paid_with_label">পেমেন্টের মাধ্যম</string>
     <string name="paid_with_add">কীভাবে পেমেন্ট করেছেন যোগ করুন</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="home_greeting_morning">সুপ্রভাত</string>
+    <string name="home_greeting_afternoon">শুভ অপরাহ্ন</string>
+    <string name="home_greeting_evening">শুভ সন্ধ্যা</string>
+    <string name="home_greeting_night">রাতের বিশ্রামের সময়</string>
+    <string name="a11y_month_picker">%1$s দেখানো হচ্ছে। মাস বদলাতে দুবার ট্যাপ করুন</string>
+    <string name="transaction_pulse_title">%1$s-এ খরচ</string>
+    <string name="transaction_pulse_empty">এই মাসে এখনও কোনো খরচ নেই</string>
+    <string name="transaction_pulse_less">গত মাসের চেয়ে %1$d%% কম</string>
+    <string name="transaction_pulse_more">গত মাসের চেয়ে %1$d%% বেশি</string>
+    <string name="transaction_pulse_other">অন্যান্য</string>
+    <string name="a11y_category_share">%1$s, %2$d শতাংশ, %3$s</string>
+    <string name="a11y_filter_by">শুধু %1$s দেখান</string>
+    <string name="transaction_today">আজ</string>
+    <string name="transaction_yesterday">গতকাল</string>
+    <string name="transaction_day_total">%1$s খরচ</string>
+    <string name="transaction_filter_all">সব</string>
+    <string name="transaction_sort_newest">নতুন আগে</string>
+    <string name="transaction_sort_highest">সবচেয়ে বেশি</string>
+    <string name="transaction_sort_lowest">সবচেয়ে কম</string>
+    <string name="profile_photo_change">প্রোফাইল ছবি বদলান</string>
+    <string name="profile_photo_state_set">ছবি দেওয়া আছে</string>
+    <string name="profile_photo_state_empty">এখনও কোনো ছবি নেই</string>
+    <string name="profile_photo_title">প্রোফাইল ছবি</string>
+    <string name="profile_photo_camera">ছবি তুলুন</string>
+    <string name="profile_photo_gallery">গ্যালারি থেকে বাছুন</string>
+    <string name="profile_photo_remove">ছবি সরান</string>
+    <string name="profile_photo_failed">এই ছবিটি ব্যবহার করা গেল না। অন্য একটি চেষ্টা করুন।</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$dটি খরচ · দিনে প্রায় %2$s</item>
+        <item quantity="other">%1$dটি খরচ · দিনে প্রায় %2$s</item>
+    </plurals>
 </resources>

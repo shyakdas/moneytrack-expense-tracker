@@ -260,4 +260,36 @@
     <string name="voice_saved">ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="paid_with_label">ಪಾವತಿ ವಿಧಾನ</string>
     <string name="paid_with_add">ಹೇಗೆ ಪಾವತಿಸಿದಿರಿ ಎಂದು ಸೇರಿಸಿ</string>
+    <string name="settings_language">ಭಾಷೆ</string>
+    <string name="home_greeting_morning">ಶುಭೋದಯ</string>
+    <string name="home_greeting_afternoon">ಶುಭ ಮಧ್ಯಾಹ್ನ</string>
+    <string name="home_greeting_evening">ಶುಭ ಸಂಜೆ</string>
+    <string name="home_greeting_night">ರಾತ್ರಿ ವಿಶ್ರಾಂತಿಯ ಸಮಯ</string>
+    <string name="a11y_month_picker">%1$s ತೋರಿಸಲಾಗುತ್ತಿದೆ. ತಿಂಗಳು ಬದಲಿಸಲು ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="transaction_pulse_title">%1$s ರಲ್ಲಿ ಖರ್ಚು</string>
+    <string name="transaction_pulse_empty">ಈ ತಿಂಗಳು ಇನ್ನೂ ಖರ್ಚಿಲ್ಲ</string>
+    <string name="transaction_pulse_less">ಕಳೆದ ತಿಂಗಳಿಗಿಂತ %1$d%% ಕಡಿಮೆ</string>
+    <string name="transaction_pulse_more">ಕಳೆದ ತಿಂಗಳಿಗಿಂತ %1$d%% ಹೆಚ್ಚು</string>
+    <string name="transaction_pulse_other">ಇತರೆ</string>
+    <string name="a11y_category_share">%1$s, %2$d ಶೇಕಡಾ, %3$s</string>
+    <string name="a11y_filter_by">%1$s ಮಾತ್ರ ತೋರಿಸಿ</string>
+    <string name="transaction_today">ಇಂದು</string>
+    <string name="transaction_yesterday">ನಿನ್ನೆ</string>
+    <string name="transaction_day_total">%1$s ಖರ್ಚು</string>
+    <string name="transaction_filter_all">ಎಲ್ಲಾ</string>
+    <string name="transaction_sort_newest">ಹೊಸದು ಮೊದಲು</string>
+    <string name="transaction_sort_highest">ಅತಿ ಹೆಚ್ಚು</string>
+    <string name="transaction_sort_lowest">ಅತಿ ಕಡಿಮೆ</string>
+    <string name="profile_photo_change">ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಬದಲಿಸಿ</string>
+    <string name="profile_photo_state_set">ಫೋಟೋ ಇದೆ</string>
+    <string name="profile_photo_state_empty">ಇನ್ನೂ ಫೋಟೋ ಇಲ್ಲ</string>
+    <string name="profile_photo_title">ಪ್ರೊಫೈಲ್ ಫೋಟೋ</string>
+    <string name="profile_photo_camera">ಫೋಟೋ ತೆಗೆಯಿರಿ</string>
+    <string name="profile_photo_gallery">ಗ್ಯಾಲರಿಯಿಂದ ಆರಿಸಿ</string>
+    <string name="profile_photo_remove">ಫೋಟೋ ತೆಗೆದುಹಾಕಿ</string>
+    <string name="profile_photo_failed">ಈ ಫೋಟೋ ಬಳಸಲಾಗಲಿಲ್ಲ. ಬೇರೊಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
+    <plurals name="transaction_pulse_detail">
+        <item quantity="one">%1$d ಖರ್ಚು · ದಿನಕ್ಕೆ ಸುಮಾರು %2$s</item>
+        <item quantity="other">%1$d ಖರ್ಚುಗಳು · ದಿನಕ್ಕೆ ಸುಮಾರು %2$s</item>
+    </plurals>
 </resources>
