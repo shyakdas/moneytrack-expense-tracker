@@ -79,6 +79,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -381,6 +384,8 @@ internal fun ExpenseContent(
                     text = stringResource(id = R.string.expense_amount_label),
                     style = AppTheme.typography.labelMedium,
                     color = AppTheme.colors.onSurfaceVariant,
+                    // The amount field itself carries this label, so screen readers hear it once, on the field.
+                    modifier = Modifier.clearAndSetSemantics { },
                 )
                 AmountInputField(
                     amountInput = amountInput,
@@ -579,7 +584,7 @@ private fun DescriptionBottomSheet(
                 )
             }
             LargeButton(
-                text = "Save",
+                text = stringResource(id = R.string.expense_continue),
                 onClick = { onSave(draft.trim()) },
             )
         }
@@ -595,6 +600,7 @@ internal fun AmountInputField(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val accent = AppTheme.colors.onSurfaceVariant
+    val amountLabel = stringResource(id = R.string.expense_amount_label)
 
     Box(
         modifier = Modifier
@@ -610,7 +616,8 @@ internal fun AmountInputField(
             onValueChange = onAmountChanged,
             modifier = Modifier
                 .fillMaxWidth()
-                .focusRequester(focusRequester),
+                .focusRequester(focusRequester)
+                .semantics { contentDescription = amountLabel },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             textStyle = TextStyle(color = Color.Transparent),

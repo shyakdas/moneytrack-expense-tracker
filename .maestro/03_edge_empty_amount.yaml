@@ -1,0 +1,16 @@
+# Copyright (c) 2026 shyakdas
+# Edge case: an expense with no amount can't be saved, and leaving the screen keeps Home unchanged.
+appId: com.moneytrack.dev
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Add expense"
+- tapOn: "Food"
+- tapOn: "Save"
+# Still on Add expense: nothing was saved.
+- assertVisible: "Amount"
+- back
+- extendedWaitUntil:
+    visible: "Activity"
+    timeout: 10000
+- tapOn: "Activity"
+- assertVisible: "Nothing spent yet this month"

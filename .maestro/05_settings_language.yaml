@@ -1,0 +1,10 @@
+# Copyright (c) 2026 shyakdas
+# Settings shows the new Language row with the current language.
+appId: com.moneytrack.dev
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Profile"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Language"
+- assertVisible: "Language"

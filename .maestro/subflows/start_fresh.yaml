@@ -1,0 +1,20 @@
+# Copyright (c) 2026 shyakdas
+# Starts MoneyTrack from a clean install and walks through first-run screens to Home.
+appId: com.moneytrack.dev
+---
+- launchApp:
+    clearState: true
+- repeat:
+    while:
+      visible: "Next"
+    commands:
+      - tapOn: "Next"
+- tapOn: "Get started"
+- runFlow:
+    when:
+      visible: "Skip for now"
+    commands:
+      - tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "Add expense"
+    timeout: 15000

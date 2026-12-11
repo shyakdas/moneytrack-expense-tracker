@@ -2,12 +2,17 @@
 
 package com.moneytrack.profile
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.moneytrack.profile.domain.repository.ProfilePhoto
 import com.moneytrack.profile.presentation.ProfileActionCallbacks
 import com.moneytrack.profile.presentation.ProfileNavigationCallbacks
 import com.moneytrack.profile.presentation.ProfileScreen
@@ -147,6 +152,74 @@ class ProfileScreenUiTest {
 
         assertEquals(1, dismissClicks)
         assertEquals(1, confirmClicks)
+    }
+
+    @Test
+    fun photoButton_isAnnouncedAndOpensThePhotoOptions() {
+        var photoClicks = 0
+        composeRule.setContent {
+            MoneyTrackTheme {
+                ProfileScreen(
+                    uiState = baseState(),
+                    navigationCallbacks = baseNavigationCallbacks(),
+                    actionCallbacks = baseActionCallbacks().copy(onPhotoClick = { photoClicks++ }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Change profile photo")
+            .assertHasClickAction()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "No photo yet"))
+            .performClick()
+
+        assertEquals(1, photoClicks)
+    }
+
+    @Test
+    fun photoSheet_withoutPhoto_offersCameraAndGalleryOnly() {
+        var cameraClicks = 0
+        var galleryClicks = 0
+        composeRule.setContent {
+            MoneyTrackTheme {
+                ProfileScreen(
+                    uiState = baseState().copy(isPhotoSheetVisible = true),
+                    navigationCallbacks = baseNavigationCallbacks(),
+                    actionCallbacks = baseActionCallbacks().copy(
+                        onTakePhoto = { cameraClicks++ },
+                        onChoosePhoto = { galleryClicks++ },
+                    ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Profile photo").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove photo").assertDoesNotExist()
+        composeRule.onNodeWithText("Take a photo").performClick()
+        composeRule.onNodeWithText("Choose from gallery").performClick()
+
+        assertEquals(1, cameraClicks)
+        assertEquals(1, galleryClicks)
+    }
+
+    @Test
+    fun photoSheet_withPhoto_canRemoveIt() {
+        var removeClicks = 0
+        composeRule.setContent {
+            MoneyTrackTheme {
+                ProfileScreen(
+                    uiState = baseState().copy(
+                        isPhotoSheetVisible = true,
+                        photo = ProfilePhoto(path = "/missing/photo.jpg", version = 1L),
+                    ),
+                    navigationCallbacks = baseNavigationCallbacks(),
+                    actionCallbacks = baseActionCallbacks().copy(onRemovePhoto = { removeClicks++ }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Remove photo").performClick()
+
+        assertEquals(1, removeClicks)
     }
 
     private fun baseState(): ProfileUiState = ProfileUiState(
