@@ -1,26 +1,26 @@
 // Copyright (c) 2026 shyakdas
 
+@file:Suppress("LongMethod", "MagicNumber")
+
 package com.moneytrack.profile.presentation
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,36 +31,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
-import com.moneytrack.designsystem.R as DsR
 import com.moneytrack.profile.domain.model.CsvExportPayload
 import com.moneytrack.profile.domain.model.ExportDataType
 import com.moneytrack.profile.domain.model.ExportDateRange
 import com.moneytrack.profile.domain.model.ExportFormat
+import ui.components.calm.CalmCard
+import ui.components.calm.CalmChip
+import ui.components.calm.CalmDivider
+import ui.components.calm.CalmListRow
+import ui.components.calm.CalmTopBar
+import ui.components.calm.HeroIcon
+import ui.components.calm.ScreenPadding
+import ui.components.calm.SectionLabel
 import ui.components.navigation.button.LargeButton
-import ui.components.navigation.topNav.TopNavigation
-import ui.components.navigation.topNav.TopNavigationConfig
+import ui.motion.enterUp
 import ui.theme.AppTheme
-import ui.theme.Dimens
-
-private enum class ExportSelectorMenu {
-    DATA_TYPE,
-    DATE_RANGE,
-    FORMAT,
-}
-
-private data class ExportOptionUiModel<T>(
-    val value: T,
-    val label: String,
-)
 
 data class ExportDataActions(
     val onBackClick: () -> Unit,
@@ -68,19 +60,6 @@ data class ExportDataActions(
     val onDateRangeSelected: (ExportDateRange) -> Unit,
     val onFormatSelected: (ExportFormat) -> Unit,
     val onExportClick: () -> Unit,
-)
-
-private data class ExportSelectorFieldConfig<T>(
-    val label: String,
-    val value: String,
-    val expanded: Boolean,
-    val options: List<ExportOptionUiModel<T>>,
-)
-
-private data class ExportScreenOptions(
-    val dataTypeOptions: List<ExportOptionUiModel<ExportDataType>>,
-    val dateRangeOptions: List<ExportOptionUiModel<ExportDateRange>>,
-    val formatOptions: List<ExportOptionUiModel<ExportFormat>>,
 )
 
 @Composable
@@ -138,280 +117,92 @@ fun ExportDataScreen(
     uiState: ExportDataUiState,
     actions: ExportDataActions,
 ) {
-    var expandedMenu by remember { mutableStateOf<ExportSelectorMenu?>(null) }
-    val options = rememberExportScreenOptions()
+    val ranges = listOf(
+        ExportDateRange.LAST_30_DAYS to stringResource(id = R.string.export_data_range_30),
+        ExportDateRange.LAST_60_DAYS to stringResource(id = R.string.export_data_range_60),
+        ExportDateRange.LAST_90_DAYS to stringResource(id = R.string.export_data_range_90),
+        ExportDateRange.LAST_120_DAYS to stringResource(id = R.string.export_data_range_120),
+    )
 
     Scaffold(
         containerColor = AppTheme.colors.background,
+        topBar = {
+            CalmTopBar(title = stringResource(id = R.string.export_data_title), onBack = actions.onBackClick)
+        },
+        bottomBar = {
+            LargeButton(
+                text = stringResource(id = R.string.export_data_button),
+                onClick = actions.onExportClick,
+                leadingIcon = Icons.Outlined.FileDownload,
+                enabled = !uiState.isExporting,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(ScreenPadding),
+            )
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(AppTheme.colors.background)
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TopNavigation(
-                config = TopNavigationConfig.BackWithTitle(
-                    title = stringResource(id = R.string.export_data_title),
-                    onBackClick = actions.onBackClick,
-                ),
-                containerColor = Color.Transparent,
+            Spacer(modifier = Modifier.height(8.dp))
+            HeroIcon(icon = Icons.Outlined.FileDownload, size = 80.dp, modifier = Modifier.enterUp(0))
+            Text(
+                text = stringResource(id = R.string.export_data_intro),
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .enterUp(1),
             )
-
-            ExportDataForm(
-                uiState = uiState,
-                options = options,
-                expandedMenu = expandedMenu,
-                onExpandedMenuChanged = { expandedMenu = it },
-                actions = actions,
+            Spacer(modifier = Modifier.height(4.dp))
+            SectionLabel(
+                text = stringResource(id = R.string.export_data_range_label),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .enterUp(2),
             )
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.ExportDataForm(
-    uiState: ExportDataUiState,
-    options: ExportScreenOptions,
-    expandedMenu: ExportSelectorMenu?,
-    onExpandedMenuChanged: (ExportSelectorMenu?) -> Unit,
-    actions: ExportDataActions,
-) {
-    LazyColumn(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spacing16)
-            .padding(top = Dimens.spacing12),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacing20),
-    ) {
-        item {
-            ExportDataTypeSection(
-                uiState = uiState,
-                options = options,
-                expandedMenu = expandedMenu,
-                onExpandedMenuChanged = onExpandedMenuChanged,
-                onDataTypeSelected = actions.onDataTypeSelected,
-            )
-        }
-
-        item {
-            ExportDateRangeSection(
-                uiState = uiState,
-                options = options,
-                expandedMenu = expandedMenu,
-                onExpandedMenuChanged = onExpandedMenuChanged,
-                onDateRangeSelected = actions.onDateRangeSelected,
-            )
-        }
-
-        item {
-            ExportFormatSection(
-                uiState = uiState,
-                options = options,
-                expandedMenu = expandedMenu,
-                onExpandedMenuChanged = onExpandedMenuChanged,
-                onFormatSelected = actions.onFormatSelected,
-            )
-        }
-    }
-
-    ExportActionButton(
-        isExporting = uiState.isExporting,
-        onClick = actions.onExportClick,
-    )
-}
-
-@Composable
-private fun ExportDataTypeSection(
-    uiState: ExportDataUiState,
-    options: ExportScreenOptions,
-    expandedMenu: ExportSelectorMenu?,
-    onExpandedMenuChanged: (ExportSelectorMenu?) -> Unit,
-    onDataTypeSelected: (ExportDataType) -> Unit,
-) {
-    ExportSelectorField(
-        config = ExportSelectorFieldConfig(
-            label = stringResource(id = R.string.export_data_scope_label),
-            value = options.dataTypeOptions.first { it.value == uiState.selectedDataType }.label,
-            expanded = expandedMenu == ExportSelectorMenu.DATA_TYPE,
-            options = options.dataTypeOptions,
-        ),
-        onExpandedChange = { isExpanded ->
-            onExpandedMenuChanged(if (isExpanded) ExportSelectorMenu.DATA_TYPE else null)
-        },
-        onOptionSelected = {
-            onDataTypeSelected(it.value)
-            onExpandedMenuChanged(null)
-        },
-    )
-}
-
-@Composable
-private fun ExportDateRangeSection(
-    uiState: ExportDataUiState,
-    options: ExportScreenOptions,
-    expandedMenu: ExportSelectorMenu?,
-    onExpandedMenuChanged: (ExportSelectorMenu?) -> Unit,
-    onDateRangeSelected: (ExportDateRange) -> Unit,
-) {
-    ExportSelectorField(
-        config = ExportSelectorFieldConfig(
-            label = stringResource(id = R.string.export_data_range_label),
-            value = options.dateRangeOptions.first { it.value == uiState.selectedDateRange }.label,
-            expanded = expandedMenu == ExportSelectorMenu.DATE_RANGE,
-            options = options.dateRangeOptions,
-        ),
-        onExpandedChange = { isExpanded ->
-            onExpandedMenuChanged(if (isExpanded) ExportSelectorMenu.DATE_RANGE else null)
-        },
-        onOptionSelected = {
-            onDateRangeSelected(it.value)
-            onExpandedMenuChanged(null)
-        },
-    )
-}
-
-@Composable
-private fun ExportFormatSection(
-    uiState: ExportDataUiState,
-    options: ExportScreenOptions,
-    expandedMenu: ExportSelectorMenu?,
-    onExpandedMenuChanged: (ExportSelectorMenu?) -> Unit,
-    onFormatSelected: (ExportFormat) -> Unit,
-) {
-    ExportSelectorField(
-        config = ExportSelectorFieldConfig(
-            label = stringResource(id = R.string.export_data_format_label),
-            value = options.formatOptions.first { it.value == uiState.selectedFormat }.label,
-            expanded = expandedMenu == ExportSelectorMenu.FORMAT,
-            options = options.formatOptions,
-        ),
-        onExpandedChange = { isExpanded ->
-            onExpandedMenuChanged(if (isExpanded) ExportSelectorMenu.FORMAT else null)
-        },
-        onOptionSelected = {
-            onFormatSelected(it.value)
-            onExpandedMenuChanged(null)
-        },
-    )
-}
-
-@Composable
-private fun rememberExportScreenOptions(): ExportScreenOptions {
-    return ExportScreenOptions(
-        dataTypeOptions = listOf(
-            ExportOptionUiModel(
-                value = ExportDataType.ALL,
-                label = stringResource(id = R.string.export_data_scope_all),
-            ),
-        ),
-        dateRangeOptions = listOf(
-            ExportOptionUiModel(ExportDateRange.LAST_30_DAYS, stringResource(id = R.string.export_data_range_30)),
-            ExportOptionUiModel(ExportDateRange.LAST_60_DAYS, stringResource(id = R.string.export_data_range_60)),
-            ExportOptionUiModel(ExportDateRange.LAST_90_DAYS, stringResource(id = R.string.export_data_range_90)),
-            ExportOptionUiModel(ExportDateRange.LAST_120_DAYS, stringResource(id = R.string.export_data_range_120)),
-        ),
-        formatOptions = listOf(
-            ExportOptionUiModel(
-                value = ExportFormat.CSV,
-                label = stringResource(id = R.string.export_data_format_csv),
-            ),
-        ),
-    )
-}
-
-@Composable
-private fun ExportActionButton(
-    isExporting: Boolean,
-    onClick: () -> Unit,
-) {
-    LargeButton(
-        text = stringResource(id = R.string.export_data_button),
-        onClick = onClick,
-        leadingIcon = ImageVector.vectorResource(id = DsR.drawable.download),
-        enabled = !isExporting,
-        modifier = Modifier
-            .navigationBarsPadding()
-            .padding(Dimens.spacing16),
-    )
-}
-
-@Composable
-private fun <T> ExportSelectorField(
-    config: ExportSelectorFieldConfig<T>,
-    onExpandedChange: (Boolean) -> Unit,
-    onOptionSelected: (ExportOptionUiModel<T>) -> Unit,
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacing8),
-    ) {
-        Text(
-            text = config.label,
-            style = AppTheme.typography.bodyLarge,
-            color = AppTheme.colors.onBackground,
-            fontWeight = FontWeight.Medium,
-        )
-
-        Box {
-            ExportFieldContainer(
-                value = config.value,
-                onClick = { onExpandedChange(true) },
-            )
-            DropdownMenu(
-                expanded = config.expanded,
-                onDismissRequest = { onExpandedChange(false) },
-                modifier = Modifier.fillMaxWidth(DROPDOWN_WIDTH_FRACTION),
+            Column(
+                modifier = Modifier.enterUp(3),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                config.options.forEach { option ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = option.label,
-                                style = AppTheme.typography.bodyMedium,
+                ranges.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (range, label) ->
+                            CalmChip(
+                                label = label,
+                                selected = uiState.selectedDateRange == range,
+                                onClick = { actions.onDateRangeSelected(range) },
+                                modifier = Modifier.weight(1f),
                             )
-                        },
-                        onClick = { onOptionSelected(option) },
-                    )
+                        }
+                    }
                 }
+            }
+            SectionLabel(
+                text = stringResource(id = R.string.export_data_scope_label),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .enterUp(4),
+            )
+            CalmCard(modifier = Modifier.enterUp(5)) {
+                CalmListRow(
+                    title = stringResource(id = R.string.export_data_scope_all),
+                    icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                )
+                CalmDivider(inset = 68.dp)
+                CalmListRow(
+                    title = stringResource(id = R.string.export_data_format_label),
+                    icon = Icons.Outlined.Description,
+                    value = stringResource(id = R.string.export_data_format_csv),
+                )
             }
         }
     }
 }
-
-@Composable
-private fun ExportFieldContainer(
-    value: String,
-    onClick: () -> Unit,
-) {
-    androidx.compose.foundation.layout.Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = AppTheme.colors.background,
-                shape = RoundedCornerShape(Dimens.radius16),
-            )
-            .border(
-                width = Dimens.borderNormal,
-                color = AppTheme.colors.outline,
-                shape = RoundedCornerShape(Dimens.radius16),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing18),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = value,
-            style = AppTheme.typography.bodyMedium,
-            color = AppTheme.colors.onBackground,
-        )
-        Icon(
-            imageVector = ImageVector.vectorResource(id = DsR.drawable.arrow_down_2),
-            contentDescription = null,
-            tint = AppTheme.colors.onSurfaceVariant,
-        )
-    }
-}
-
-private const val DROPDOWN_WIDTH_FRACTION = 0.92f

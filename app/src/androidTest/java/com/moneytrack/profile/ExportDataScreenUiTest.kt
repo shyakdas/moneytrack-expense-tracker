@@ -40,11 +40,11 @@ class ExportDataScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("What data do you want to export?").assertIsDisplayed()
+        composeRule.onNodeWithText("What you get").assertIsDisplayed()
         composeRule.onNodeWithText("All transactions").assertIsDisplayed()
-        composeRule.onNodeWithText("When date range?").assertIsDisplayed()
+        composeRule.onNodeWithText("Time range").assertIsDisplayed()
         composeRule.onNodeWithText("Last 30 days").assertIsDisplayed()
-        composeRule.onNodeWithText("What format do you want to export?").assertIsDisplayed()
+        composeRule.onNodeWithText("File format").assertIsDisplayed()
         composeRule.onNodeWithText("CSV").assertIsDisplayed()
         composeRule.onNodeWithText("Export").assertIsDisplayed()
     }

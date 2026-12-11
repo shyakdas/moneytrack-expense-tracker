@@ -419,8 +419,9 @@ private fun lastSevenDayInitials(): List<String> {
     val calendar = Calendar.getInstance()
     calendar.add(Calendar.DAY_OF_YEAR, -(WEEK_DAYS - 1))
     return List(WEEK_DAYS) {
-        val label = calendar.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.NARROW_FORMAT, Locale.getDefault())
-            ?: ""
+        val label = calendar.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, Locale.getDefault())
+            ?.take(1)
+            .orEmpty()
         calendar.add(Calendar.DAY_OF_YEAR, 1)
         label
     }
