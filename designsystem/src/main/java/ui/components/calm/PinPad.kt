@@ -186,7 +186,7 @@ private fun IconKey(
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = if (emphasized) colors.onPrimary else colors.onSurfaceVariant,
+            tint = if (emphasized) colors.onPrimaryGradient else colors.onSurfaceVariant,
         )
     }
 }

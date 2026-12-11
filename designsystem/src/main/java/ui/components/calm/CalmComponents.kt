@@ -486,8 +486,8 @@ fun AddExpenseButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(imageVector = Icons.Rounded.Add, contentDescription = null, tint = AppTheme.colors.onPrimary)
-        Text(text = label, style = AppTheme.typography.titleSmall, color = AppTheme.colors.onPrimary)
+        Icon(imageVector = Icons.Rounded.Add, contentDescription = null, tint = AppTheme.colors.onPrimaryGradient)
+        Text(text = label, style = AppTheme.typography.titleSmall, color = AppTheme.colors.onPrimaryGradient)
     }
 }
 

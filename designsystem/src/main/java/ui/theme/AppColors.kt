@@ -38,9 +38,11 @@ data class AppColors(
     /** Two stops for the primary button gradient. The only gradient in the app. */
     val primaryGradientStart: Color = primary,
     val primaryGradientEnd: Color = primary,
+    /** Text and icons placed on [primaryGradient]. */
+    val onPrimaryGradient: Color = onPrimary,
 ) {
     val primaryGradient: Brush
-        get() = Brush.linearGradient(listOf(primaryGradientStart, primaryGradientEnd))
+        get() = Brush.horizontalGradient(listOf(primaryGradientStart, primaryGradientEnd))
 
     /** Amount colors: expenses stay neutral, only income gets color. */
     val expense: Color get() = onSurface

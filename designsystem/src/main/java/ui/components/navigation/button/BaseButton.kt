@@ -49,7 +49,7 @@ internal fun BaseButton(
     val colors = AppTheme.colors
     val contentColor by animateColorAsState(
         targetValue = when (variant) {
-            ButtonVariant.PRIMARY -> colors.onPrimary
+            ButtonVariant.PRIMARY -> colors.onPrimaryGradient
             ButtonVariant.SECONDARY, ButtonVariant.TERTIARY -> colors.onSurface
             ButtonVariant.GHOST -> colors.primary
             ButtonVariant.DANGER -> colors.error

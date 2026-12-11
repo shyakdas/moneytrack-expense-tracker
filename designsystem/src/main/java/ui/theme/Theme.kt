@@ -110,8 +110,9 @@ internal val DarkAppColors = AppColors(
     warningContainer = CalmWarningSoftDark,
     error = CalmExpenseDark,
     errorContainer = CalmExpenseSoftDark,
-    primaryGradientStart = CalmPrimaryDark,
-    primaryGradientEnd = CalmPrimaryGradientEndDark,
+    primaryGradientStart = CalmButtonGradientStartDark,
+    primaryGradientEnd = CalmButtonGradientEndDark,
+    onPrimaryGradient = CalmOnButtonGradient,
 )
 
 internal val LightAppColors = AppColors(
@@ -134,8 +135,9 @@ internal val LightAppColors = AppColors(
     warningContainer = CalmWarningSoftLight,
     error = CalmExpenseLight,
     errorContainer = CalmExpenseSoftLight,
-    primaryGradientStart = CalmPrimaryLight,
-    primaryGradientEnd = CalmPrimaryGradientEndLight,
+    primaryGradientStart = CalmButtonGradientStartLight,
+    primaryGradientEnd = CalmButtonGradientEndLight,
+    onPrimaryGradient = CalmOnButtonGradient,
 )
 
 @Composable
