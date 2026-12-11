@@ -1,5 +1,5 @@
 <!-- Copyright (c) 2026 shyakdas -->
 
 <resources>
-    <string name="app_name">MoneyTrack</string>
+    <string name="app_name" translatable="false">MoneyTrack</string>
 </resources>
