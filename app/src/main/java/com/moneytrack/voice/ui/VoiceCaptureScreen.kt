@@ -68,7 +68,7 @@ private enum class VoiceCaptureStage { LISTENING, CONFIRM, SAVED }
 
 /** Listen, then confirm, then "Saved". Used by the tile, the widget and the shortcut. */
 @Composable
-fun VoiceCaptureScreen(onFinish: () -> Unit) {
+fun VoiceCaptureScreen(onFinish: () -> Unit, allowTileOffer: Boolean = false) {
     val viewModel: ExpenseViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var stage by rememberSaveable { mutableStateOf(VoiceCaptureStage.LISTENING) }
@@ -95,6 +95,7 @@ fun VoiceCaptureScreen(onFinish: () -> Unit) {
                         viewModel.onVoiceTranscript(transcript)
                         stage = VoiceCaptureStage.CONFIRM
                     },
+                    allowTileOffer = allowTileOffer,
                 )
                 VoiceCaptureStage.CONFIRM -> VoiceConfirmContent(
                     uiState = uiState,

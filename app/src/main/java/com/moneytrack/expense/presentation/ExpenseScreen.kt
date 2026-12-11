@@ -53,7 +53,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.rounded.Close
@@ -94,7 +93,6 @@ import com.moneytrack.expense.domain.model.ExpenseCategory
 import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.transaction.presentation.toTransactionIconRes
-import com.moneytrack.voice.ui.VoiceListeningPanel
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -152,18 +150,15 @@ fun ExpenseScreen(
     onRepeatRemoved: () -> Unit,
     onCategorySelected: (Long) -> Unit,
     onOccurredAtChanged: (Long) -> Unit,
-    onVoiceTranscript: (String) -> Unit = {},
     onPaymentMethodSelected: (PaymentMethod) -> Unit = {},
     onShowPaymentMethods: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    var showVoiceSheet by remember { mutableStateOf(false) }
     var showAttachmentSheet by remember { mutableStateOf(false) }
     var showRepeatScreen by remember { mutableStateOf(false) }
     var showDescriptionSheet by remember { mutableStateOf(false) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    val isAnySheetVisible = showVoiceSheet ||
-        showAttachmentSheet ||
+    val isAnySheetVisible = showAttachmentSheet ||
         showRepeatScreen ||
         showDescriptionSheet
     val imageFallbackName = stringResource(id = R.string.expense_attachment_image_fallback_name)
@@ -240,7 +235,6 @@ fun ExpenseScreen(
             onCategorySelected = onCategorySelected,
             occurredAtEpochMillis = uiState.occurredAtEpochMillis,
             onOccurredAtChanged = onOccurredAtChanged,
-            onVoiceClick = if (uiState.isEditMode) null else ({ showVoiceSheet = true }),
             paidWith = PaidWithUi(
                 selected = uiState.paymentMethod,
                 isRowVisible = uiState.isPaymentMethodRowVisible,
@@ -248,18 +242,6 @@ fun ExpenseScreen(
                 onShowRow = onShowPaymentMethods,
             ),
         )
-    }
-
-    if (showVoiceSheet) {
-        MoneyTrackBottomSheet(onDismissRequest = { showVoiceSheet = false }) {
-            VoiceListeningPanel(
-                onTranscript = { transcript ->
-                    onVoiceTranscript(transcript)
-                    showVoiceSheet = false
-                },
-                allowTileOffer = true,
-            )
-        }
     }
 
     if (showAttachmentSheet) {
@@ -337,7 +319,6 @@ internal fun ExpenseContent(
     onCategorySelected: (Long) -> Unit,
     occurredAtEpochMillis: Long,
     onOccurredAtChanged: (Long) -> Unit,
-    onVoiceClick: (() -> Unit)? = null,
     paidWith: PaidWithUi? = null,
 ) {
     val dateText = remember(occurredAtEpochMillis) {
@@ -366,11 +347,6 @@ internal fun ExpenseContent(
                 title = stringResource(if (isEditMode) R.string.expense_title_edit else R.string.expense_title_add),
                 onBack = onBackClick,
                 backContentDescription = stringResource(id = R.string.expense_back_content_desc),
-                actions = if (onVoiceClick != null) {
-                    { VoiceMicButton(onClick = onVoiceClick) }
-                } else {
-                    null
-                },
             )
         },
         bottomBar = {
@@ -519,26 +495,6 @@ internal data class PaidWithUi(
     val onSelected: (PaymentMethod) -> Unit,
     val onShowRow: () -> Unit,
 )
-
-@Composable
-private fun VoiceMicButton(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .tactileClickable(
-                shape = CircleShape,
-                onClickLabel = stringResource(id = R.string.voice_mic_content_desc),
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Mic,
-            contentDescription = stringResource(id = R.string.voice_mic_content_desc),
-            tint = AppTheme.colors.onSurface,
-        )
-    }
-}
 
 @Composable
 private fun repeatSummary(schedule: ExpenseRepeatUiState): String {

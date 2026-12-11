@@ -35,14 +35,21 @@ data class AppColors(
     /** Soft red background used behind destructive icons and buttons. */
     val errorContainer: Color = error.copy(alpha = 0.12f),
 
-    /** Two stops for the primary button gradient. The only gradient in the app. */
+    /** Two stops for the primary button gradient. */
     val primaryGradientStart: Color = primary,
     val primaryGradientEnd: Color = primary,
-    /** Text and icons placed on [primaryGradient]. */
+    /** Text and icons placed on [primaryGradient] and [voiceGradient]. */
     val onPrimaryGradient: Color = onPrimary,
+
+    /** Two stops for the voice button gradient, kept apart from [primaryGradient]. */
+    val voiceGradientStart: Color = success,
+    val voiceGradientEnd: Color = success,
 ) {
     val primaryGradient: Brush
         get() = Brush.horizontalGradient(listOf(primaryGradientStart, primaryGradientEnd))
+
+    val voiceGradient: Brush
+        get() = Brush.horizontalGradient(listOf(voiceGradientStart, voiceGradientEnd))
 
     /** Amount colors: expenses stay neutral, only income gets color. */
     val expense: Color get() = onSurface

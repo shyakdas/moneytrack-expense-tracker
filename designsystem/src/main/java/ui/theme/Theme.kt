@@ -113,6 +113,8 @@ internal val DarkAppColors = AppColors(
     primaryGradientStart = CalmButtonGradientStartDark,
     primaryGradientEnd = CalmButtonGradientEndDark,
     onPrimaryGradient = CalmOnButtonGradient,
+    voiceGradientStart = CalmVoiceGradientStartDark,
+    voiceGradientEnd = CalmVoiceGradientEndDark,
 )
 
 internal val LightAppColors = AppColors(
@@ -138,6 +140,8 @@ internal val LightAppColors = AppColors(
     primaryGradientStart = CalmButtonGradientStartLight,
     primaryGradientEnd = CalmButtonGradientEndLight,
     onPrimaryGradient = CalmOnButtonGradient,
+    voiceGradientStart = CalmVoiceGradientStartLight,
+    voiceGradientEnd = CalmVoiceGradientEndLight,
 )
 
 @Composable
