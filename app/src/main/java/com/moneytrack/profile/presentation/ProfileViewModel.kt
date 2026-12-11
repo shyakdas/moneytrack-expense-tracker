@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
+@Suppress("TooManyFunctions")
 class ProfileViewModel @Inject constructor(
     observeProfileDisplayNameUseCase: ObserveProfileDisplayNameUseCase,
     private val saveProfileDisplayNameUseCase: SaveProfileDisplayNameUseCase,
