@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -73,7 +74,8 @@ class CurrencyScreenUiTest {
 
         composeRule.onNode(hasSetTextAction()).performTextInput("India")
 
-        composeRule.onNodeWithText("India").assertIsDisplayed()
+        // The search field now holds "India" too, so look for the list row only.
+        composeRule.onNode(hasText("India") and !hasSetTextAction()).assertIsDisplayed()
         assertEquals(0, composeRule.onAllNodesWithText("United Kingdom").fetchSemanticsNodes().size)
         assertEquals(0, composeRule.onAllNodesWithText("United States").fetchSemanticsNodes().size)
     }
@@ -98,7 +100,7 @@ class CurrencyScreenUiTest {
     }
 
     @Test
-    fun selectedCurrency_isShownOnceInTheList() {
+    fun selectedCurrency_isHighlightedAboveTheList() {
         composeRule.setContent {
             MoneyTrackTheme {
                 CurrencyScreen(
@@ -112,7 +114,9 @@ class CurrencyScreenUiTest {
             }
         }
 
-        assertEquals(1, composeRule.onAllNodesWithText("India").fetchSemanticsNodes().size)
+        composeRule.onNodeWithText("Your currency").assertIsDisplayed()
+        // Once in the highlighted card at the top, once as the selected row in the list.
+        assertEquals(2, composeRule.onAllNodesWithText("India").fetchSemanticsNodes().size)
     }
 
     private fun baseState(

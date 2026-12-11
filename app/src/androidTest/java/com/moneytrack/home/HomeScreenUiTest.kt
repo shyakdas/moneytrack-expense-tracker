@@ -78,7 +78,7 @@ class HomeScreenUiTest {
         setScreen(baseState(transactions = emptyList()))
 
         composeRule.onNodeWithText("No expenses yet").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Add an expense to see recent transactions.").assertIsDisplayed()
+        composeRule.onNodeWithText("Add an expense to see recent transactions.").performScrollTo().assertIsDisplayed()
         composeRule.onAllNodesWithText("See all").assertCountEquals(0)
     }
 
