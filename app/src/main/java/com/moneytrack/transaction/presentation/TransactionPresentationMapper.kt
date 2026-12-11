@@ -19,8 +19,19 @@ fun List<TransactionRecord>.toTransactionSections(
             sectionTitleFor(transaction.occurredAtEpochMillis)
         }
         .map { (title, items) ->
+            val dayTotal = items.expenseTotal()
             TransactionSectionUiState(
                 title = title,
+                relativeDay = when (title) {
+                    TODAY_LABEL -> RelativeDay.TODAY
+                    YESTERDAY_LABEL -> RelativeDay.YESTERDAY
+                    else -> RelativeDay.OTHER
+                },
+                totalText = if (dayTotal > 0.0) {
+                    currencyFormatter.format(value = dayTotal, currencyCode = currencyCode)
+                } else {
+                    null
+                },
                 items = items.map { transaction ->
                     transaction.toTransactionItemUiState(
                         currencyFormatter = currencyFormatter,

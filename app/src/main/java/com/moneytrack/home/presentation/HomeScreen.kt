@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -44,8 +45,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.moneytrack.common.ui.MainTabScaffold
@@ -137,103 +141,130 @@ private fun HomeContent(
 ) {
     var isPickerVisible by rememberSaveable { mutableStateOf(false) }
     val monthLabel = uiState.selectedMonth.label.ifBlank { uiState.selectedMonth.shortLabel }
+    val monthPickerDescription = stringResource(
+        AppR.string.a11y_month_picker,
+        "$monthLabel ${uiState.selectedMonth.year}",
+    )
 
-    Column(
+    val scrollState = rememberScrollState()
+    val density = LocalDensity.current
+    val collapseDistancePx = with(density) { HomeBrandBarCollapseDistance.toPx() }
+    val collapsedFraction by remember {
+        derivedStateOf { (scrollState.value / collapseDistancePx).coerceIn(0f, 1f) }
+    }
+    val monthPillLabel = "${uiState.selectedMonth.shortLabel.ifBlank { monthLabel }} ${uiState.selectedMonth.year}"
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(innerPadding)
-            .verticalScroll(rememberScrollState()),
+            .padding(innerPadding),
     ) {
-        HomeHeader(
-            uiState = uiState,
-            today = today,
-            trailing = {
-                SelectorPill(
-                    label = "${uiState.selectedMonth.shortLabel.ifBlank { monthLabel }} ${uiState.selectedMonth.year}",
-                    expanded = isPickerVisible,
-                    onClick = { isPickerVisible = true },
-                )
-            },
-        )
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .fillMaxSize()
+                .verticalScroll(scrollState),
         ) {
-            AnimatedContent(
-                targetState = uiState.hasBudget,
-                transitionSpec = {
-                    fadeIn(MotionTokens.standardTween()) togetherWith fadeOut(MotionTokens.standardTween())
-                },
-                label = "BudgetCard",
-            ) { hasBudget ->
-                if (hasBudget) {
-                    BudgetSummaryCard(
-                        uiState = uiState,
-                        monthLabel = monthLabel,
-                        onClick = onExpensesClick,
-                        onEditBudget = { onSetBudgetClick(uiState.budgetAmount) },
-                        modifier = Modifier.enterUp(0),
+            // The brand bar floats over the page, so the content starts below its full height.
+            Spacer(modifier = Modifier.height(HomeBrandBarExpandedHeight))
+            HomeHeader(
+                uiState = uiState,
+                today = today,
+                trailing = {},
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AnimatedContent(
+                    targetState = uiState.hasBudget,
+                    transitionSpec = {
+                        fadeIn(MotionTokens.standardTween()) togetherWith fadeOut(MotionTokens.standardTween())
+                    },
+                    label = "BudgetCard",
+                ) { hasBudget ->
+                    if (hasBudget) {
+                        BudgetSummaryCard(
+                            uiState = uiState,
+                            monthLabel = monthLabel,
+                            onClick = onExpensesClick,
+                            onEditBudget = { onSetBudgetClick(uiState.budgetAmount) },
+                            modifier = Modifier.enterUp(0),
+                        )
+                    } else {
+                        SetBudgetCard(
+                            monthLabel = monthLabel,
+                            onSetBudgetClick = { onSetBudgetClick(null) },
+                            modifier = Modifier.enterUp(0),
+                        )
+                    }
+                }
+                if (uiState.hasBudget || uiState.hasSpendFrequencyData) {
+                    WeekCard(points = uiState.spendFrequencyPoints, modifier = Modifier.enterUp(1))
+                }
+                SectionHeader(
+                    title = stringResource(AppR.string.home_recent),
+                    actionLabel = stringResource(AppR.string.home_see_all).takeIf { uiState.transactions.isNotEmpty() },
+                    onAction = onSeeAllTransactionsClick,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .enterUp(2),
+                )
+                if (uiState.transactions.isEmpty()) {
+                    EmptyState(
+                        icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                        title = stringResource(AppR.string.home_no_expenses_title),
+                        message = stringResource(AppR.string.home_empty_transactions_desc),
+                        modifier = Modifier.enterUp(3),
                     )
                 } else {
-                    SetBudgetCard(
-                        monthLabel = monthLabel,
-                        onSetBudgetClick = { onSetBudgetClick(null) },
-                        modifier = Modifier.enterUp(0),
-                    )
-                }
-            }
-            if (uiState.hasBudget || uiState.hasSpendFrequencyData) {
-                WeekCard(points = uiState.spendFrequencyPoints, modifier = Modifier.enterUp(1))
-            }
-            SectionHeader(
-                title = stringResource(AppR.string.home_recent),
-                actionLabel = if (uiState.transactions.isNotEmpty()) stringResource(AppR.string.home_see_all) else null,
-                onAction = onSeeAllTransactionsClick,
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .enterUp(2),
-            )
-            if (uiState.transactions.isEmpty()) {
-                EmptyState(
-                    icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                    title = stringResource(AppR.string.home_no_expenses_title),
-                    message = stringResource(AppR.string.home_empty_transactions_desc),
-                    modifier = Modifier.enterUp(3),
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    uiState.transactions.forEachIndexed { index, transaction ->
-                        key(transaction.id) {
-                            SwipeToDeleteRow(
-                                onDelete = { onDeleteTransaction(transaction.id) },
-                                modifier = Modifier.enterUp(index + 3),
-                            ) {
-                                TransactionCard(
-                                    icon = ImageVector.vectorResource(id = transaction.icon),
-                                    category = transaction.category,
-                                    title = transaction.title,
-                                    subtitle = transaction.subtitle,
-                                    amount = transaction.amount,
-                                    date = transaction.date,
-                                    time = transaction.time,
-                                    type = transaction.type,
-                                    modifier = Modifier.tactileClickable(
-                                        enabled = transaction.type == TransactionType.EXPENSE,
-                                        pressedScale = 0.98f,
-                                        shape = RoundedCornerShape(16.dp),
-                                        onClick = { onTransactionCardClick(transaction.id) },
-                                    ),
-                                )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        uiState.transactions.forEachIndexed { index, transaction ->
+                            key(transaction.id) {
+                                SwipeToDeleteRow(
+                                    onDelete = { onDeleteTransaction(transaction.id) },
+                                    modifier = Modifier.enterUp(index + 3),
+                                ) {
+                                    TransactionCard(
+                                        icon = ImageVector.vectorResource(id = transaction.icon),
+                                        category = transaction.category,
+                                        title = transaction.title,
+                                        subtitle = transaction.subtitle,
+                                        amount = transaction.amount,
+                                        date = transaction.date,
+                                        time = transaction.time,
+                                        type = transaction.type,
+                                        modifier = Modifier.tactileClickable(
+                                            enabled = transaction.type == TransactionType.EXPENSE,
+                                            pressedScale = 0.98f,
+                                            shape = RoundedCornerShape(16.dp),
+                                            onClick = { onTransactionCardClick(transaction.id) },
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
                 }
+                // Leaves room so the floating Add expense button never covers the last row.
+                Spacer(modifier = Modifier.height(96.dp))
             }
-            // Leaves room so the floating Add expense button never covers the last row.
-            Spacer(modifier = Modifier.height(72.dp))
         }
+        HomeBrandBar(
+            collapsedFraction = collapsedFraction,
+            greeting = remember(today) { greetingFor(today) },
+            trailing = {
+                SelectorPill(
+                    label = monthPillLabel,
+                    expanded = isPickerVisible,
+                    onClick = { isPickerVisible = true },
+                    modifier = Modifier.semantics {
+                        contentDescription = monthPickerDescription
+                    },
+                )
+            },
+        )
     }
 
     if (isPickerVisible) {
