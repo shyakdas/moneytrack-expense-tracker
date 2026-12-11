@@ -6,14 +6,17 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.moneytrack.home.presentation.HomeScreen
 import com.moneytrack.home.presentation.HomeMonthOption
-import com.moneytrack.home.presentation.HomeUiState
+import com.moneytrack.home.presentation.HomeScreen
 import com.moneytrack.home.presentation.HomeTransaction
+import com.moneytrack.home.presentation.HomeUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,291 +25,205 @@ import ui.theme.MoneyTrackTheme
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenUiTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun noSpendFrequencyData_showsEmptyMessageAndTabs() {
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = false,
-                        hasSpendFrequencyData = false,
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    private var seeAllClicks = 0
+    private var clickedTransactionId: Long? = null
+    private var budgetClicked = false
+    private var budgetClickAmount: Double? = null
+    private var selectedRange: String? = null
+    private var selectedMonth: HomeMonthOption? = null
+    private var selectedYear: Int? = null
 
-        composeRule.onNodeWithText("Add expenses to view spend frequency.").assertIsDisplayed()
-        composeRule.onNodeWithText("Today").assertIsDisplayed()
-        composeRule.onNodeWithText("Week").assertIsDisplayed()
+    @Test
+    fun withoutBudget_offersToSetOne() {
+        setScreen(baseState(hasBudget = false))
+
+        composeRule.onNodeWithText("Set a monthly budget").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Set budget").performScrollTo().performClick()
+
+        assertEquals(true, budgetClicked)
+        assertNull(budgetClickAmount)
     }
 
     @Test
-    fun noTransactions_showsRecentTransactionEmptyMessage() {
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasSpendFrequencyData = true,
-                        transactions = emptyList(),
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    fun withBudget_showsWhatIsLeftSpentAndBudget() {
+        setScreen(baseState(hasBudget = true, budgetAmount = 40_000.0, expensesAmount = 1_200.0))
 
+        composeRule.onNodeWithText("Left to spend in May").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Spent ₹1,200").assertIsDisplayed()
+        composeRule.onNodeWithText("Budget ₹40,000").assertIsDisplayed()
+        composeRule.onNodeWithText("Last 7 days").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun overBudget_saysSo() {
+        setScreen(baseState(hasBudget = true, budgetAmount = 1_000.0, expensesAmount = 1_200.0))
+
+        composeRule.onNodeWithText("Over budget in May").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun editBudget_passesTheCurrentBudget() {
+        setScreen(baseState(hasBudget = true, budgetAmount = 40_000.0, expensesAmount = 1_200.0))
+
+        composeRule.onNodeWithText("Edit").performScrollTo().performClick()
+
+        assertEquals(40_000.0, budgetClickAmount)
+    }
+
+    @Test
+    fun noTransactions_showsEmptyStateWithoutSeeAll() {
+        setScreen(baseState(transactions = emptyList()))
+
+        composeRule.onNodeWithText("No expenses yet").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Add an expense to see recent transactions.").assertIsDisplayed()
+        composeRule.onAllNodesWithText("See all").assertCountEquals(0)
     }
 
     @Test
-    fun withTransactions_showsTransactionRows() {
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasSpendFrequencyData = true,
-                        transactions = listOf(
-                            HomeTransaction(
-                                icon = com.moneytrack.designsystem.R.drawable.expense,
-                                title = "Shopping",
-                                subtitle = "Groceries",
-                                amount = "-$120",
-                                time = "10:00 AM",
-                                type = TransactionType.EXPENSE,
-                            ),
-                        ),
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    fun withTransactions_showsRowsAndSeeAllOpensActivity() {
+        setScreen(baseState(transactions = listOf(transaction())))
 
-        composeRule.onNodeWithText("Shopping").assertIsDisplayed()
-        composeRule.onNodeWithText("Groceries").assertIsDisplayed()
+        composeRule.onNodeWithText("Lunch").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("With Priya · 1:30 PM").assertIsDisplayed()
+        composeRule.onNodeWithText("See all").performScrollTo().performClick()
+
+        assertEquals(1, seeAllClicks)
     }
 
     @Test
-    fun transactionWithoutSubtitle_hidesSubtitleLine() {
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasSpendFrequencyData = true,
-                        transactions = listOf(
-                            HomeTransaction(
-                                icon = com.moneytrack.designsystem.R.drawable.expense,
-                                title = "Expense",
-                                subtitle = null,
-                                amount = "-₹120",
-                                time = "10:00 AM",
-                                type = TransactionType.EXPENSE,
-                            ),
-                        ),
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    fun transactionRow_clickOpensThatExpense() {
+        setScreen(baseState(transactions = listOf(transaction())))
 
-        composeRule.onNodeWithText("Expense").assertIsDisplayed()
-        composeRule.onAllNodesWithText("No note added").assertCountEquals(0)
+        composeRule.onNodeWithText("Lunch").performScrollTo().performClick()
+
+        assertEquals(42L, clickedTransactionId)
     }
 
     @Test
-    fun inrAmounts_areDisplayedInHomeSummary() {
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasBudget = true,
-                        hasSpendFrequencyData = true,
-                        accountBalanceText = "₹2,50,000",
-                        budgetText = "₹1,00,000",
-                        expensesText = "₹12,500",
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    fun budgetStillLoading_showsNoBudgetCard() {
+        setScreen(baseState(hasBudget = false), isBudgetLoaded = false)
 
-        composeRule.onNodeWithText("₹2,50,000").assertIsDisplayed()
-        composeRule.onNodeWithText("₹1,00,000").assertIsDisplayed()
-        composeRule.onNodeWithText("₹12,500").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Set a monthly budget").assertCountEquals(0)
     }
 
     @Test
-    fun seeAll_clickTriggersNavigationCallback() {
-        var clickedCount = 0
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasSpendFrequencyData = true,
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = { clickedCount++ },
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    fun home_alwaysShowsTheLastSevenDays() {
+        setScreen(baseState(selectedRange = "Today"))
 
-        composeRule.onNodeWithText("See All").performClick()
+        composeRule.waitForIdle()
 
-        assertEquals(1, clickedCount)
+        assertEquals("Week", selectedRange)
     }
 
     @Test
-    fun budgetLoading_doesNotShowSetBudgetNowCta() {
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(hasExpenses = false),
-                    isBudgetLoaded = false,
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onSetBudgetClick = {},
-                )
-            }
-        }
+    fun monthPicker_selectsMonthAndCloses() {
+        setScreen(baseState())
 
-        composeRule.onAllNodesWithText("Set budget now").assertCountEquals(0)
-    }
-
-    @Test
-    fun monthSelector_selectsMonthAndClosesMenu() {
-        var selectedMonth: HomeMonthOption? = null
-        composeRule.setContent {
-            MoneyTrackTheme {
-                HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasBudget = true,
-                        hasSpendFrequencyData = true,
-                    ),
-                    onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onMonthSelected = { month -> selectedMonth = month },
-                    onSetBudgetClick = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithText("May").performClick()
-        composeRule.onNodeWithText("March").assertIsDisplayed()
-        composeRule.onNodeWithText("March").performClick()
+        composeRule.onNodeWithContentDescription("Showing May 2026", substring = true).performClick()
+        composeRule.onNodeWithText("Choose month").assertIsDisplayed()
+        composeRule.onNodeWithText("Mar").performClick()
 
         assertEquals("March", selectedMonth?.label)
-        composeRule.onAllNodesWithText("March").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Choose month").assertCountEquals(0)
     }
 
     @Test
-    fun yearSelector_selectsYearAndClosesMenu() {
-        var selectedYear: Int? = null
+    fun monthPicker_selectsYear() {
+        setScreen(baseState())
+
+        composeRule.onNodeWithContentDescription("Showing May 2026", substring = true).performClick()
+        composeRule.onNodeWithText("2027").performClick()
+
+        assertEquals(2027, selectedYear)
+    }
+
+    private fun setScreen(
+        uiState: HomeUiState,
+        isBudgetLoaded: Boolean = true,
+    ) {
         composeRule.setContent {
             MoneyTrackTheme {
                 HomeScreen(
-                    uiState = baseState(
-                        hasExpenses = true,
-                        hasBudget = true,
-                        hasSpendFrequencyData = true,
-                    ),
+                    uiState = uiState,
+                    isBudgetLoaded = isBudgetLoaded,
                     onBottomRouteSelected = {},
-                    onSeeAllTransactionsClick = {},
-                    onTimeRangeSelected = {},
-                    onYearSelected = { year -> selectedYear = year },
-                    onSetBudgetClick = {},
+                    onSeeAllTransactionsClick = { seeAllClicks++ },
+                    onExpensesClick = {},
+                    onTransactionCardClick = { clickedTransactionId = it },
+                    onDeleteTransaction = {},
+                    onTimeRangeSelected = { selectedRange = it },
+                    onMonthSelected = { selectedMonth = it },
+                    onYearSelected = { selectedYear = it },
+                    onSetBudgetClick = {
+                        budgetClicked = true
+                        budgetClickAmount = it
+                    },
                 )
             }
         }
-
-        composeRule.onNodeWithText("2026").performClick()
-        composeRule.onNodeWithText("2031").assertIsDisplayed()
-        composeRule.onNodeWithText("2031").performClick()
-
-        assertEquals(2031, selectedYear)
-        composeRule.onAllNodesWithText("2031").assertCountEquals(0)
     }
 
+    private fun transaction() =
+        HomeTransaction(
+            id = 42L,
+            icon = com.moneytrack.designsystem.R.drawable.expense,
+            category = "Food",
+            title = "Lunch",
+            subtitle = "With Priya",
+            amount = "-₹250",
+            date = "",
+            time = "1:30 PM",
+            type = TransactionType.EXPENSE,
+        )
+
     private fun baseState(
-        hasExpenses: Boolean,
         hasBudget: Boolean = false,
-        hasSpendFrequencyData: Boolean = false,
-        accountBalanceText: String = "$0",
-        budgetText: String? = null,
-        expensesText: String = "$0",
+        budgetAmount: Double? = null,
+        expensesAmount: Double = 0.0,
+        selectedRange: String = "Week",
         transactions: List<HomeTransaction> = emptyList(),
     ): HomeUiState {
+        val months =
+            MONTHS.mapIndexed { index, name ->
+                HomeMonthOption(monthIndex = index, year = 2026, label = name, shortLabel = name.take(3))
+            }
         return HomeUiState(
-            accountBalanceText = accountBalanceText,
+            accountBalanceText = "₹38,800",
             hasBudget = hasBudget,
-            budgetAmount = null,
-            budgetText = budgetText,
-            hasExpenses = hasExpenses,
-            expensesText = expensesText,
-            spendFrequencyPoints = if (hasSpendFrequencyData) listOf(12f, 24f, 18f, 36f) else emptyList(),
-            hasSpendFrequencyData = hasSpendFrequencyData,
+            budgetAmount = budgetAmount,
+            budgetText = budgetAmount?.let { if (it >= 40_000.0) "₹40,000" else "₹1,000" },
+            hasExpenses = expensesAmount > 0.0,
+            expensesAmount = expensesAmount,
+            expensesText = "₹1,200",
+            spendFrequencyPoints = listOf(120f, 280f, 60f, 360f, 240f, 40f, 180f),
+            hasSpendFrequencyData = expensesAmount > 0.0,
             transactions = transactions,
             selectedBottomRoute = "home",
-            selectedRange = "Today",
-            selectedMonth = HomeMonthOption(
-                monthIndex = 4,
-                year = 2026,
-                label = "May",
-                shortLabel = "May",
-            ),
-            monthOptions = testMonthOptions(),
+            selectedRange = selectedRange,
+            selectedMonth = months[4],
+            monthOptions = months,
             yearOptions = (2026..2031).toList(),
         )
     }
 
-    private fun testMonthOptions(): List<HomeMonthOption> {
-        return listOf(
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ).mapIndexed { index, label ->
-            HomeMonthOption(
-                monthIndex = index,
-                year = 2026,
-                label = label,
-                shortLabel = label.take(3),
+    private companion object {
+        val MONTHS =
+            listOf(
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December",
             )
-        }
     }
 }
