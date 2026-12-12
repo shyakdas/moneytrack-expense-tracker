@@ -270,7 +270,7 @@ private fun AllCategoriesTile(
             text = "${stringResource(id = R.string.category_picker_all)} · $count",
             style = AppTheme.typography.labelMedium,
             color = colors.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             minLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
