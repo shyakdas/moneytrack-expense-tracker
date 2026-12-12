@@ -1,15 +1,24 @@
 # Copyright (c) 2026 shyakdas
 # Starts MoneyTrack from a clean install and walks through first-run screens to Home.
+# The emulator in CI is slow to cold start, so every step waits for its screen first.
 appId: com.moneytrack.dev
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "Next|Next page|Get started|Finish onboarding"
+    timeout: 45000
 - repeat:
     while:
-      visible: "Next"
+      visible: "Next|Next page"
     commands:
-      - tapOn: "Next"
-- tapOn: "Get started"
+      - tapOn: "Next|Next page"
+      - waitForAnimationToEnd:
+          timeout: 3000
+- tapOn: "Get started|Finish onboarding"
+- extendedWaitUntil:
+    visible: "Skip for now|Add expense"
+    timeout: 20000
 - runFlow:
     when:
       visible: "Skip for now"
@@ -17,4 +26,4 @@ appId: com.moneytrack.dev
       - tapOn: "Skip for now"
 - extendedWaitUntil:
     visible: "Add expense"
-    timeout: 15000
+    timeout: 20000
