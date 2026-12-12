@@ -1,6 +1,6 @@
 # Copyright (c) 2026 shyakdas
 # Runs only after the workflow switches the app to Hindi (adb set-app-locales). The tabs speak Hindi.
-appId: com.moneytrack.dev
+appId: io.github.shyakdas.moneytrack.dev
 tags:
   - hindi
 ---

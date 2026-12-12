@@ -19,7 +19,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.moneytrack"
+        applicationId = "io.github.shyakdas.moneytrack"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

@@ -5,7 +5,7 @@
 # so the job log alone says why.
 set -uo pipefail
 
-APP_ID=com.moneytrack.dev
+APP_ID=io.github.shyakdas.moneytrack.dev
 
 # A slow CI emulator sometimes shows "Pixel Launcher isn't responding" over the app, which blocks
 # every flow after it. Ask Android not to show those dialogs during the run.
