@@ -51,5 +51,6 @@ jobs:
       gradle-task: ":app:bundleProdRelease -x test"
       bundle-path: app/build/outputs/bundle/prodRelease/app-prod-release.aab
       mapping-path: app/build/outputs/mapping/prodRelease/mapping.txt
-      bump-command: sed -i -E "s/^( *MARKETING_VERSION: ).*/\1\"$VERSION\"/" iosApp/project.yml
+      bump-command: |
+        sed -i -E "s/^( *MARKETING_VERSION: ).*/\1\"$VERSION\"/" iosApp/project.yml
     secrets: inherit
