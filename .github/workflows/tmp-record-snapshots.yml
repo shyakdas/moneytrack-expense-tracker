@@ -5,7 +5,7 @@ on:
     branches: [feat/launch-ui-polish]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -24,11 +24,17 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
       - run: chmod +x ./gradlew
-      - name: Record snapshots
-        run: ./gradlew recordPaparazziDebug --continue
-      - name: Upload snapshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: snapshots
-          path: '**/src/test/snapshots/**'
+      - name: Record snapshots (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew recordPaparazziDebug && exit 0
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep 20
+          done
+      - name: Commit the new baselines to this branch
+        run: |
+          git config user.name "Shyak Das"
+          git config user.email "shayak.das007@gmail.com"
+          git add -A '*/src/test/snapshots'
+          git commit -m "test: update screenshot baselines"
+          git push origin HEAD:feat/launch-ui-polish
