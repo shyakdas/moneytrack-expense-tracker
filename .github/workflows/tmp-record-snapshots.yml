@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "Shyak Das"
           git config user.email "shayak.das007@gmail.com"
-          git add -A '*/src/test/snapshots'
+          git add -A app/src/test/snapshots designsystem/src/test/snapshots
           git commit -m "test: update screenshot baselines"
           git push origin HEAD:feat/launch-ui-polish
