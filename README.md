@@ -210,6 +210,16 @@ Workflows:
 - `.github/workflows/nightly.yml`
 - `.github/workflows/build-apk-main.yml`
 - `.github/workflows/pr-rules.yml`
+- `.github/workflows/regression.yml`
+- `.github/workflows/cut-release.yml`
+- `.github/workflows/play-release.yml`
+
+## Releasing
+
+Releases are cut from `main` with **Actions > Cut Release**: it makes the `release/x.y` branch,
+drafts the Play "What's new" text, opens the release PR and runs the regression suite. After you
+approve the ship job it tags `vX.Y.Z` and **Play Release** uploads the signed prod bundle to the
+closed testing track. See [docs/releasing.md](docs/releasing.md).
 
 ## Contributing
 

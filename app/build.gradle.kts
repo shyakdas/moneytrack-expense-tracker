@@ -22,8 +22,9 @@ android {
         applicationId = "io.github.shyakdas.moneytrack"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // Play Release passes -PversionCode / -PversionName; local builds stay 1 / 1.0.
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
