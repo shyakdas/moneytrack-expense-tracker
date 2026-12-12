@@ -80,7 +80,7 @@ data class NotificationPermissionUiState(
 )
 
 private const val WHILE_SUBSCRIBED_TIMEOUT_MS = 5_000L
-private const val DEFAULT_NOTIFICATIONS_PER_DAY = 3
+private const val DEFAULT_NOTIFICATIONS_PER_DAY = 5
 
 private fun defaultReminderMessage(
     currencyCode: String,

@@ -33,13 +33,14 @@ internal object ReminderSchedule {
     fun timesFor(notificationsPerDay: Int): List<ReminderTime> =
         when (normalize(notificationsPerDay)) {
             ONE_NOTIFICATION_PER_DAY -> onePerDay
-            FIVE_NOTIFICATIONS_PER_DAY -> fivePerDay
-            else -> threePerDay
+            THREE_NOTIFICATIONS_PER_DAY -> threePerDay
+            else -> fivePerDay
         }
 
     fun allSupportedTimes(): List<ReminderTime> = fivePerDay
 
-    const val DEFAULT_NOTIFICATIONS_PER_DAY = THREE_NOTIFICATIONS_PER_DAY
+    /** Five a day for anyone who hasn't picked a number; a number someone saved stays as it is. */
+    const val DEFAULT_NOTIFICATIONS_PER_DAY = FIVE_NOTIFICATIONS_PER_DAY
 }
 
 internal data class ReminderTime(
