@@ -1,7 +1,7 @@
 # Copyright (c) 2026 shyakdas
 # Starts MoneyTrack from a clean install and walks through first-run screens to Home.
 # The emulator in CI is slow to cold start, so every step waits for its screen first.
-appId: io.github.shyakdas.moneytrack.dev
+appId: com.moneytrack.dev
 ---
 - launchApp:
     clearState: true

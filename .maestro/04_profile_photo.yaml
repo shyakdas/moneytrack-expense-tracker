@@ -1,6 +1,6 @@
 # Copyright (c) 2026 shyakdas
 # Profile photo options are reachable by their screen-reader label and close cleanly.
-appId: io.github.shyakdas.moneytrack.dev
+appId: com.moneytrack.dev
 ---
 - runFlow: subflows/start_fresh.yaml
 - tapOn: "Profile"
