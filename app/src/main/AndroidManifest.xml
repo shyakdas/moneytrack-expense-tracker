@@ -83,6 +83,23 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- Off until the user turns on payment alerts, so Android doesn't hand it notifications before then. -->
+        <service
+            android:name=".insights.payments.PaymentAlertListenerService"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/settings_payment_alerts"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".insights.monthly.MonthEndReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <receiver
             android:name=".reminder.notification.ReminderBootReceiver"
             android:enabled="true"

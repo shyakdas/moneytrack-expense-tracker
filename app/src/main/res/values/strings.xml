@@ -318,4 +318,110 @@
     <string name="export_pdf_page">Page %1$d</string>
     <string name="export_pdf_empty">No transactions in this period.</string>
     <string name="export_pdf_no_spending">No spending in this period.</string>
+
+    <!-- Monthly statements -->
+    <string name="statement_title">Statement for %1$s</string>
+    <string name="statement_pdf_vs_last_month">Vs last month</string>
+    <string name="statement_pdf_budget_used">Budget used</string>
+    <string name="statement_pdf_by_day">Spending by day</string>
+    <string name="statement_pdf_where_to_save">Where you could save</string>
+    <string name="statement_change_more">%1$d%% more</string>
+    <string name="statement_change_less">%1$d%% less</string>
+    <string name="statement_change_same">Same as last month</string>
+    <string name="statement_not_available">Not available</string>
+    <string name="statement_no_budget">No budget</string>
+    <string name="statement_percent">%1$d%%</string>
+    <string name="statement_hint_category_grew">You spent %1$s on %2$s, up from %3$s the month before.</string>
+    <plurals name="statement_hint_small_spends">
+        <item quantity="one">%1$d purchase of %2$s or less added up to %3$s, %4$d%% of your spending.</item>
+        <item quantity="other">%1$d purchases of %2$s or less added up to %3$s, %4$d%% of your spending.</item>
+    </plurals>
+    <string name="statement_hint_biggest">Your biggest expense was %1$s at %2$s on %3$s.</string>
+    <string name="statement_hint_over_budget">You went over your budget by %1$s.</string>
+    <string name="statement_hint_under_budget">You stayed %1$s under your budget.</string>
+    <string name="summary_notification_title">Your %1$s summary is ready</string>
+    <string name="summary_notification_body">You spent %1$s in %2$s. Your statement and tips on where to save are in Profile.</string>
+
+    <!-- Budget warnings -->
+    <string name="budget_warning_over_title">You\'re over budget</string>
+    <string name="budget_warning_over_body">Your %1$s spending is %2$s over budget.</string>
+    <string name="budget_warning_nearly_title">Most of your budget is used</string>
+    <plurals name="budget_warning_nearly_body">
+        <item quantity="one">You\'ve used %1$d%% of your %2$s budget with %3$d day to go.</item>
+        <item quantity="other">You\'ve used %1$d%% of your %2$s budget with %3$d days to go.</item>
+    </plurals>
+    <string name="budget_warning_pace_title">Spending is ahead of your budget</string>
+    <string name="budget_warning_pace_body">At this pace you\'ll spend about %1$s in %2$s, more than your %3$s budget.</string>
+    <string name="budget_warning_category_title">%1$s is higher than usual</string>
+    <string name="budget_warning_category_body">You\'ve spent %1$s on %2$s this month. It\'s usually about %3$s.</string>
+
+    <!-- Notification channels -->
+    <string name="channel_budget_alerts">Budget warnings</string>
+    <string name="channel_budget_alerts_desc">Tells you when your spending gets close to or goes over your budget.</string>
+    <string name="channel_monthly_summary">Monthly summary</string>
+    <string name="channel_monthly_summary_desc">Tells you when last month\'s statement is ready.</string>
+    <string name="channel_payment_drafts">Payments to review</string>
+    <string name="channel_payment_drafts_desc">Tells you when a payment alert was turned into a draft expense.</string>
+
+    <!-- Statements screen -->
+    <string name="statements_title">Monthly statements</string>
+    <string name="statements_empty_title">No statements yet</string>
+    <string name="statements_empty_message">Your first statement appears here on the 1st of next month, once you\'ve logged some spending.</string>
+    <string name="statements_tips_label">Your %1$s</string>
+    <string name="statements_all_label">All statements</string>
+    <string name="statement_share">Share</string>
+    <string name="statement_save_copy">Save a copy</string>
+    <string name="statement_saved">Statement saved</string>
+    <string name="statement_save_failed">The statement couldn\'t be saved. Please try again.</string>
+    <string name="statement_open_failed">This statement couldn\'t be opened.</string>
+    <string name="statement_page">Page %1$d of the statement</string>
+    <string name="profile_action_statements">Monthly statements</string>
+    <string name="profile_action_statements_desc">A PDF for each month, with tips on where to save</string>
+
+    <!-- Smart features and privacy settings -->
+    <string name="settings_section_smart">Smart features</string>
+    <string name="settings_budget_warnings">Budget warnings</string>
+    <string name="settings_budget_warnings_desc">A heads-up before you go over budget</string>
+    <string name="settings_monthly_summary">Monthly summary</string>
+    <string name="settings_monthly_summary_desc">A note on the 1st when last month\'s statement is ready</string>
+    <string name="settings_payment_alerts">Payment alerts</string>
+    <string name="settings_payment_alerts_desc">Turn UPI and card alerts into draft expenses</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_usage_data">Share usage statistics</string>
+    <string name="settings_usage_data_desc">Anonymous app usage, to see what to improve. Never your expenses.</string>
+    <string name="settings_crash_reports">Crash reports</string>
+    <string name="settings_crash_reports_desc">Send a report when the app crashes, so it can be fixed. Never your expenses.</string>
+
+    <!-- Payment alerts -->
+    <string name="payment_alerts_intro">When you pay with UPI or a card, your bank or payments app sends a notification. MoneyTrack can read those payment notifications and turn each one into a draft expense, so you only tap Add.</string>
+    <string name="payment_alerts_switch">Turn payment alerts into drafts</string>
+    <string name="payment_alerts_access">Notification access</string>
+    <string name="payment_alerts_access_allowed">Allowed</string>
+    <string name="payment_alerts_access_needed">Not allowed</string>
+    <string name="payment_alerts_allow_button">Allow notification access</string>
+    <string name="payment_alerts_privacy_title">What MoneyTrack reads</string>
+    <string name="payment_alerts_privacy_body">Only notifications from Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon, your bank\'s app and your SMS app. MoneyTrack keeps just the amount, who you paid and how, as a draft on this phone. Everything else, including one-time codes and personal messages, is ignored and never saved or sent anywhere. You can turn this off at any time.</string>
+    <string name="payment_draft_notification_title">Payment to review</string>
+    <string name="payment_draft_notification_body_to">%1$s to %2$s. Open MoneyTrack to add it as an expense.</string>
+    <string name="payment_draft_notification_body">A payment of %1$s. Open MoneyTrack to add it as an expense.</string>
+
+    <!-- Home smart cards -->
+    <string name="home_summary_title">Your %1$s summary</string>
+    <string name="home_summary_spent">You spent %1$s · %2$s</string>
+    <string name="home_summary_open">See statement</string>
+    <string name="home_drafts_title">Payments to review</string>
+    <string name="home_draft_unknown_payee">Payment</string>
+    <string name="home_draft_add">Add</string>
+    <string name="home_draft_dismiss">Dismiss</string>
+    <string name="home_insight_dismiss">Dismiss</string>
+    <string name="expense_scan_receipt">Scan a receipt</string>
+    <string name="expense_scan_receipt_desc">Fills in the amount, shop and date for you</string>
+    <string name="receipt_scan_no_total">I couldn\'t find the total on this receipt. Please type the amount.</string>
+    <string name="receipt_scan_failed">Couldn\'t read this receipt. Please try again.</string>
+    <string name="receipt_scan_unavailable">Receipt scanning isn\'t available on this phone yet.</string>
+    <string name="privacy_crash_title">Crash reports</string>
+    <string name="privacy_crash_body">If the app crashes, MoneyTrack sends a crash report through Google Firebase Crashlytics so the problem can be fixed. It holds the error, the app version and basic device details, linked to a random installation ID. It never includes your amounts, notes, receipts or names.\n\nYou can turn off usage statistics and crash reports at any time in Settings, under Privacy.</string>
+    <string name="privacy_smart_title">Receipts, payment alerts and statements</string>
+    <string name="privacy_smart_body">Receipt scan: Google\'s document scanner takes the photo, and the text on it is read on your phone. The photo is saved with the expense in private app storage.\n\nPayment alerts: only if you turn this on and allow notification access, MoneyTrack reads notifications from payment and bank apps and your SMS app, keeps the amount, who you paid and how as a draft on this phone, and ignores everything else.\n\nMonthly statements: PDFs are made on your phone at the start of each month and stay in private app storage until you share them or use Clear all data.</string>
 </resources>

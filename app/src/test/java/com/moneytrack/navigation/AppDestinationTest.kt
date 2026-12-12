@@ -23,5 +23,8 @@ class AppDestinationTest {
         assertEquals("export_data", AppDestination.ExportData.route)
         assertEquals("security_pin_setup", AppDestination.SecurityPinSetup.route)
         assertEquals("expense", AppDestination.Expense.route)
+        assertEquals("statements", AppDestination.Statements.route)
+        assertEquals("statement", AppDestination.StatementViewer.route)
+        assertEquals("payment_alerts", AppDestination.PaymentAlerts.route)
     }
 }

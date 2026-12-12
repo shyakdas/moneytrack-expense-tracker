@@ -18,7 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Insights
@@ -56,6 +58,8 @@ private val sections = listOf(
     PolicySection(R.string.privacy_local_title, R.string.privacy_local_body, Icons.Outlined.PhoneAndroid),
     PolicySection(R.string.privacy_permissions_title, R.string.privacy_permissions_body, Icons.Outlined.VerifiedUser),
     PolicySection(R.string.privacy_collection_title, R.string.privacy_collection_body, Icons.Outlined.Insights),
+    PolicySection(R.string.privacy_crash_title, R.string.privacy_crash_body, Icons.Outlined.BugReport),
+    PolicySection(R.string.privacy_smart_title, R.string.privacy_smart_body, Icons.Outlined.AutoAwesome),
     PolicySection(R.string.privacy_export_title, R.string.privacy_export_body, Icons.Outlined.FileUpload),
     PolicySection(R.string.privacy_retention_title, R.string.privacy_retention_body, Icons.Outlined.Delete),
     PolicySection(R.string.privacy_security_title, R.string.privacy_security_body, Icons.Outlined.Lock),

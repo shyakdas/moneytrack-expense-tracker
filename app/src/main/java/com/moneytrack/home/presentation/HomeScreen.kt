@@ -105,6 +105,7 @@ fun HomeScreen(
     onSetBudgetClick: (Double?) -> Unit,
     onAddExpenseClick: () -> Unit = {},
     onVoiceAddClick: (() -> Unit)? = null,
+    insightCards: @Composable () -> Unit = {},
     today: Calendar = remember { Calendar.getInstance() },
 ) {
     // The redesigned Home always shows the last 7 days, so make sure the week range is active.
@@ -128,6 +129,7 @@ fun HomeScreen(
                 onMonthSelected = onMonthSelected,
                 onYearSelected = onYearSelected,
                 onSetBudgetClick = onSetBudgetClick,
+                insightCards = insightCards,
                 today = today,
             )
         }
@@ -145,6 +147,7 @@ private fun HomeContent(
     onMonthSelected: (HomeMonthOption) -> Unit,
     onYearSelected: (Int) -> Unit,
     onSetBudgetClick: (Double?) -> Unit,
+    insightCards: @Composable () -> Unit,
     today: Calendar,
 ) {
     var isPickerVisible by rememberSaveable { mutableStateOf(false) }
@@ -222,6 +225,7 @@ private fun HomeContent(
                         modifier = Modifier.enterUp(1),
                     )
                 }
+                insightCards()
                 SectionHeader(
                     title = stringResource(AppR.string.home_recent),
                     actionLabel = stringResource(AppR.string.home_see_all).takeIf { uiState.transactions.isNotEmpty() },

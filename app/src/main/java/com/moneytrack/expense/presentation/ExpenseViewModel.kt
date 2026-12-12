@@ -14,7 +14,9 @@ import com.moneytrack.expense.domain.usecase.AddCategoryUseCase
 import com.moneytrack.expense.domain.usecase.EnsureDefaultCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.ObserveCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.SubmitExpenseUseCase
+import com.moneytrack.insights.data.PaymentDraftRepository
 import com.moneytrack.locale.CurrencyFormatter
+import com.moneytrack.receipt.ReceiptScan
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.model.TransactionRecordType
@@ -42,6 +44,7 @@ class ExpenseViewModel @Inject constructor(
     observeAppCurrencyCodeUseCase: ObserveAppCurrencyCodeUseCase,
     private val currencyFormatter: CurrencyFormatter,
     private val transactionRepository: TransactionRepository,
+    private val paymentDraftRepository: PaymentDraftRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -187,6 +190,46 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
+    /** Fills the form from a payment alert the user chose to add. The draft is removed once the expense is saved. */
+    fun initializeFromDraft(draftId: String?) {
+        if (draftId == null || _uiState.value.draftId == draftId) return
+        viewModelScope.launch {
+            val draft = paymentDraftRepository.get(draftId) ?: return@launch
+            onAmountChanged(draft.amount.roundToLong().toString())
+            _uiState.update { state ->
+                state.copy(
+                    draftId = draft.id,
+                    description = draft.merchant.orEmpty().take(VOICE_NOTE_MAX_LENGTH),
+                    paymentMethod = draft.paymentMethod ?: state.paymentMethod,
+                    occurredAtEpochMillis = draft.postedAtEpochMillis,
+                )
+            }
+        }
+    }
+
+    /**
+     * Fills the form from a scanned receipt and attaches its photo. The total, shop name and date are filled only
+     * when the receipt showed them, and a note already typed is kept.
+     */
+    fun onReceiptScanned(
+        scan: ReceiptScan,
+        imageUriString: String,
+        imageName: String,
+    ) {
+        scan.amount?.let { amount -> onAmountChanged(amount.roundToLong().toString()) }
+        _uiState.update { state ->
+            state.copy(
+                description = state.description.ifBlank { scan.merchant.orEmpty().take(VOICE_NOTE_MAX_LENGTH) },
+                occurredAtEpochMillis = scan.occurredAtEpochMillis ?: state.occurredAtEpochMillis,
+                attachment = ExpenseAttachmentUiState(
+                    uriString = imageUriString,
+                    name = imageName,
+                    type = ExpenseAttachmentType.IMAGE,
+                ),
+            )
+        }
+    }
+
     fun initializeEdit(expenseId: Long?) {
         if (expenseId == null) return
 
@@ -301,8 +344,10 @@ class ExpenseViewModel @Inject constructor(
 
         val request = _uiState.value.toSubmitExpenseRequest() ?: return
 
+        val draftId = _uiState.value.draftId
         viewModelScope.launch {
             val result = submitExpenseUseCase(request)
+            draftId?.let { paymentDraftRepository.remove(it) }
             _events.send(ExpenseEvent.Saved(result))
         }
     }
@@ -354,6 +399,8 @@ data class ExpenseUiState(
     val paymentMethod: PaymentMethod? = null,
     /** Category names from recent expenses, most used first, so the quick picks show what's actually used. */
     val recentCategoryNames: List<String> = emptyList(),
+    /** The payment alert this expense came from, removed from the review list once saved. */
+    val draftId: String? = null,
 )
 
 private const val DEFAULT_AMOUNT_VALUE = 0.0
