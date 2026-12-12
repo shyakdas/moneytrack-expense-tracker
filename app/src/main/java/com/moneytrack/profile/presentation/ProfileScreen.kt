@@ -12,10 +12,13 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,13 +38,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +59,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
 import com.moneytrack.common.ui.MainTabScaffold
+import com.moneytrack.common.ui.TabTopBar
+import com.moneytrack.common.ui.TabTopBarCollapseDistance
+import com.moneytrack.common.ui.topBarCollapsedFraction
 import com.moneytrack.home.presentation.ROUTE_HOME
 import com.moneytrack.home.presentation.ROUTE_PROFILE
 import com.moneytrack.home.presentation.ROUTE_TRANSACTION
@@ -233,79 +243,97 @@ private fun ProfileContent(
     innerPadding: PaddingValues,
     actionCallbacks: ProfileActionCallbacks,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        PageHeader(title = stringResource(R.string.nav_profile), horizontalPadding = 0.dp)
-        ProfileIdentityCard(
-            name = name,
-            photo = photo,
-            isPhotoSaving = isPhotoSaving,
-            onPhotoClick = actionCallbacks.onPhotoClick,
-            onEditClick = actionCallbacks.onEditClick,
-            modifier = Modifier.enterUp(0),
-        )
-        SectionLabel(text = stringResource(R.string.profile_section_app), modifier = Modifier.enterUp(1))
-        CalmCard(modifier = Modifier.enterUp(2)) {
-            CalmListRow(
-                title = stringResource(R.string.profile_action_settings),
-                subtitle = stringResource(R.string.profile_action_settings_desc),
-                icon = Icons.Outlined.Settings,
-                onClick = actionCallbacks.onSettingsClick,
-            )
-            CalmDivider(inset = 68.dp)
-            CalmListRow(
-                title = stringResource(R.string.profile_action_export),
-                subtitle = stringResource(R.string.profile_action_export_desc),
-                icon = Icons.Outlined.FileDownload,
-                onClick = actionCallbacks.onExportClick,
-            )
-        }
-        SectionLabel(text = stringResource(R.string.profile_section_data), modifier = Modifier.enterUp(3))
-        CalmCard(modifier = Modifier.enterUp(4)) {
-            CalmListRow(
-                title = stringResource(R.string.profile_action_logout),
-                subtitle = stringResource(R.string.profile_action_clear_desc),
-                icon = Icons.Outlined.DeleteOutline,
-                tone = TileTone.Expense,
-                titleColor = AppTheme.colors.error,
-                onClick = actionCallbacks.onClearDataClick,
-            )
-        }
-        Row(
+    val scrollState = rememberScrollState()
+    val collapseDistancePx = with(LocalDensity.current) { TabTopBarCollapseDistance.toPx() }
+    val topBarFraction by remember(scrollState, collapseDistancePx) {
+        derivedStateOf { scrollState.topBarCollapsedFraction(collapseDistancePx) }
+    }
+    val layoutDirection = LocalLayoutDirection.current
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            // The page runs up under the status bar, behind the see-through top bar.
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .enterUp(5),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier
-                    .background(AppTheme.colors.successContainer, CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = AppTheme.colors.success,
-                    modifier = Modifier.size(14.dp),
+                .fillMaxSize()
+                .padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = innerPadding.calculateBottomPadding(),
                 )
-                Text(
-                    text = stringResource(R.string.profile_privacy_note),
-                    style = AppTheme.typography.labelMedium,
-                    color = AppTheme.colors.success,
+                .verticalScroll(scrollState)
+                .padding(top = innerPadding.calculateTopPadding())
+                .padding(horizontal = ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PageHeader(title = stringResource(R.string.nav_profile), horizontalPadding = 0.dp)
+            ProfileIdentityCard(
+                name = name,
+                photo = photo,
+                isPhotoSaving = isPhotoSaving,
+                onPhotoClick = actionCallbacks.onPhotoClick,
+                onEditClick = actionCallbacks.onEditClick,
+                modifier = Modifier.enterUp(0),
+            )
+            SectionLabel(text = stringResource(R.string.profile_section_app), modifier = Modifier.enterUp(1))
+            CalmCard(modifier = Modifier.enterUp(2)) {
+                CalmListRow(
+                    title = stringResource(R.string.profile_action_settings),
+                    subtitle = stringResource(R.string.profile_action_settings_desc),
+                    icon = Icons.Outlined.Settings,
+                    onClick = actionCallbacks.onSettingsClick,
+                )
+                CalmDivider(inset = 68.dp)
+                CalmListRow(
+                    title = stringResource(R.string.profile_action_export),
+                    subtitle = stringResource(R.string.profile_action_export_desc),
+                    icon = Icons.Outlined.FileDownload,
+                    onClick = actionCallbacks.onExportClick,
                 )
             }
+            SectionLabel(text = stringResource(R.string.profile_section_data), modifier = Modifier.enterUp(3))
+            CalmCard(modifier = Modifier.enterUp(4)) {
+                CalmListRow(
+                    title = stringResource(R.string.profile_action_logout),
+                    subtitle = stringResource(R.string.profile_action_clear_desc),
+                    icon = Icons.Outlined.DeleteOutline,
+                    tone = TileTone.Expense,
+                    titleColor = AppTheme.colors.error,
+                    onClick = actionCallbacks.onClearDataClick,
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .enterUp(5),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .background(AppTheme.colors.successContainer, CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = null,
+                        tint = AppTheme.colors.success,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.profile_privacy_note),
+                        style = AppTheme.typography.labelMedium,
+                        color = AppTheme.colors.success,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        TabTopBar(
+            title = stringResource(R.string.nav_profile),
+            collapsedFraction = topBarFraction,
+        )
     }
 }
 
