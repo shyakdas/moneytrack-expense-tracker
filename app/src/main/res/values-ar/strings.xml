@@ -274,7 +274,11 @@
     <string name="voice_say_again">قلها مرة أخرى</string>
     <string name="voice_saved">تم الحفظ</string>
     <string name="paid_with_label">طريقة الدفع</string>
-    <string name="paid_with_add">أضف طريقة الدفع</string>
+    <string name="category_picker_all">الكل</string>
+    <string name="category_picker_sheet_title">اختر فئة</string>
+    <string name="category_picker_search_hint">ابحث عن فئة أو أضفها</string>
+    <string name="category_picker_create">إضافة “%1$s”</string>
+    <string name="category_picker_all_content_desc">عرض كل الفئات</string>
     <string name="settings_language">اللغة</string>
     <string name="home_greeting_morning">صباح الخير</string>
     <string name="home_greeting_afternoon">طاب يومك</string>

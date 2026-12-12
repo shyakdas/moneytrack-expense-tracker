@@ -249,7 +249,11 @@
     <string name="voice_say_again">もう一度話す</string>
     <string name="voice_saved">保存しました</string>
     <string name="paid_with_label">支払い方法</string>
-    <string name="paid_with_add">支払い方法を追加</string>
+    <string name="category_picker_all">すべて</string>
+    <string name="category_picker_sheet_title">カテゴリを選択</string>
+    <string name="category_picker_search_hint">カテゴリを検索または追加</string>
+    <string name="category_picker_create">「%1$s」を追加</string>
+    <string name="category_picker_all_content_desc">すべてのカテゴリを表示</string>
     <string name="settings_language">言語</string>
     <string name="home_greeting_morning">おはようございます</string>
     <string name="home_greeting_afternoon">こんにちは</string>

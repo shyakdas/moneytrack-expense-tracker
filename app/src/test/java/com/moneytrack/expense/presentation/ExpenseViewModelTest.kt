@@ -194,7 +194,6 @@ class ExpenseViewModelTest {
         assertEquals(food.id, state.selectedCategoryId)
         assertEquals(PaymentMethod.GPAY, state.paymentMethod)
         assertEquals("Spent 250 on lunch with GPay", state.description)
-        assertTrue(state.isPaymentMethodRowVisible)
 
         viewModel.submitExpense()
         advanceUntilIdle()
@@ -257,18 +256,63 @@ class ExpenseViewModelTest {
     }
 
     @Test
-    fun paymentMethodRow_isHiddenUntilRequested_andSelectingAgainClearsIt() = runTest {
+    fun paymentMethod_selectingAgainClearsIt() = runTest {
         val viewModel = createViewModel(expenseRepository = FakeExpenseRepository())
         advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isPaymentMethodRowVisible)
 
-        viewModel.onShowPaymentMethods()
         viewModel.onPaymentMethodSelected(PaymentMethod.CASH)
         assertEquals(PaymentMethod.CASH, viewModel.uiState.value.paymentMethod)
 
         viewModel.onPaymentMethodSelected(PaymentMethod.CASH)
         assertEquals(null, viewModel.uiState.value.paymentMethod)
-        assertTrue(viewModel.uiState.value.isPaymentMethodRowVisible)
+    }
+
+    @Test
+    fun onCreateCategory_addsANewOne_andSelectsItOnceListed() = runTest {
+        val categoryRepository = FakeCategoryRepository()
+        val viewModel = createViewModel(FakeExpenseRepository(), categoryRepository)
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        categoryRepository.emitCategories(listOf(food))
+        advanceUntilIdle()
+
+        viewModel.onCreateCategory("  Bike Repair ")
+        advanceUntilIdle()
+
+        assertEquals(listOf("Bike Repair"), categoryRepository.addedNames)
+        assertEquals("Bike Repair", viewModel.uiState.value.selectedCategory?.name)
+    }
+
+    @Test
+    fun onCreateCategory_withAnExistingName_selectsItWithoutAddingAnother() = runTest {
+        val categoryRepository = FakeCategoryRepository()
+        val viewModel = createViewModel(FakeExpenseRepository(), categoryRepository)
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        categoryRepository.emitCategories(listOf(food))
+        advanceUntilIdle()
+
+        viewModel.onCreateCategory("food")
+        advanceUntilIdle()
+
+        assertTrue(categoryRepository.addedNames.isEmpty())
+        assertEquals(food.id, viewModel.uiState.value.selectedCategoryId)
+    }
+
+    @Test
+    fun recentCategoryNames_listTheMostUsedExpenseCategoriesFirst() = runTest {
+        val rows = listOf(
+            savedExpense().copy(id = 1L, category = "Food", occurredAtEpochMillis = 1L),
+            savedExpense().copy(id = 2L, category = "Charger", occurredAtEpochMillis = 5L),
+            savedExpense().copy(id = 3L, category = "food", occurredAtEpochMillis = 3L),
+            savedExpense().copy(id = 4L, category = "Rent", occurredAtEpochMillis = 9L),
+            savedExpense().copy(id = 5L, category = "Salary", type = TransactionRecordType.INCOME),
+        )
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            transactionRepository = FakeTransactionRepository(rows),
+        )
+        advanceUntilIdle()
+
+        assertEquals(listOf("food", "Rent", "Charger"), viewModel.uiState.value.recentCategoryNames)
     }
 
     @Test

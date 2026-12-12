@@ -97,7 +97,6 @@ import com.moneytrack.R
 import com.moneytrack.expense.domain.model.ExpenseCategory
 import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
-import com.moneytrack.transaction.presentation.toTransactionIconRes
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -156,7 +155,7 @@ fun ExpenseScreen(
     onCategorySelected: (Long) -> Unit,
     onOccurredAtChanged: (Long) -> Unit,
     onPaymentMethodSelected: (PaymentMethod) -> Unit = {},
-    onShowPaymentMethods: () -> Unit = {},
+    onCreateCategory: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     var showAttachmentSheet by remember { mutableStateOf(false) }
@@ -222,6 +221,8 @@ fun ExpenseScreen(
             categories = uiState.categories,
             selectedCategoryId = uiState.selectedCategoryId,
             selectedCategory = uiState.selectedCategory,
+            recentCategoryNames = uiState.recentCategoryNames,
+            pendingCategoryName = uiState.pendingCategoryName,
             onBackClick = onBackClick,
             onContinueClick = onContinueClick,
             onAmountChanged = onAmountChanged,
@@ -238,13 +239,12 @@ fun ExpenseScreen(
                 }
             },
             onCategorySelected = onCategorySelected,
+            onCreateCategory = onCreateCategory,
             occurredAtEpochMillis = uiState.occurredAtEpochMillis,
             onOccurredAtChanged = onOccurredAtChanged,
             paidWith = PaidWithUi(
                 selected = uiState.paymentMethod,
-                isRowVisible = uiState.isPaymentMethodRowVisible,
                 onSelected = onPaymentMethodSelected,
-                onShowRow = onShowPaymentMethods,
             ),
         )
     }
@@ -325,6 +325,9 @@ internal fun ExpenseContent(
     occurredAtEpochMillis: Long,
     onOccurredAtChanged: (Long) -> Unit,
     paidWith: PaidWithUi? = null,
+    recentCategoryNames: List<String> = emptyList(),
+    pendingCategoryName: String? = null,
+    onCreateCategory: (String) -> Unit = {},
 ) {
     val dateText = remember(occurredAtEpochMillis) {
         SimpleDateFormat(DATE_OUTPUT_PATTERN, Locale.getDefault()).format(occurredAtEpochMillis)
@@ -333,14 +336,6 @@ internal fun ExpenseContent(
         SimpleDateFormat(TIME_PATTERN, Locale.getDefault()).format(occurredAtEpochMillis)
     }
     val context = LocalContext.current
-    val visibleCategories = remember(categories, selectedCategory) {
-        if (selectedCategory != null && categories.none { it.id == selectedCategory.id }) {
-            listOf(selectedCategory) + categories
-        } else {
-            categories
-        }
-    }
-    val activeCategoryId = selectedCategoryId ?: selectedCategory?.id
 
     val topBar = rememberCollapsingTopBar()
     Scaffold(
@@ -416,35 +411,23 @@ internal fun ExpenseContent(
                 }
             }
 
-            if (visibleCategories.isNotEmpty()) {
-                SectionLabel(
-                    text = stringResource(id = R.string.expense_category_placeholder),
+            if (categories.isNotEmpty() || selectedCategory != null) {
+                CategoryPicker(
+                    categories = categories,
+                    selectedCategory = selectedCategory,
+                    selectedCategoryId = selectedCategoryId,
+                    recentCategoryNames = recentCategoryNames,
+                    pendingCategoryName = pendingCategoryName,
+                    onCategorySelected = onCategorySelected,
+                    onCreateCategory = onCreateCategory,
                     modifier = Modifier.enterUp(1),
                 )
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .enterUp(2),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    visibleCategories.forEach { category ->
-                        CalmChip(
-                            label = category.name,
-                            selected = category.id == activeCategoryId,
-                            onClick = { onCategorySelected(category.id) },
-                            leadingIcon = ImageVector.vectorResource(id = category.name.toTransactionIconRes()),
-                        )
-                    }
-                }
             }
 
             if (paidWith != null) {
                 PaidWithSection(
                     selected = paidWith.selected,
-                    isRowVisible = paidWith.isRowVisible,
                     onSelected = paidWith.onSelected,
-                    onShowRow = paidWith.onShowRow,
                     modifier = Modifier.enterUp(2),
                 )
             }
@@ -498,9 +481,7 @@ internal fun ExpenseContent(
 /** What the "Paid with" row needs. Null hides the row, which keeps older screenshots unchanged. */
 internal data class PaidWithUi(
     val selected: PaymentMethod?,
-    val isRowVisible: Boolean,
     val onSelected: (PaymentMethod) -> Unit,
-    val onShowRow: () -> Unit,
 )
 
 @Composable

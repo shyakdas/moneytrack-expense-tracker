@@ -249,7 +249,11 @@
     <string name="voice_say_again">다시 말하기</string>
     <string name="voice_saved">저장됨</string>
     <string name="paid_with_label">결제 수단</string>
-    <string name="paid_with_add">결제 수단 추가</string>
+    <string name="category_picker_all">전체</string>
+    <string name="category_picker_sheet_title">카테고리 선택</string>
+    <string name="category_picker_search_hint">카테고리 검색 또는 추가</string>
+    <string name="category_picker_create">“%1$s” 추가</string>
+    <string name="category_picker_all_content_desc">모든 카테고리 보기</string>
     <string name="settings_language">언어</string>
     <string name="home_greeting_morning">좋은 아침이에요</string>
     <string name="home_greeting_afternoon">좋은 오후예요</string>

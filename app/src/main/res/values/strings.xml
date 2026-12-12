@@ -264,7 +264,11 @@
     <string name="voice_say_again">Say it again</string>
     <string name="voice_saved">Saved</string>
     <string name="paid_with_label">Paid with</string>
-    <string name="paid_with_add">Add how you paid</string>
+    <string name="category_picker_all">All</string>
+    <string name="category_picker_sheet_title">Choose a category</string>
+    <string name="category_picker_search_hint">Search or add a category</string>
+    <string name="category_picker_create">Add “%1$s”</string>
+    <string name="category_picker_all_content_desc">See all categories</string>
     <!-- Sunday launch: Home brand bar and Activity redesign -->
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>

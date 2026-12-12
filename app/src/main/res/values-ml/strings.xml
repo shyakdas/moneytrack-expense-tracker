@@ -259,7 +259,11 @@
     <string name="voice_say_again">വീണ്ടും പറയുക</string>
     <string name="voice_saved">സേവ് ചെയ്തു</string>
     <string name="paid_with_label">പണമടച്ചത്</string>
-    <string name="paid_with_add">എങ്ങനെ പണമടച്ചു എന്ന് ചേർക്കുക</string>
+    <string name="category_picker_all">എല്ലാം</string>
+    <string name="category_picker_sheet_title">ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക</string>
+    <string name="category_picker_search_hint">വിഭാഗം തിരയുക അല്ലെങ്കിൽ ചേർക്കുക</string>
+    <string name="category_picker_create">“%1$s” ചേർക്കുക</string>
+    <string name="category_picker_all_content_desc">എല്ലാ വിഭാഗങ്ങളും കാണുക</string>
     <string name="settings_language">ഭാഷ</string>
     <string name="home_greeting_morning">സുപ്രഭാതം</string>
     <string name="home_greeting_afternoon">ശുഭ ഉച്ച</string>

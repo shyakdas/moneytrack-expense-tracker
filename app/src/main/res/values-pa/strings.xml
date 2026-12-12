@@ -259,7 +259,11 @@
     <string name="voice_say_again">ਦੁਬਾਰਾ ਬੋਲੋ</string>
     <string name="voice_saved">ਸੇਵ ਹੋ ਗਿਆ</string>
     <string name="paid_with_label">ਭੁਗਤਾਨ ਦਾ ਤਰੀਕਾ</string>
-    <string name="paid_with_add">ਦੱਸੋ ਕਿਵੇਂ ਭੁਗਤਾਨ ਕੀਤਾ</string>
+    <string name="category_picker_all">ਸਾਰੀਆਂ</string>
+    <string name="category_picker_sheet_title">ਸ਼੍ਰੇਣੀ ਚੁਣੋ</string>
+    <string name="category_picker_search_hint">ਸ਼੍ਰੇਣੀ ਖੋਜੋ ਜਾਂ ਜੋੜੋ</string>
+    <string name="category_picker_create">“%1$s” ਜੋੜੋ</string>
+    <string name="category_picker_all_content_desc">ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ ਵੇਖੋ</string>
     <string name="settings_language">ਭਾਸ਼ਾ</string>
     <string name="home_greeting_morning">ਸ਼ੁਭ ਸਵੇਰ</string>
     <string name="home_greeting_afternoon">ਸ਼ੁਭ ਦੁਪਹਿਰ</string>

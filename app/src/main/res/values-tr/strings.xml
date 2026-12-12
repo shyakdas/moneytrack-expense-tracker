@@ -254,7 +254,11 @@
     <string name="voice_say_again">Tekrar söyle</string>
     <string name="voice_saved">Kaydedildi</string>
     <string name="paid_with_label">Ödeme yöntemi</string>
-    <string name="paid_with_add">Ödeme yöntemini ekleyin</string>
+    <string name="category_picker_all">Tümü</string>
+    <string name="category_picker_sheet_title">Kategori seç</string>
+    <string name="category_picker_search_hint">Kategori ara veya ekle</string>
+    <string name="category_picker_create">“%1$s” ekle</string>
+    <string name="category_picker_all_content_desc">Tüm kategorileri gör</string>
     <string name="settings_language">Dil</string>
     <string name="home_greeting_morning">Günaydın</string>
     <string name="home_greeting_afternoon">Tünaydın</string>
