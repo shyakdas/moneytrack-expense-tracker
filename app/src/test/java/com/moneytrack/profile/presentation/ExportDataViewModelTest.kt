@@ -2,8 +2,12 @@
 
 package com.moneytrack.profile.presentation
 
+import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.profile.domain.model.CsvExportPayload
 import com.moneytrack.profile.domain.model.ExportDateRange
+import com.moneytrack.profile.domain.model.ExportFormat
+import com.moneytrack.profile.domain.model.ExportReport
+import com.moneytrack.profile.domain.model.PdfExportPayload
 import com.moneytrack.profile.domain.usecase.BuildTransactionExportUseCase
 import com.moneytrack.testutil.MainDispatcherRule
 import io.mockk.coEvery
@@ -34,6 +38,7 @@ class ExportDataViewModelTest {
         val state = viewModel.uiState.value
 
         assertEquals(ExportDateRange.LAST_30_DAYS, state.selectedDateRange)
+        assertEquals(ExportFormat.PDF, state.selectedFormat)
         assertFalse(state.isExporting)
     }
 
@@ -47,6 +52,32 @@ class ExportDataViewModelTest {
     }
 
     @Test
+    fun onExportClick_withPdf_emitsTheReport() = runTest {
+        val useCase = mockk<BuildTransactionExportUseCase>()
+        val payload = PdfExportPayload(
+            fileName = "moneytrack-report.pdf",
+            report = ExportReport(
+                fromEpochMillis = 0L,
+                toEpochMillis = 1L,
+                totalSpent = 0.0,
+                totalIncome = 0.0,
+                categories = emptyList(),
+                transactions = emptyList(),
+            ),
+        )
+        coEvery { useCase.report(ExportDateRange.LAST_30_DAYS) } returns payload
+        val viewModel = createViewModel(useCase)
+        val events = mutableListOf<ExportDataEvent>()
+        val collectJob = launch { viewModel.events.collect(events::add) }
+
+        viewModel.onExportClick()
+        advanceUntilIdle()
+
+        assertEquals(ExportDataEvent.RequestDocumentCreation(payload), events.single())
+        collectJob.cancel()
+    }
+
+    @Test
     fun onExportClick_emitsDocumentCreationEvent() = runTest {
         val useCase = mockk<BuildTransactionExportUseCase>()
         coEvery { useCase.invoke(ExportDateRange.LAST_30_DAYS) } returns CsvExportPayload(
@@ -54,6 +85,7 @@ class ExportDataViewModelTest {
             content = "id,date\n1,2026-03-23",
         )
         val viewModel = createViewModel(useCase)
+        viewModel.onFormatSelected(ExportFormat.CSV)
         val events = mutableListOf<ExportDataEvent>()
         val collectJob = launch { viewModel.events.collect(events::add) }
 
@@ -81,6 +113,7 @@ class ExportDataViewModelTest {
             content = "csv",
         )
         val viewModel = createViewModel(useCase)
+        viewModel.onFormatSelected(ExportFormat.CSV)
         val events = mutableListOf<ExportDataEvent>()
         val collectJob = launch { viewModel.events.collect(events::add) }
 
@@ -98,5 +131,6 @@ class ExportDataViewModelTest {
         useCase: BuildTransactionExportUseCase = mockk(relaxed = true),
     ): ExportDataViewModel = ExportDataViewModel(
         buildTransactionExportUseCase = useCase,
+        currencyFormatter = mockk<CurrencyFormatter>(relaxed = true),
     )
 }

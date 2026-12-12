@@ -4,8 +4,12 @@ package com.moneytrack.profile.domain.usecase
 
 import com.moneytrack.common.time.CurrentTimeProvider
 import com.moneytrack.profile.domain.model.CsvExportPayload
+import com.moneytrack.profile.domain.model.ExportCategoryTotal
 import com.moneytrack.profile.domain.model.ExportDateRange
+import com.moneytrack.profile.domain.model.ExportReport
+import com.moneytrack.profile.domain.model.PdfExportPayload
 import com.moneytrack.transaction.domain.model.TransactionRecord
+import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
 import dagger.hilt.android.scopes.ViewModelScoped
 import java.text.SimpleDateFormat
@@ -31,6 +35,39 @@ class BuildTransactionExportUseCase @Inject constructor(
             content = buildCsvContent(transactions = transactions),
         )
     }
+
+    /** The same transactions as [invoke], gathered into a report for the PDF. */
+    suspend fun report(dateRange: ExportDateRange): PdfExportPayload {
+        val nowMillis = currentTimeProvider.now()
+        val startOfRange = exportRangeStart(nowMillis = nowMillis, dateRange = dateRange)
+        val transactions = transactionRepository.getTransactionsFrom(fromEpochMillis = startOfRange)
+            .sortedBy { it.occurredAtEpochMillis }
+        val generatedDate = fileDateFormatter().format(Date(nowMillis))
+        val expenses = transactions.filter { it.type == TransactionRecordType.EXPENSE }
+
+        return PdfExportPayload(
+            fileName = "moneytrack-report-${dateRange.days}-days-$generatedDate.pdf",
+            report = ExportReport(
+                fromEpochMillis = startOfRange,
+                toEpochMillis = nowMillis,
+                totalSpent = expenses.sumOf { it.amount },
+                totalIncome = transactions.filter { it.type == TransactionRecordType.INCOME }.sumOf { it.amount },
+                categories = expenses.categoryTotals(),
+                transactions = transactions,
+            ),
+        )
+    }
+
+    private fun List<TransactionRecord>.categoryTotals(): List<ExportCategoryTotal> =
+        groupBy { it.category.trim().lowercase(Locale.ROOT) }
+            .map { (_, records) ->
+                ExportCategoryTotal(
+                    name = records.groupingBy { it.category.trim() }.eachCount().maxBy { it.value }.key,
+                    amount = records.sumOf { it.amount },
+                    count = records.size,
+                )
+            }
+            .sortedByDescending { it.amount }
 
     private fun exportRangeStart(nowMillis: Long, dateRange: ExportDateRange): Long {
         return Calendar.getInstance().apply {

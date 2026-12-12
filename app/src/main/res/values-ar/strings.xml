@@ -77,7 +77,7 @@
     <string name="profile_section_app">التطبيق</string>
     <string name="profile_section_data">بياناتك</string>
     <string name="profile_action_settings_desc">العملة، المظهر، قفل التطبيق، التذكيرات</string>
-    <string name="profile_action_export_desc">احفظ سجلاتك كملف CSV</string>
+    <string name="profile_action_export_desc">احفظ سجلاتك كتقرير PDF أو ملف CSV</string>
     <string name="profile_action_clear_desc">إزالة كل شيء من هذا الهاتف</string>
     <string name="profile_privacy_note">مصروفاتك لا تغادر هذا الهاتف أبدًا</string>
     <string name="profile_action_settings">الإعدادات</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">صيغة الملف</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">تصدير</string>
-    <string name="export_data_intro">احفظ نسخة من مصروفاتك كملف جدول بيانات يمكنك فتحه في أي مكان.</string>
+    <string name="export_data_intro">احفظ تقرير PDF سهل القراءة عن مصروفاتك، أو ملف CSV لجداول البيانات.</string>
     <string name="profile_clear_data_title">هل تريد مسح كل البيانات؟</string>
     <string name="profile_clear_data_desc">سيؤدي هذا إلى إزالة كل المصروفات والميزانيات والإعدادات من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
     <string name="profile_clear_data_export_hint">قبل مسح بياناتك، صدّرها أولًا إذا أردت الاحتفاظ بنسخة احتياطية.</string>
@@ -229,7 +229,7 @@
     <string name="privacy_collection_title">إحصاءات الاستخدام</string>
     <string name="privacy_collection_body">يستخدم MoneyTrack خدمة Google Firebase Analytics لفهم طريقة استخدام التطبيق، مثل الشاشات التي تُفتح، ومرات فتح التطبيق وتحديثه، وتفاصيل أساسية عن الجهاز مثل الطراز ونظام التشغيل وإصدار التطبيق واللغة والدولة التقريبية. ترتبط هذه البيانات بمعرّف تثبيت عشوائي، لا باسمك أو بريدك الإلكتروني.\n\nلا تتضمن أبدًا مبالغك أو فئاتك أو ملاحظاتك أو ميزانياتك أو صور الإيصالات أو اسم ملفك الشخصي. يقرأ MoneyTrack أيضًا Firebase Remote Config لتشغيل الميزات أو إيقافها. لا يبيع MoneyTrack المعلومات الشخصية، ولا يعرض إعلانات، ولا يستخدم البيانات لأغراض إعلانية.</string>
     <string name="privacy_export_title">التصدير</string>
-    <string name="privacy_export_body">عند تصدير بياناتك، ينشئ MoneyTrack ملف CSV ويسلّمه إلى التطبيق الذي تختاره. ومن بعدها تصبح تلك النسخة تحت تصرّفك وتصرّف التطبيق الذي شاركتها معه.</string>
+    <string name="privacy_export_body">عند تصدير بياناتك، ينشئ MoneyTrack ملف PDF أو CSV ويسلّمه إلى التطبيق الذي تختاره. ومن ثم تكون تلك النسخة تحت سيطرتك وسيطرة التطبيق الذي شاركتها معه.</string>
     <string name="privacy_retention_title">الاحتفاظ بالبيانات وحذفها</string>
     <string name="privacy_retention_body">تبقى سجلاتك على هاتفك حتى تحذفها، أو تستخدم مسح كل البيانات في الملف الشخصي، أو تلغي تثبيت التطبيق. تحتفظ Google بإحصاءات الاستخدام لمدة تصل إلى 14 شهرًا ثم تحذفها.</string>
     <string name="privacy_security_title">النسخ الاحتياطي والأمان</string>
@@ -315,4 +315,19 @@
         <item quantity="many">%1$d مصروفًا · نحو %2$s يوميًا</item>
         <item quantity="other">%1$d مصروف · نحو %2$s يوميًا</item>
     </plurals>
+    <string name="export_data_format_pdf">تقرير PDF</string>
+    <string name="export_data_format_pdf_hint">تقرير سهل القراءة يضم المجاميع وأين ذهبت أموالك وكل معاملة.</string>
+    <string name="export_data_format_csv_hint">ملف جدول بيانات، صف لكل معاملة.</string>
+    <string name="export_pdf_title">تقرير المصروفات</string>
+    <string name="export_pdf_period">من %1$s إلى %2$s</string>
+    <string name="export_pdf_generated">أُنشئ في %1$s</string>
+    <string name="export_pdf_spent">المصروف</string>
+    <string name="export_pdf_income">الدخل</string>
+    <string name="export_pdf_count">المعاملات</string>
+    <string name="export_pdf_by_category">أين ذهبت أموالك</string>
+    <string name="export_pdf_everything_else">كل ما تبقى</string>
+    <string name="export_pdf_col_date">التاريخ</string>
+    <string name="export_pdf_page">صفحة %1$d</string>
+    <string name="export_pdf_empty">لا توجد معاملات في هذه الفترة.</string>
+    <string name="export_pdf_no_spending">لا توجد مصروفات في هذه الفترة.</string>
 </resources>

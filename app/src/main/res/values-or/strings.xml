@@ -77,7 +77,7 @@
     <string name="profile_section_app">ଆପ୍</string>
     <string name="profile_section_data">ଆପଣଙ୍କ ଡାଟା</string>
     <string name="profile_action_settings_desc">ମୁଦ୍ରା, ଥିମ୍, ଆପ୍ ଲକ୍, ସ୍ମାରକ</string>
-    <string name="profile_action_export_desc">ଆପଣଙ୍କ ରେକର୍ଡ CSV ଫାଇଲ୍ ଭାବେ ସେଭ୍ କରନ୍ତୁ</string>
+    <string name="profile_action_export_desc">ଆପଣଙ୍କ ରେକର୍ଡ PDF ରିପୋର୍ଟ କିମ୍ବା CSV ଫାଇଲ୍ ଭାବେ ସେଭ୍ କରନ୍ତୁ</string>
     <string name="profile_action_clear_desc">ଏହି ଫୋନରୁ ସବୁକିଛି ହଟାନ୍ତୁ</string>
     <string name="profile_privacy_note">ଆପଣଙ୍କ ଖର୍ଚ୍ଚ କେବେ ଏହି ଫୋନ ବାହାରକୁ ଯାଏ ନାହିଁ</string>
     <string name="profile_action_settings">ସେଟିଂସ୍</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">ଫାଇଲ୍ ଫର୍ମାଟ୍</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">ଏକ୍ସପୋର୍ଟ</string>
-    <string name="export_data_intro">ଆପଣଙ୍କ ଖର୍ଚ୍ଚର ଏକ କପି ସ୍ପ୍ରେଡସିଟ୍ ଫାଇଲ୍ ଭାବେ ସେଭ୍ କରନ୍ତୁ, ଯାହା ଯେକୌଣସି ସ୍ଥାନରେ ଖୋଲିପାରିବେ।</string>
+    <string name="export_data_intro">ଆପଣଙ୍କ ଖର୍ଚ୍ଚର PDF ରିପୋର୍ଟ ସେଭ୍ କରନ୍ତୁ, କିମ୍ବା ସ୍ପ୍ରେଡସିଟ୍ ପାଇଁ CSV ଫାଇଲ୍।</string>
     <string name="profile_clear_data_title">ସମସ୍ତ ଡାଟା ଖାଲି କରିବେ?</string>
     <string name="profile_clear_data_desc">ଏହା ଏହି ଫୋନରୁ ପ୍ରତ୍ୟେକ ଖର୍ଚ୍ଚ, ବଜେଟ୍ ଓ ସେଟିଂ ହଟାଇଦେବ। ଏହାକୁ ଫେରାଇ ହେବ ନାହିଁ।</string>
     <string name="profile_clear_data_export_hint">ଡାଟା ଖାଲି କରିବା ପୂର୍ବରୁ, ବ୍ୟାକଅପ୍ ରଖିବାକୁ ଚାହିଁଲେ ପ୍ରଥମେ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ।</string>
@@ -218,7 +218,7 @@
     <string name="privacy_collection_title">ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ</string>
     <string name="privacy_collection_body">ଆପ୍ କିପରି ବ୍ୟବହାର ହେଉଛି ବୁଝିବାକୁ MoneyTrack, Google Firebase Analytics ବ୍ୟବହାର କରେ, ଯେପରି କେଉଁ ସ୍କ୍ରିନ୍ ଖୋଲାଯାଏ, ଆପ୍ ଖୋଲିବା ଓ ଅପଡେଟ୍, ଏବଂ ମଡେଲ୍, ଅପରେଟିଂ ସିଷ୍ଟମ୍, ଆପ୍ ସଂସ୍କରଣ, ଭାଷା ଓ ଆନୁମାନିକ ଦେଶ ଭଳି ମୌଳିକ ଡିଭାଇସ୍ ବିବରଣୀ। ଏହା ଆପଣଙ୍କ ନାମ କିମ୍ବା ଇମେଲ୍ ସହ ନୁହେଁ, ଏକ ଅନିୟମିତ ଆପ୍ ଇନଷ୍ଟଲେସନ୍ ID ସହ ଯୋଡ଼ା।\n\nଏଥିରେ ଆପଣଙ୍କ ରାଶି, ବର୍ଗ, ନୋଟ୍, ବଜେଟ୍, ରସିଦ ଫଟୋ କିମ୍ବା ପ୍ରୋଫାଇଲ୍ ନାମ କେବେ ଅନ୍ତର୍ଭୁକ୍ତ ହୁଏ ନାହିଁ। ଫିଚର୍ ଚାଲୁ କିମ୍ବା ବନ୍ଦ କରିବାକୁ MoneyTrack, Firebase Remote Config ମଧ୍ୟ ପଢ଼େ। MoneyTrack ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ ବିକ୍ରି କରେ ନାହିଁ, ବିଜ୍ଞାପନ ଦେଖାଏ ନାହିଁ କିମ୍ବା ବିଜ୍ଞାପନ ପାଇଁ ଡାଟା ବ୍ୟବହାର କରେ ନାହିଁ।</string>
     <string name="privacy_export_title">ଏକ୍ସପୋର୍ଟ</string>
-    <string name="privacy_export_body">ଆପଣ ଡାଟା ଏକ୍ସପୋର୍ଟ କଲେ MoneyTrack ଏକ CSV ଫାଇଲ୍ ତିଆରି କରି ଆପଣ ବାଛିଥିବା ଆପ୍‌କୁ ଦିଏ। ତା\' ପରଠୁ ସେହି କପି ଆପଣ ଓ ଆପଣ ସେୟାର କରିଥିବା ଆପ୍‌ର ନିୟନ୍ତ୍ରଣରେ ରହେ।</string>
+    <string name="privacy_export_body">ଆପଣ ଡାଟା ଏକ୍ସପୋର୍ଟ କଲେ MoneyTrack ଏକ PDF କିମ୍ବା CSV ଫାଇଲ୍ ତିଆରି କରି ଆପଣ ବାଛିଥିବା ଆପ୍‌କୁ ଦିଏ। ତାପରେ ସେହି କପି ଆପଣ ଓ ସେହି ଆପ୍‌ର ନିୟନ୍ତ୍ରଣରେ ରହେ।</string>
     <string name="privacy_retention_title">ଡାଟା ରଖିବା ଓ ଡିଲିଟ୍ କରିବା</string>
     <string name="privacy_retention_body">ଆପଣ ଡିଲିଟ୍ ନକରିବା, ପ୍ରୋଫାଇଲ୍‌ରେ ସମସ୍ତ ଡାଟା ଖାଲି କରନ୍ତୁ ବ୍ୟବହାର ନକରିବା କିମ୍ବା ଆପ୍ ଅନଇନଷ୍ଟଲ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ରେକର୍ଡ ଆପଣଙ୍କ ଫୋନରେ ରହେ। ବ୍ୟବହାର ପରିସଂଖ୍ୟାନକୁ Google ସର୍ବାଧିକ 14 ମାସ ରଖି ପରେ ଡିଲିଟ୍ କରେ।</string>
     <string name="privacy_security_title">ବ୍ୟାକଅପ୍ ଓ ସୁରକ୍ଷା</string>
@@ -296,4 +296,19 @@
         <item quantity="one">%1$d ଖର୍ଚ୍ଚ · ଦିନକୁ ପ୍ରାୟ %2$s</item>
         <item quantity="other">%1$d ଖର୍ଚ୍ଚ · ଦିନକୁ ପ୍ରାୟ %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF ରିପୋର୍ଟ</string>
+    <string name="export_data_format_pdf_hint">ଆପଣଙ୍କ ମୋଟ ଖର୍ଚ୍ଚ, ଟଙ୍କା କେଉଁଠି ଗଲା ଏବଂ ପ୍ରତ୍ୟେକ କାରବାର ସହିତ ପଢ଼ିବାକୁ ସହଜ ରିପୋର୍ଟ।</string>
+    <string name="export_data_format_csv_hint">ସ୍ପ୍ରେଡସିଟ୍ ଫାଇଲ୍, ପ୍ରତ୍ୟେକ କାରବାର ପାଇଁ ଗୋଟିଏ ଧାଡ଼ି।</string>
+    <string name="export_pdf_title">ଖର୍ଚ୍ଚ ରିପୋର୍ଟ</string>
+    <string name="export_pdf_period">%1$s ରୁ %2$s</string>
+    <string name="export_pdf_generated">%1$s ରେ ତିଆରି</string>
+    <string name="export_pdf_spent">ଖର୍ଚ୍ଚ</string>
+    <string name="export_pdf_income">ଆୟ</string>
+    <string name="export_pdf_count">କାରବାର</string>
+    <string name="export_pdf_by_category">ଆପଣଙ୍କ ଟଙ୍କା କେଉଁଠି ଗଲା</string>
+    <string name="export_pdf_everything_else">ବାକି ସବୁ</string>
+    <string name="export_pdf_col_date">ତାରିଖ</string>
+    <string name="export_pdf_page">ପୃଷ୍ଠା %1$d</string>
+    <string name="export_pdf_empty">ଏହି ଅବଧିରେ କୌଣସି କାରବାର ନାହିଁ।</string>
+    <string name="export_pdf_no_spending">ଏହି ଅବଧିରେ କୌଣସି ଖର୍ଚ୍ଚ ନାହିଁ।</string>
 </resources>

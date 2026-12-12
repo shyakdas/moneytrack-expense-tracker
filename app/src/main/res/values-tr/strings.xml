@@ -77,7 +77,7 @@
     <string name="profile_section_app">Uygulama</string>
     <string name="profile_section_data">Verileriniz</string>
     <string name="profile_action_settings_desc">Para birimi, tema, uygulama kilidi, hatırlatıcılar</string>
-    <string name="profile_action_export_desc">Kayıtlarınızı CSV dosyası olarak kaydedin</string>
+    <string name="profile_action_export_desc">Kayıtlarınızı PDF raporu veya CSV dosyası olarak kaydedin</string>
     <string name="profile_action_clear_desc">Bu telefondaki her şeyi kaldırın</string>
     <string name="profile_privacy_note">Harcamalarınız bu telefondan asla çıkmaz</string>
     <string name="profile_action_settings">Ayarlar</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">Dosya biçimi</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">Dışa aktar</string>
-    <string name="export_data_intro">Harcamalarınızın bir kopyasını her yerde açabileceğiniz bir tablo dosyası olarak kaydedin.</string>
+    <string name="export_data_intro">Harcamalarınızın okunaklı bir PDF raporunu ya da tablolar için CSV dosyasını kaydedin.</string>
     <string name="profile_clear_data_title">Tüm veriler temizlensin mi?</string>
     <string name="profile_clear_data_desc">Bu işlem bu telefondaki tüm harcamaları, bütçeleri ve ayarları kaldırır. Geri alınamaz.</string>
     <string name="profile_clear_data_export_hint">Yedek tutmak istiyorsanız verilerinizi temizlemeden önce dışa aktarın.</string>
@@ -213,7 +213,7 @@
     <string name="privacy_collection_title">Kullanım istatistikleri</string>
     <string name="privacy_collection_body">MoneyTrack, uygulamanın nasıl kullanıldığını anlamak için Google Firebase Analytics kullanır; örneğin hangi ekranların açıldığı, uygulama açılışları ve güncellemeleri ile model, işletim sistemi, uygulama sürümü, dil ve yaklaşık ülke gibi temel cihaz bilgileri. Bu bilgiler adınıza veya e-postanıza değil, rastgele bir uygulama kurulum kimliğine bağlıdır.\n\nTutarlarınız, kategorileriniz, notlarınız, bütçeleriniz, fiş fotoğraflarınız veya profil adınız asla dahil edilmez. MoneyTrack ayrıca özellikleri açıp kapatmak için Firebase Remote Config\'i okur. MoneyTrack kişisel bilgileri satmaz, reklam göstermez ve verileri reklam amacıyla kullanmaz.</string>
     <string name="privacy_export_title">Dışa aktarmalar</string>
-    <string name="privacy_export_body">Verilerinizi dışa aktardığınızda MoneyTrack bir CSV dosyası oluşturur ve seçtiğiniz uygulamaya iletir. Bundan sonra o kopya sizin ve paylaştığınız uygulamanın kontrolündedir.</string>
+    <string name="privacy_export_body">Verilerinizi dışa aktardığınızda MoneyTrack bir PDF veya CSV dosyası oluşturur ve seçtiğiniz uygulamaya verir. Bundan sonra bu kopya sizin ve paylaştığınız uygulamanın kontrolündedir.</string>
     <string name="privacy_retention_title">Verilerin saklanması ve silinmesi</string>
     <string name="privacy_retention_body">Kayıtlarınız, siz silene, Profil\'deki “Tüm verileri temizle” seçeneğini kullanana veya uygulamayı kaldırana kadar telefonunuzda kalır. Kullanım istatistikleri Google tarafından en fazla 14 ay saklanır ve ardından silinir.</string>
     <string name="privacy_security_title">Yedekler ve güvenlik</string>
@@ -291,4 +291,19 @@
         <item quantity="one">%1$d harcama · günde yaklaşık %2$s</item>
         <item quantity="other">%1$d harcama · günde yaklaşık %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF raporu</string>
+    <string name="export_data_format_pdf_hint">Toplamlarınızı, paranızın nereye gittiğini ve her işlemi gösteren okunaklı bir rapor.</string>
+    <string name="export_data_format_csv_hint">Her işlem için bir satır içeren tablo dosyası.</string>
+    <string name="export_pdf_title">Harcama raporu</string>
+    <string name="export_pdf_period">%1$s - %2$s</string>
+    <string name="export_pdf_generated">%1$s tarihinde oluşturuldu</string>
+    <string name="export_pdf_spent">Harcanan</string>
+    <string name="export_pdf_income">Gelir</string>
+    <string name="export_pdf_count">İşlemler</string>
+    <string name="export_pdf_by_category">Paranız nereye gitti</string>
+    <string name="export_pdf_everything_else">Diğer her şey</string>
+    <string name="export_pdf_col_date">Tarih</string>
+    <string name="export_pdf_page">Sayfa %1$d</string>
+    <string name="export_pdf_empty">Bu dönemde işlem yok.</string>
+    <string name="export_pdf_no_spending">Bu dönemde harcama yok.</string>
 </resources>

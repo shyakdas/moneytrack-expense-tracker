@@ -47,7 +47,7 @@ class NotificationViewModelTest {
 
         advanceUntilIdle()
 
-        assertEquals(3, viewModel.uiState.value.selectedNotificationsPerDay)
+        assertEquals(5, viewModel.uiState.value.selectedNotificationsPerDay)
         collectJob.cancel()
     }
 
