@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -164,30 +166,38 @@ internal fun ProfilePhotoButton(
     val stateLabel = stringResource(
         id = if (photo != null) R.string.profile_photo_state_set else R.string.profile_photo_state_empty,
     )
-    Box(
-        modifier = Modifier
-            .size(PHOTO_BUTTON_SIZE)
-            .clip(CircleShape)
-            .tactileClickable(haptic = HapticKind.Tap, shape = CircleShape, onClick = onClick)
-            .semantics(mergeDescendants = true) {
-                role = Role.Button
-                contentDescription = actionLabel
-                stateDescription = stateLabel
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        ProfileAvatar(name = name, size = PHOTO_BUTTON_SIZE, photo = photo)
-        if (isSaving) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(PHOTO_BUTTON_SIZE * 0.4f),
-                color = AppTheme.colors.primary,
-                strokeWidth = 3.dp,
-            )
-        }
+    // Only the round tap area is clipped, so the camera badge on the ring is never cut off.
+    Box(modifier = Modifier.size(PHOTO_BUTTON_SIZE)) {
         Box(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .size(30.dp)
+                .fillMaxSize()
+                .tactileClickable(haptic = HapticKind.Tap, shape = CircleShape, onClick = onClick)
+                .semantics(mergeDescendants = true) {
+                    role = Role.Button
+                    contentDescription = actionLabel
+                    stateDescription = stateLabel
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            ProfileAvatar(name = name, size = PHOTO_BUTTON_SIZE, photo = photo)
+            if (isSaving) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(PHOTO_BUTTON_SIZE * 0.4f),
+                    color = AppTheme.colors.primary,
+                    strokeWidth = 3.dp,
+                )
+            }
+        }
+        // Centred on the ring at the bottom-right (45 degrees), with a rim in the page colour so it reads as a
+        // separate button sitting on top of the ring instead of being cut by it.
+        Box(
+            modifier = Modifier
+                .offset(x = PHOTO_BADGE_OFFSET, y = PHOTO_BADGE_OFFSET)
+                .size(PHOTO_BADGE_SIZE)
+                .clearAndSetSemantics { }
+                .tactileClickable(haptic = HapticKind.Tap, role = null, shape = CircleShape, onClick = onClick)
+                .background(AppTheme.colors.background, CircleShape)
+                .padding(PHOTO_BADGE_RIM)
                 .background(AppTheme.colors.primary, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -195,13 +205,20 @@ internal fun ProfilePhotoButton(
                 imageVector = Icons.Outlined.PhotoCamera,
                 contentDescription = null,
                 tint = AppTheme.colors.onPrimary,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(PHOTO_BADGE_ICON_SIZE),
             )
         }
     }
 }
 
 private val PHOTO_BUTTON_SIZE = 96.dp
+private val PHOTO_BADGE_SIZE = 34.dp
+private val PHOTO_BADGE_RIM = 3.dp
+private val PHOTO_BADGE_ICON_SIZE = 16.dp
+
+/** The ring's radius is the avatar's half size less half its stroke (5% of the size). cos(45°) is about 0.7071. */
+private val PHOTO_BADGE_OFFSET =
+    PHOTO_BUTTON_SIZE / 2 + (PHOTO_BUTTON_SIZE / 2 - PHOTO_BUTTON_SIZE * 0.025f) * 0.7071f - PHOTO_BADGE_SIZE / 2
 
 /** Small "Edit name" pill under the avatar. */
 @Composable
