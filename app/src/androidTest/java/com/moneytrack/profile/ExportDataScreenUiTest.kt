@@ -41,7 +41,11 @@ class ExportDataScreenUiTest {
             }
         }
 
-        listOf("What you get", "All transactions", "Time range", "Last 30 days", "File format", "CSV")
+        // Section labels are drawn in capitals, so match them without case.
+        listOf("What you get", "Time range").forEach { label ->
+            composeRule.onNodeWithText(label, ignoreCase = true).performScrollTo().assertIsDisplayed()
+        }
+        listOf("All transactions", "Last 30 days", "File format", "CSV")
             .forEach { text -> composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed() }
         // The Export button sits in the bottom bar, outside the scrolling content.
         composeRule.onNodeWithText("Export").assertIsDisplayed()
