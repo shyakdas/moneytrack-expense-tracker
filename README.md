@@ -47,19 +47,7 @@ A 30-second tour of MoneyTrack: [watch it on YouTube](https://youtu.be/5Dxtl82MQ
 | <img src="docs/store/05-pdf-export.png" alt="Export a PDF or CSV" width="200"> | <img src="docs/store/06-app-lock.png" alt="Lock it with PIN or fingerprint" width="200"> | <img src="docs/store/07-reminders.png" alt="A gentle nudge to log spends" width="200"> | <img src="docs/store/08-private.png" alt="No account. No ads." width="200"> |
 | Export a PDF or CSV | PIN or fingerprint lock | Gentle reminders | No account. No ads. |
 
-The store art in [`docs/store`](docs/store) is built from the app's Paparazzi screenshots below, alongside the Play Store [app icon](docs/store/app-icon.png).
-
-## Screenshots
-
-Current screenshots below are generated from the app's Paparazzi snapshot suite.
-
-| Home | Transaction |
-| --- | --- |
-| ![Home screen](app/src/test/snapshots/images/com.moneytrack.home_HomeScreenshotTest_home_content_dark.png) | ![Transaction screen](app/src/test/snapshots/images/com.moneytrack.transaction_TransactionScreenshotTest_transaction_content_dark.png) |
-
-| Onboarding | Expense |
-| --- | --- |
-| ![Onboarding screen](app/src/test/snapshots/images/com.moneytrack.onboarding_OnboardingScreenshotTest_onboarding_page1_light.png) | ![Expense screen](app/src/test/snapshots/images/com.moneytrack.expense_ExpenseScreenshotTest_expense_configured_dark.png) |
+The store art in [`docs/store`](docs/store) is built from the app's Paparazzi screenshots, alongside the Play Store [app icon](docs/store/app-icon.png).
 
 ## Tech Stack
 
