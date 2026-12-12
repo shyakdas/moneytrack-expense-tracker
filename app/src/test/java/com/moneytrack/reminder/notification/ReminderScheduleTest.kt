@@ -42,7 +42,8 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun unsupportedCount_fallsBackToThreePerDay() {
-        assertEquals(3, ReminderSchedule.normalize(2))
+    fun unsupportedCount_fallsBackToFivePerDay() {
+        assertEquals(5, ReminderSchedule.normalize(2))
+        assertEquals(5, ReminderSchedule.DEFAULT_NOTIFICATIONS_PER_DAY)
     }
 }

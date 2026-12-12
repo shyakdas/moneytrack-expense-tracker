@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.moneytrack.MainActivity
 import com.moneytrack.R
+import com.moneytrack.voice.VoiceCaptureActivity
 
 object ExpenseReminderNotification {
     const val CHANNEL_ID = "expense_reminders"
@@ -23,6 +24,9 @@ object ExpenseReminderNotification {
     private const val CHANNEL_DESCRIPTION = "Daily reminders to add your expenses"
     private const val DEFAULT_TITLE = "Expense reminder"
     private const val DEFAULT_BODY = "Add your expenses in MoneyTrack."
+
+    /** Keeps the voice button's pending intent apart from the tap intent of the same reminder. */
+    private const val VOICE_ACTION_REQUEST_OFFSET = 10_000
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -59,6 +63,14 @@ object ExpenseReminderNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        // A mic button on the reminder that opens voice entry straight away, like the widget and the tile.
+        val voicePendingIntent = PendingIntent.getActivity(
+            context,
+            VOICE_ACTION_REQUEST_OFFSET + notificationId,
+            VoiceCaptureActivity.intent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(DEFAULT_TITLE)
@@ -66,6 +78,11 @@ object ExpenseReminderNotification {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
+            .addAction(
+                R.drawable.ic_voice_mic,
+                context.getString(R.string.voice_mic_content_desc),
+                voicePendingIntent,
+            )
             .build()
 
         NotificationManagerCompat.from(context).notify(notificationId, notification)
