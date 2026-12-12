@@ -25,6 +25,7 @@ import com.moneytrack.settings.domain.usecase.ObserveSelectedCurrencyCodeUseCase
 import com.moneytrack.settings.domain.usecase.SaveSelectedCurrencyCodeUseCase
 import com.moneytrack.testutil.MainDispatcherRule
 import com.moneytrack.transaction.domain.model.TransactionRecord
+import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -270,9 +271,160 @@ class ExpenseViewModelTest {
         assertTrue(viewModel.uiState.value.isPaymentMethodRowVisible)
     }
 
+    @Test
+    fun voiceNewCategory_savedBeforeItIsListed_staysInThatCategory() = runTest {
+        val categoryRepository = FakeCategoryRepository().apply { holdNewCategories = true }
+        val expenseRepository = FakeExpenseRepository()
+        val viewModel = createViewModel(expenseRepository, categoryRepository)
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        categoryRepository.emitCategories(listOf(food))
+        advanceUntilIdle()
+
+        viewModel.onVoiceTranscript("cigarette pe 40 rupees")
+        advanceUntilIdle()
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        assertEquals(listOf("Cigarette"), categoryRepository.addedNames)
+        assertEquals("Cigarette", expenseRepository.lastRequest?.category)
+        assertEquals(40.0, expenseRepository.lastRequest?.amount ?: 0.0, 0.0)
+    }
+
+    @Test
+    fun voiceThenPickingAnotherCategory_usesThePickedOne() = runTest {
+        val categoryRepository = FakeCategoryRepository().apply { holdNewCategories = true }
+        val expenseRepository = FakeExpenseRepository()
+        val viewModel = createViewModel(expenseRepository, categoryRepository)
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        categoryRepository.emitCategories(listOf(food))
+        advanceUntilIdle()
+
+        viewModel.onVoiceTranscript("cigarette pe 40 rupees")
+        viewModel.onCategorySelected(food.id)
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        assertEquals("Food", expenseRepository.lastRequest?.category)
+    }
+
+    @Test
+    fun editingAnExpense_loadsItsFields() = runTest {
+        val food = ExpenseCategory(id = 4L, name = "Food", colorHex = "#FD3C4A", sortOrder = 0, isDefault = true)
+        val categoryRepository = FakeCategoryRepository().apply { emitCategories(listOf(food)) }
+        val repeat = RepeatSchedule(RepeatFrequency.MONTHLY, endAtEpochMillis = 9_000_000L)
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            categoryRepository = categoryRepository,
+            transactionRepository = FakeTransactionRepository(listOf(savedExpense()), savedRepeat = repeat),
+        )
+        advanceUntilIdle()
+
+        viewModel.initializeEdit(expenseId = 11L)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isEditMode)
+        assertEquals("480", state.amountInput)
+        assertEquals(food.id, state.selectedCategoryId)
+        assertEquals("Dinner", state.description)
+        assertEquals(PaymentMethod.CARD, state.paymentMethod)
+        assertEquals("bill.pdf", state.attachment?.name)
+        assertEquals(ExpenseAttachmentType.DOCUMENT, state.attachment?.type)
+        assertEquals(RepeatFrequency.MONTHLY, state.repeatSchedule?.frequency)
+        assertTrue(state.isSubmitEnabled)
+    }
+
+    @Test
+    fun savingAnEdit_updatesTheSameExpense_andHandsBackTheRepeatForItsAlarm() = runTest {
+        val expenseRepository = FakeExpenseRepository()
+        val transactionRepository = FakeTransactionRepository(listOf(savedExpense()))
+        val viewModel = createViewModel(expenseRepository, transactionRepository = transactionRepository)
+        advanceUntilIdle()
+        viewModel.initializeEdit(expenseId = 11L)
+        advanceUntilIdle()
+        val saved = async { viewModel.events.first() }
+
+        viewModel.onAmountChanged("520")
+        viewModel.onRepeatConfigured(RepeatFrequency.WEEKLY, endAtEpochMillis = 9_000_000L)
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        val update = transactionRepository.lastUpdate
+        assertEquals(11L, update?.id)
+        assertEquals(520.0, update?.amount ?: 0.0, 0.0)
+        assertEquals("Food", update?.category)
+        assertEquals(RepeatFrequency.WEEKLY, update?.repeatSchedule?.frequency)
+        assertEquals(null, expenseRepository.lastRequest)
+        assertEquals(77L, (saved.await() as ExpenseEvent.Saved).result.recurringExpenseId)
+    }
+
+    @Test
+    fun editingWithNoAmount_isNotSaved() = runTest {
+        val transactionRepository = FakeTransactionRepository(listOf(savedExpense()))
+        val viewModel = createViewModel(FakeExpenseRepository(), transactionRepository = transactionRepository)
+        advanceUntilIdle()
+        viewModel.initializeEdit(expenseId = 11L)
+        advanceUntilIdle()
+
+        viewModel.onAmountChanged("")
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isSubmitEnabled)
+        assertEquals(null, transactionRepository.lastUpdate)
+    }
+
+    @Test
+    fun incomeAndMissingRows_doNotOpenInTheExpenseEditor() = runTest {
+        val income = savedExpense().copy(id = 12L, type = TransactionRecordType.INCOME)
+        val viewModel = createViewModel(
+            FakeExpenseRepository(),
+            transactionRepository = FakeTransactionRepository(listOf(income)),
+        )
+        advanceUntilIdle()
+
+        viewModel.initializeEdit(expenseId = 12L)
+        viewModel.initializeEdit(expenseId = 404L)
+        viewModel.initializeEdit(expenseId = null)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isEditMode)
+        assertEquals("", viewModel.uiState.value.amountInput)
+    }
+
+    @Test
+    fun amount_keepsDigitsOnly_andAtMostNineOfThem() = runTest {
+        val viewModel = createViewModel(FakeExpenseRepository())
+        advanceUntilIdle()
+
+        viewModel.onAmountChanged("1,23a4.5")
+        assertEquals("12345", viewModel.uiState.value.amountInput)
+
+        viewModel.onAmountChanged("12345678901")
+        assertEquals("123456789", viewModel.uiState.value.amountInput)
+
+        viewModel.onAmountChanged("000")
+        assertFalse(viewModel.uiState.value.isSubmitEnabled)
+    }
+
+    private fun savedExpense() = TransactionRecord(
+        id = 11L,
+        title = "Food",
+        note = "Dinner",
+        amount = 480.0,
+        type = TransactionRecordType.EXPENSE,
+        category = "Food",
+        attachmentUri = "content://bill",
+        attachmentName = "bill.pdf",
+        attachmentType = "DOCUMENT",
+        occurredAtEpochMillis = 1_700_000_000_000L,
+        paymentMethod = PaymentMethod.CARD,
+    )
+
     private fun createViewModel(
         expenseRepository: FakeExpenseRepository,
         categoryRepository: FakeCategoryRepository = FakeCategoryRepository(),
+        transactionRepository: FakeTransactionRepository = FakeTransactionRepository(),
     ): ExpenseViewModel {
         val countryProvider = FakeCountryProvider()
         val currencyCatalog = CurrencyCatalog()
@@ -297,7 +449,7 @@ class ExpenseViewModelTest {
                 appCurrencyManager = appCurrencyManager,
                 currencyCatalog = currencyCatalog,
             ),
-            transactionRepository = FakeTransactionRepository(),
+            transactionRepository = transactionRepository,
         )
     }
 
@@ -310,8 +462,12 @@ class ExpenseViewModelTest {
 
         val addedNames = mutableListOf<String>()
 
+        /** When true, a new category is recorded but not listed yet, like a slow database write. */
+        var holdNewCategories = false
+
         override suspend fun addCategory(name: String) {
             addedNames += name
+            if (holdNewCategories) return
             val next = categories.value.size + 100L
             categories.value = categories.value + ExpenseCategory(
                 id = next,
@@ -354,13 +510,19 @@ class ExpenseViewModelTest {
         override fun getCurrencySymbol(): String = "$"
     }
 
-    private class FakeTransactionRepository : TransactionRepository {
-        override fun observeTransactions() = MutableStateFlow(emptyList<TransactionRecord>()).asStateFlow()
+    private class FakeTransactionRepository(
+        private val saved: List<TransactionRecord> = emptyList(),
+        private val savedRepeat: RepeatSchedule? = null,
+    ) : TransactionRepository {
+        var lastUpdate: TransactionUpdate? = null
+
+        override fun observeTransactions() = MutableStateFlow(saved).asStateFlow()
         override fun observeRecentTransactions(
             limit: Int,
-        ) = MutableStateFlow(emptyList<TransactionRecord>()).asStateFlow()
-        override suspend fun getTransactionsFrom(fromEpochMillis: Long): List<TransactionRecord> = emptyList()
-        override suspend fun getRepeatScheduleForTransaction(id: Long): RepeatSchedule? = null
+        ) = MutableStateFlow(saved).asStateFlow()
+        override suspend fun getTransactionsFrom(fromEpochMillis: Long): List<TransactionRecord> = saved
+        override suspend fun getTransactionById(id: Long): TransactionRecord? = saved.firstOrNull { it.id == id }
+        override suspend fun getRepeatScheduleForTransaction(id: Long): RepeatSchedule? = savedRepeat
         override suspend fun updateExpenseTransaction(
             id: Long,
             amount: Double,
@@ -372,8 +534,24 @@ class ExpenseViewModelTest {
             occurredAtEpochMillis: Long,
             repeatSchedule: RepeatSchedule?,
             paymentMethod: PaymentMethod?,
-        ) = Unit
+        ): ExpenseSubmissionResult {
+            lastUpdate = TransactionUpdate(id, amount, note, category, occurredAtEpochMillis, repeatSchedule)
+            return if (repeatSchedule != null) {
+                ExpenseSubmissionResult(recurringExpenseId = 77L, nextRunAtEpochMillis = occurredAtEpochMillis + 1)
+            } else {
+                ExpenseSubmissionResult()
+            }
+        }
     }
+
+    private data class TransactionUpdate(
+        val id: Long,
+        val amount: Double,
+        val note: String?,
+        val category: String,
+        val occurredAtEpochMillis: Long,
+        val repeatSchedule: RepeatSchedule?,
+    )
 
     private class FakeCurrencyPreferenceRepository : CurrencyPreferenceRepository {
         private val selectedCurrencyCode = MutableStateFlow<String?>(null)
