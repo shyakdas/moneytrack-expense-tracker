@@ -94,6 +94,9 @@ class HomeViewModel @Inject constructor(
             expensesAmount = monthlyExpenses,
             expensesText = formatCurrency(monthlyExpenses, selectedCurrencyCode),
             spendFrequencyPoints = spendFrequencyPoints,
+            spendFrequencyAmountTexts = spendFrequencyPoints.map { point ->
+                formatCurrency(point.toDouble(), selectedCurrencyCode)
+            },
             hasSpendFrequencyData = spendFrequencyPoints.any { point -> point > 0f },
             transactions = selectedMonthTransactions
                 .take(HOME_RECENT_TRANSACTION_LIMIT)

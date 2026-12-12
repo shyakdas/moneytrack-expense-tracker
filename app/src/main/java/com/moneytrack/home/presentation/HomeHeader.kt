@@ -50,6 +50,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -262,7 +263,7 @@ private fun PaceRing(
         Brush.sweepGradient(listOf(arcColor.copy(alpha = 0.7f), arcColor, arcColor.copy(alpha = 0.7f)))
     }
     val dotColor = colors.onSurface
-    Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = 5.dp.toPx()
             val inset = stroke / 2f + 3.dp.toPx()
@@ -287,14 +288,19 @@ private fun PaceRing(
             val r = arcSize.width / 2f
             val c = Offset(size.width / 2f, size.height / 2f)
             val dot = Offset(c.x + (r * cos(angle)).toFloat(), c.y + (r * sin(angle)).toFloat())
-            drawCircle(dotColor.copy(alpha = 0.18f * breath), radius = stroke * (1.2f + breath), center = dot)
+            // The halo stays small so it never reaches the day and month in the middle.
+            drawCircle(dotColor.copy(alpha = 0.18f * breath), radius = stroke * (0.8f + 0.5f * breath), center = dot)
             drawCircle(dotColor, radius = stroke * 0.55f, center = dot)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = day.toString(), style = AppTheme.typography.titleMedium, color = colors.onSurface)
+            Text(
+                text = day.toString(),
+                style = AppTheme.typography.titleMedium.copy(lineHeight = 18.sp),
+                color = colors.onSurface,
+            )
             Text(
                 text = monthShort.uppercase(Locale.getDefault()),
-                style = AppTheme.typography.labelSmall,
+                style = AppTheme.typography.labelSmall.copy(lineHeight = 12.sp),
                 color = colors.onSurfaceVariant,
             )
         }
