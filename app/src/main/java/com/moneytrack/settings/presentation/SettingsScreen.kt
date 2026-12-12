@@ -18,15 +18,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -40,6 +46,7 @@ import com.moneytrack.settings.domain.model.AppThemeMode
 import ui.components.calm.CalmCard
 import ui.components.calm.CalmDivider
 import ui.components.calm.CalmListRow
+import ui.components.calm.CalmSwitch
 import ui.components.calm.CalmTopBar
 import ui.components.calm.collapsingTopBar
 import ui.components.calm.rememberCollapsingTopBar
@@ -60,7 +67,12 @@ fun SettingsRoute(
 
     SettingsScreen(
         uiState = uiState,
-        actions = actions,
+        actions = actions.copy(
+            onBudgetWarningsChange = viewModel::setBudgetWarnings,
+            onMonthlySummaryChange = viewModel::setMonthlySummary,
+            onUsageDataChange = viewModel::setUsageData,
+            onCrashReportsChange = viewModel::setCrashReports,
+        ),
     )
 }
 
@@ -71,6 +83,11 @@ data class SettingsScreenActions(
     val onSecurityClick: () -> Unit,
     val onNotificationClick: () -> Unit,
     val onAboutClick: () -> Unit,
+    val onPaymentAlertsClick: () -> Unit = {},
+    val onBudgetWarningsChange: (Boolean) -> Unit = {},
+    val onMonthlySummaryChange: (Boolean) -> Unit = {},
+    val onUsageDataChange: (Boolean) -> Unit = {},
+    val onCrashReportsChange: (Boolean) -> Unit = {},
 )
 
 @Composable
@@ -123,7 +140,35 @@ fun SettingsScreen(
                     onClick = actions.onThemeClick,
                 )
             }
-            SectionLabel(text = stringResource(R.string.settings_section_privacy), modifier = Modifier.enterUp(2))
+            SectionLabel(text = stringResource(R.string.settings_section_smart), modifier = Modifier.enterUp(2))
+            CalmCard(modifier = Modifier.enterUp(2)) {
+                SwitchRow(
+                    title = stringResource(id = R.string.settings_budget_warnings),
+                    subtitle = stringResource(id = R.string.settings_budget_warnings_desc),
+                    icon = Icons.Outlined.NotificationImportant,
+                    checked = uiState.insights.budgetWarnings,
+                    onCheckedChange = actions.onBudgetWarningsChange,
+                )
+                CalmDivider(inset = RowDividerInset)
+                SwitchRow(
+                    title = stringResource(id = R.string.settings_monthly_summary),
+                    subtitle = stringResource(id = R.string.settings_monthly_summary_desc),
+                    icon = Icons.Outlined.CalendarMonth,
+                    checked = uiState.insights.monthlySummary,
+                    onCheckedChange = actions.onMonthlySummaryChange,
+                )
+                CalmDivider(inset = RowDividerInset)
+                CalmListRow(
+                    title = stringResource(id = R.string.settings_payment_alerts),
+                    subtitle = stringResource(id = R.string.settings_payment_alerts_desc),
+                    icon = Icons.Outlined.Sms,
+                    value = stringResource(
+                        id = if (uiState.insights.paymentAlerts) R.string.settings_on else R.string.settings_off,
+                    ),
+                    onClick = actions.onPaymentAlertsClick,
+                )
+            }
+            SectionLabel(text = stringResource(R.string.settings_section_privacy), modifier = Modifier.enterUp(3))
             CalmCard(modifier = Modifier.enterUp(3)) {
                 CalmListRow(
                     title = stringResource(id = R.string.settings_security),
@@ -142,6 +187,22 @@ fun SettingsScreen(
                     ),
                     onClick = actions.onNotificationClick,
                 )
+                CalmDivider(inset = RowDividerInset)
+                SwitchRow(
+                    title = stringResource(id = R.string.settings_usage_data),
+                    subtitle = stringResource(id = R.string.settings_usage_data_desc),
+                    icon = Icons.Outlined.Insights,
+                    checked = uiState.insights.usageData,
+                    onCheckedChange = actions.onUsageDataChange,
+                )
+                CalmDivider(inset = RowDividerInset)
+                SwitchRow(
+                    title = stringResource(id = R.string.settings_crash_reports),
+                    subtitle = stringResource(id = R.string.settings_crash_reports_desc),
+                    icon = Icons.Outlined.BugReport,
+                    checked = uiState.insights.crashReports,
+                    onCheckedChange = actions.onCrashReportsChange,
+                )
             }
             CalmCard(modifier = Modifier.enterUp(4)) {
                 CalmListRow(
@@ -153,6 +214,25 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
+}
+
+/** A settings row whose switch, or the row itself, turns the option on and off. */
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    CalmListRow(
+        title = title,
+        subtitle = subtitle,
+        icon = icon,
+        showChevron = false,
+        onClick = { onCheckedChange(!checked) },
+        trailing = { CalmSwitch(checked = checked, onCheckedChange = onCheckedChange) },
+    )
 }
 
 @Suppress("UnusedPrivateMember")

@@ -4,6 +4,8 @@ package com.moneytrack.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.insights.data.InsightsSettings
+import com.moneytrack.insights.data.InsightsSettingsRepository
 import com.moneytrack.locale.CurrencyCatalog
 import com.moneytrack.reminder.domain.usecase.ObserveReminderNotificationSettingsUseCase
 import com.moneytrack.security.domain.model.PinSetupStatus
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -26,6 +29,7 @@ class SettingsViewModel @Inject constructor(
     observeAppCurrencyCodeUseCase: ObserveAppCurrencyCodeUseCase,
     observeAppThemeModeUseCase: ObserveAppThemeModeUseCase,
     private val currencyCatalog: CurrencyCatalog,
+    private val insightsSettingsRepository: InsightsSettingsRepository,
 ) : ViewModel() {
 
     private val baseState = SettingsUiState(
@@ -40,8 +44,10 @@ class SettingsViewModel @Inject constructor(
         getPinSetupStatusUseCase(),
         observeAppCurrencyCodeUseCase(),
         observeAppThemeModeUseCase(),
-    ) { reminderSettings, pinStatus, currencyCode, themeMode ->
+        insightsSettingsRepository.settings,
+    ) { reminderSettings, pinStatus, currencyCode, themeMode, insights ->
         baseState.copy(
+            insights = insights,
             currencySymbol = currencyCatalog.find(currencyCode)?.symbol ?: currencyCode,
             themeMode = themeMode,
             securityType = pinStatus.toSettingsSecurityType(),
@@ -52,6 +58,22 @@ class SettingsViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(WHILE_SUBSCRIBED_TIMEOUT_MS),
         initialValue = baseState,
     )
+
+    fun setBudgetWarnings(enabled: Boolean) {
+        viewModelScope.launch { insightsSettingsRepository.setBudgetWarnings(enabled) }
+    }
+
+    fun setMonthlySummary(enabled: Boolean) {
+        viewModelScope.launch { insightsSettingsRepository.setMonthlySummary(enabled) }
+    }
+
+    fun setUsageData(enabled: Boolean) {
+        viewModelScope.launch { insightsSettingsRepository.setUsageData(enabled) }
+    }
+
+    fun setCrashReports(enabled: Boolean) {
+        viewModelScope.launch { insightsSettingsRepository.setCrashReports(enabled) }
+    }
 
     private companion object {
         private const val DEFAULT_CURRENCY_SYMBOL = "$"
@@ -66,6 +88,7 @@ data class SettingsUiState(
     val themeMode: AppThemeMode,
     val securityType: SettingsSecurityType = SettingsSecurityType.NOT_SET,
     val notificationsPerDay: Int,
+    val insights: InsightsSettings = InsightsSettings(),
 )
 
 enum class SettingsSecurityType {

@@ -21,6 +21,7 @@ import com.moneytrack.profile.domain.model.ExportCategoryTotal
 import com.moneytrack.profile.domain.model.ExportReport
 import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.model.TransactionRecordType
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -48,15 +49,51 @@ internal fun writePdfReportToUri(
     }.isSuccess
 }
 
+/**
+ * What a monthly statement adds to the export layout: its own title, three totals that compare the month, a chart of
+ * spending by day and plain-language notes on where the user could save.
+ */
+internal data class StatementPdfContent(
+    val title: String,
+    val changeText: String,
+    val budgetUsedText: String,
+    val dailyTotals: List<Double>,
+    val savingNotes: List<String>,
+)
+
+/** Writes a monthly statement to [file]: the charts and notes first, then every transaction of the month. */
+internal fun writeStatementPdf(
+    context: Context,
+    file: File,
+    report: ExportReport,
+    statement: StatementPdfContent,
+    formatAmount: (Double) -> String,
+): Boolean {
+    return runCatching {
+        file.parentFile?.mkdirs()
+        val partial = File(file.parentFile, file.name + ".part")
+        val document = PdfReportRenderer(context, report, formatAmount, statement).render()
+        try {
+            partial.outputStream().use { stream -> document.writeTo(stream) }
+        } finally {
+            document.close()
+        }
+        // Renamed only when complete, so a half-written file never shows in the list.
+        if (!partial.renameTo(file)) throw IOException("Unable to save the statement.")
+    }.isSuccess
+}
+
 private class PdfReportRenderer(
     private val context: Context,
     private val report: ExportReport,
     private val formatAmount: (Double) -> String,
+    private val statement: StatementPdfContent? = null,
 ) {
     private val document = PdfDocument()
     private var page: PdfDocument.Page? = null
     private var pageNumber = 0
     private var y = 0f
+    private val documentTitle: String = statement?.title ?: context.getString(R.string.export_pdf_title)
 
     private val locale: Locale = Locale.getDefault()
     private val longDate = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "dMMMyyyy"), locale)
@@ -71,8 +108,12 @@ private class PdfReportRenderer(
 
     fun render(): PdfDocument {
         startPage(first = true)
-        drawSummary()
+        if (statement != null) drawStatementSummary(statement) else drawSummary()
         drawCategories()
+        if (statement != null) {
+            drawDailyChart(statement.dailyTotals)
+            drawSavingNotes(statement.savingNotes)
+        }
         drawTransactions()
         finishPage()
         return document
@@ -120,7 +161,7 @@ private class PdfReportRenderer(
         }
         canvas.drawRect(band, bandPaint)
         canvas.drawText(context.getString(R.string.app_name), MARGIN, 48f, text(22f, WHITE, bold = true))
-        canvas.drawText(context.getString(R.string.export_pdf_title), MARGIN, 72f, text(14f, WHITE))
+        canvas.drawText(documentTitle, MARGIN, 72f, text(14f, WHITE))
         canvas.drawText(
             context.getString(
                 R.string.export_pdf_period,
@@ -142,7 +183,7 @@ private class PdfReportRenderer(
 
     private fun drawRunningHeader() {
         canvas.drawText(
-            "${context.getString(R.string.app_name)} · ${context.getString(R.string.export_pdf_title)}",
+            "${context.getString(R.string.app_name)} · $documentTitle",
             MARGIN,
             40f,
             text(10f, MUTED, bold = true),
@@ -166,6 +207,99 @@ private class PdfReportRenderer(
             canvas.drawText(fit(value, valuePaint, width - 28f), left + 14f, y + 49f, valuePaint)
         }
         y += 64f + 32f
+    }
+
+    private fun drawStatementSummary(statement: StatementPdfContent) {
+        val gap = 12f
+        val width = (CONTENT_WIDTH - gap * 2) / 3
+        val cards = listOf(
+            Triple(R.string.export_pdf_spent, formatAmount(report.totalSpent), EXPENSE),
+            Triple(R.string.statement_pdf_vs_last_month, statement.changeText, INK),
+            Triple(R.string.statement_pdf_budget_used, statement.budgetUsedText, INK),
+        )
+        cards.forEachIndexed { index, (label, value, color) ->
+            val left = MARGIN + index * (width + gap)
+            canvas.drawRoundRect(RectF(left, y, left + width, y + 64f), 12f, 12f, fill(SURFACE))
+            canvas.drawText(context.getString(label), left + 14f, y + 24f, text(10f, MUTED))
+            val valuePaint = text(18f, color, bold = true)
+            canvas.drawText(fit(value, valuePaint, width - 28f), left + 14f, y + 49f, valuePaint)
+        }
+        y += 64f + 32f
+    }
+
+    // endregion
+
+    // region Statement charts and notes
+
+    /** One bar for each day of the month, so busy days stand out. */
+    private fun drawDailyChart(dailyTotals: List<Double>) {
+        if (dailyTotals.isEmpty()) return
+        ensureRoom(SECTION_TITLE_HEIGHT + DAILY_CHART_HEIGHT + 40f)
+        drawSectionTitle(context.getString(R.string.statement_pdf_by_day))
+        val largest = dailyTotals.maxOrNull()?.takeIf { it > 0.0 } ?: 1.0
+        val slot = CONTENT_WIDTH / dailyTotals.size
+        val barWidth = (slot * 0.6f).coerceAtLeast(2f)
+        val bottom = y + DAILY_CHART_HEIGHT
+        canvas.drawLine(MARGIN, bottom, RIGHT, bottom, linePaint)
+        dailyTotals.forEachIndexed { index, amount ->
+            val left = MARGIN + index * slot + (slot - barWidth) / 2
+            val height = (DAILY_CHART_HEIGHT * (amount / largest)).toFloat()
+            if (amount > 0.0) {
+                canvas.drawRoundRect(
+                    RectF(left, bottom - height.coerceAtLeast(2f), left + barWidth, bottom),
+                    2f,
+                    2f,
+                    fill(BRAND_START),
+                )
+            }
+            val day = index + 1
+            if (day == 1 || day % 5 == 0) {
+                canvas.drawText(
+                    day.toString(),
+                    left + barWidth / 2,
+                    bottom + 12f,
+                    text(8f, MUTED, align = Paint.Align.CENTER),
+                )
+            }
+        }
+        y = bottom + 36f
+    }
+
+    /** Short notes on where the user could save, each wrapped over as many lines as it needs. */
+    private fun drawSavingNotes(notes: List<String>) {
+        if (notes.isEmpty()) return
+        drawSectionTitle(context.getString(R.string.statement_pdf_where_to_save))
+        val paint = text(11f, INK)
+        notes.forEach { note ->
+            val lines = wrap(note, paint, CONTENT_WIDTH - 16f)
+            ensureRoom(lines.size * NOTE_LINE_HEIGHT + 8f)
+            canvas.drawCircle(MARGIN + 3f, y + 10f, 2.5f, fill(BRAND_END))
+            lines.forEachIndexed { index, line ->
+                canvas.drawText(line, MARGIN + 14f, y + 14f + index * NOTE_LINE_HEIGHT, paint)
+            }
+            y += lines.size * NOTE_LINE_HEIGHT + 8f
+        }
+        y += 20f
+    }
+
+    private fun wrap(
+        value: String,
+        paint: TextPaint,
+        width: Float,
+    ): List<String> {
+        val lines = mutableListOf<String>()
+        var current = ""
+        value.split(" ").forEach { word ->
+            val candidate = if (current.isEmpty()) word else "$current $word"
+            if (paint.measureText(candidate) <= width || current.isEmpty()) {
+                current = candidate
+            } else {
+                lines += current
+                current = word
+            }
+        }
+        if (current.isNotEmpty()) lines += current
+        return lines
     }
 
     // endregion
@@ -346,6 +480,8 @@ private class PdfReportRenderer(
         const val TABLE_HEADER_HEIGHT = 22f
         const val TRANSACTION_ROW_HEIGHT = 38f
         const val MAX_CATEGORY_ROWS = 12
+        const val DAILY_CHART_HEIGHT = 90f
+        const val NOTE_LINE_HEIGHT = 15f
 
         const val COL_DATE = MARGIN
         const val COL_DETAILS = MARGIN + 72f

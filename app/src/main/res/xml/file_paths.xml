@@ -8,4 +8,10 @@
     <cache-path
         name="profile_camera"
         path="profile_camera/" />
+    <files-path
+        name="statements"
+        path="statements/" />
+    <files-path
+        name="receipts"
+        path="receipts/" />
 </paths>

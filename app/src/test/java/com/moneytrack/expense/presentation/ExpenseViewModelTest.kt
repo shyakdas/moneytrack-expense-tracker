@@ -15,10 +15,14 @@ import com.moneytrack.expense.domain.usecase.AddCategoryUseCase
 import com.moneytrack.expense.domain.usecase.EnsureDefaultCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.ObserveCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.SubmitExpenseUseCase
+import com.moneytrack.insights.data.PaymentDraftRepository
 import com.moneytrack.locale.AppCurrencyManager
 import com.moneytrack.locale.CountryProvider
 import com.moneytrack.locale.CurrencyCatalog
 import com.moneytrack.locale.CurrencyFormatter
+import com.moneytrack.payment.PaymentAlert
+import com.moneytrack.payment.PaymentDraft
+import com.moneytrack.receipt.ReceiptScan
 import com.moneytrack.settings.domain.repository.CurrencyPreferenceRepository
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.settings.domain.usecase.ObserveSelectedCurrencyCodeUseCase
@@ -63,6 +67,48 @@ class ExpenseViewModelTest {
         assertEquals(2500.0, request?.amount ?: 0.0, 0.0)
         assertEquals("Expense", request?.category)
         assertTrue(viewModel.uiState.value.isSubmitEnabled)
+    }
+
+    @Test
+    fun paymentDraft_fillsTheFormAndIsRemovedOnceSaved() = runTest {
+        val expenseRepository = FakeExpenseRepository()
+        val drafts = FakePaymentDraftRepository(
+            PaymentDraft("d1", 249.6, "Swiggy", PaymentMethod.UPI, 1_797_087_600_000L),
+        )
+        val viewModel = createViewModel(expenseRepository = expenseRepository, paymentDraftRepository = drafts)
+
+        viewModel.initializeFromDraft("d1")
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertEquals("250", state.amountInput)
+        assertEquals("Swiggy", state.description)
+        assertEquals(PaymentMethod.UPI, state.paymentMethod)
+        assertEquals(1_797_087_600_000L, state.occurredAtEpochMillis)
+
+        viewModel.submitExpense()
+        advanceUntilIdle()
+        assertEquals(250.0, expenseRepository.lastRequest?.amount ?: 0.0, 0.0)
+        assertTrue(drafts.removed.contains("d1"))
+    }
+
+    @Test
+    fun receiptScan_fillsAmountShopAndDate_andKeepsATypedNote() = runTest {
+        val viewModel = createViewModel(expenseRepository = FakeExpenseRepository())
+
+        viewModel.onDescriptionChanged("Team lunch")
+        viewModel.onReceiptScanned(
+            scan = ReceiptScan(amount = 1180.0, merchant = "Cafe Mocha", occurredAtEpochMillis = 1_796_000_000_000L),
+            imageUriString = "content://receipt",
+            imageName = "receipt.jpg",
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals("1180", state.amountInput)
+        assertEquals("Team lunch", state.description)
+        assertEquals(1_796_000_000_000L, state.occurredAtEpochMillis)
+        assertEquals(ExpenseAttachmentType.IMAGE, state.attachment?.type)
+        assertEquals("content://receipt", state.attachment?.uriString)
     }
 
     @Test
@@ -469,6 +515,7 @@ class ExpenseViewModelTest {
         expenseRepository: FakeExpenseRepository,
         categoryRepository: FakeCategoryRepository = FakeCategoryRepository(),
         transactionRepository: FakeTransactionRepository = FakeTransactionRepository(),
+        paymentDraftRepository: FakePaymentDraftRepository = FakePaymentDraftRepository(),
     ): ExpenseViewModel {
         val countryProvider = FakeCountryProvider()
         val currencyCatalog = CurrencyCatalog()
@@ -494,6 +541,7 @@ class ExpenseViewModelTest {
                 currencyCatalog = currencyCatalog,
             ),
             transactionRepository = transactionRepository,
+            paymentDraftRepository = paymentDraftRepository,
         )
     }
 
@@ -604,6 +652,22 @@ class ExpenseViewModelTest {
 
         override suspend fun saveSelectedCurrencyCode(currencyCode: String) {
             selectedCurrencyCode.value = currencyCode
+        }
+    }
+
+    private class FakePaymentDraftRepository(vararg initial: PaymentDraft) : PaymentDraftRepository {
+        private val state = MutableStateFlow(initial.toList())
+        val removed = mutableListOf<String>()
+
+        override val drafts: Flow<List<PaymentDraft>> = state.asStateFlow()
+
+        override suspend fun add(alert: PaymentAlert, postedAtEpochMillis: Long): Boolean = false
+
+        override suspend fun get(id: String): PaymentDraft? = state.value.firstOrNull { it.id == id }
+
+        override suspend fun remove(id: String) {
+            removed += id
+            state.value = state.value.filterNot { it.id == id }
         }
     }
 }

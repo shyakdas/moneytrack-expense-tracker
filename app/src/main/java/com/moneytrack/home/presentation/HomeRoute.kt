@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.home.domain.model.Budget
+import com.moneytrack.insights.presentation.HomeInsightCards
 import com.moneytrack.reminder.presentation.NotificationPermissionUiState
 import com.moneytrack.reminder.presentation.NotificationPermissionViewModel
 import com.moneytrack.voice.VoiceCaptureActivity
@@ -34,6 +35,8 @@ fun HomeRoute(
     onProfileClick: () -> Unit,
     onAddExpenseClick: () -> Unit,
     onEditExpenseClick: (Long) -> Unit = {},
+    onOpenStatement: (monthKey: String) -> Unit = {},
+    onAddDraft: (draftId: String) -> Unit = {},
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val notificationPermissionViewModel: NotificationPermissionViewModel = hiltViewModel()
@@ -53,6 +56,8 @@ fun HomeRoute(
             onProfileClick = onProfileClick,
             onAddExpenseClick = onAddExpenseClick,
             onEditExpenseClick = onEditExpenseClick,
+            onOpenStatement = onOpenStatement,
+            onAddDraft = onAddDraft,
         ),
     )
 }
@@ -166,6 +171,9 @@ private fun HomeScreenWithSheets(
             onSetBudgetClick = onSetBudgetClick,
             onAddExpenseClick = actions.onAddExpenseClick,
             onVoiceAddClick = { context.startActivity(VoiceCaptureActivity.intent(context, fromApp = true)) },
+            insightCards = {
+                HomeInsightCards(onOpenStatement = actions.onOpenStatement, onAddDraft = actions.onAddDraft)
+            },
         )
     }
 }
@@ -263,6 +271,8 @@ private data class HomeRouteActions(
     val onProfileClick: () -> Unit,
     val onAddExpenseClick: () -> Unit,
     val onEditExpenseClick: (Long) -> Unit,
+    val onOpenStatement: (String) -> Unit,
+    val onAddDraft: (String) -> Unit,
 )
 
 private data class HomePromptState(

@@ -27,6 +27,9 @@ plugins {
 
     // Add the dependency for the Google services Gradle plugin
     id("com.google.gms.google-services") version "4.4.4" apply false
+
+    // Crash reports, which people can switch off in Settings
+    alias(libs.plugins.firebase.crashlytics) apply false
 }
 
 buildscript {

@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.detekt)
     alias(libs.plugins.hilt.android)
     id("com.google.gms.google-services")
+    alias(libs.plugins.firebase.crashlytics)
     jacoco
 }
 
@@ -245,6 +246,12 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+
+    // Receipt scan: Google's document scanner and on-device text recognition (Latin and Devanagari)
+    implementation(libs.mlkit.document.scanner)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.devanagari)
 
     // Hilt DI
     implementation(libs.hilt.android)
