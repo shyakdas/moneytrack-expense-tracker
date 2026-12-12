@@ -32,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -290,12 +291,14 @@ private fun FilterRow(
                     },
                     selected = category == selectedCategory,
                     onClick = { onCategorySelected(category) },
+                    // Keeps the pill's look and reserves a 48dp tap area, like Material's own filter chips.
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                 )
             }
         }
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .tactileClickable(
                     pressedScale = 0.9f,
                     shape = CircleShape,

@@ -48,12 +48,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -214,7 +216,11 @@ private fun HomeContent(
                     }
                 }
                 if (uiState.hasBudget || uiState.hasSpendFrequencyData) {
-                    WeekCard(points = uiState.spendFrequencyPoints, modifier = Modifier.enterUp(1))
+                    WeekCard(
+                        points = uiState.spendFrequencyPoints,
+                        amountTexts = uiState.spendFrequencyAmountTexts,
+                        modifier = Modifier.enterUp(1),
+                    )
                 }
                 SectionHeader(
                     title = stringResource(AppR.string.home_recent),
@@ -406,10 +412,14 @@ private fun SetBudgetCard(
 
 /** Seven soft bars for the last 7 days; today is the solid one. Bars grow in on first show. */
 @Composable
-private fun WeekCard(points: List<Float>, modifier: Modifier = Modifier) {
+private fun WeekCard(points: List<Float>, amountTexts: List<String>, modifier: Modifier = Modifier) {
     val values = points.takeLast(WEEK_DAYS).let { list -> List(WEEK_DAYS - list.size) { 0f } + list }
+    val amounts = amountTexts.takeLast(WEEK_DAYS).let { list -> List(WEEK_DAYS - list.size) { "" } + list }
     val max = values.maxOrNull()?.takeIf { it > 0f } ?: 1f
-    val labels = remember { lastSevenDayInitials() }
+    val labels = remember { lastSevenDayNames(Calendar.SHORT).map { name -> name.take(1) } }
+    val fullNames = remember { lastSevenDayNames(Calendar.LONG) }
+    // Faded days sit at 55% of the bar color over the card: about 3.2:1 in light, 3.6:1 in dark.
+    val fadedBarColor = AppTheme.colors.primary.copy(alpha = FADED_BAR_ALPHA).compositeOver(AppTheme.colors.surface)
     val isPreview = isMotionReduced()
     val grow = remember { Animatable(if (isPreview) 1f else 0f) }
     LaunchedEffect(Unit) {
@@ -434,7 +444,11 @@ private fun WeekCard(points: List<Float>, modifier: Modifier = Modifier) {
             values.forEachIndexed { index, value ->
                 val isToday = index == WEEK_DAYS - 1
                 val target = BAR_MIN_HEIGHT_DP + (BAR_MAX_HEIGHT_DP - BAR_MIN_HEIGHT_DP) * (value / max)
+                val description = listOf(fullNames[index], amounts[index])
+                    .filter { part -> part.isNotBlank() }
+                    .joinToString(", ")
                 Column(
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = description },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -453,7 +467,7 @@ private fun WeekCard(points: List<Float>, modifier: Modifier = Modifier) {
                                     scaleY = grow.value
                                 }
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (isToday) AppTheme.colors.primary else AppTheme.colors.primaryContainer),
+                                .background(if (isToday) AppTheme.colors.primary else fadedBarColor),
                         )
                     }
                     Text(
@@ -467,12 +481,11 @@ private fun WeekCard(points: List<Float>, modifier: Modifier = Modifier) {
     }
 }
 
-private fun lastSevenDayInitials(): List<String> {
+private fun lastSevenDayNames(style: Int): List<String> {
     val calendar = Calendar.getInstance()
     calendar.add(Calendar.DAY_OF_YEAR, -(WEEK_DAYS - 1))
     return List(WEEK_DAYS) {
-        val label = calendar.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, Locale.getDefault())
-            ?.take(1)
+        val label = calendar.getDisplayName(Calendar.DAY_OF_WEEK, style, Locale.getDefault())
             .orEmpty()
         calendar.add(Calendar.DAY_OF_YEAR, 1)
         label
@@ -480,6 +493,7 @@ private fun lastSevenDayInitials(): List<String> {
 }
 
 private const val RANGE_WEEK_LABEL = "Week"
+private const val FADED_BAR_ALPHA = 0.55f
 
 @Suppress("UnusedPrivateMember")
 @Preview(showBackground = true)

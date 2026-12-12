@@ -25,6 +25,8 @@ data class HomeUiState(
     val expensesAmount: Double,
     val expensesText: String,
     val spendFrequencyPoints: List<Float>,
+    /** The same days as [spendFrequencyPoints], as money text for screen readers. */
+    val spendFrequencyAmountTexts: List<String> = emptyList(),
     val hasSpendFrequencyData: Boolean,
     val transactions: List<HomeTransaction>,
     val selectedBottomRoute: String,
