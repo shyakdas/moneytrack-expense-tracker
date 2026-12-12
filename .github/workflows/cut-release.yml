@@ -2,16 +2,14 @@
 
 name: Cut Release
 
-# One click to prepare a release, one approval to ship it. Run it from Actions > Cut Release with a
-# version like 1.1.0:
-#  1. prepare: makes release/1.1 from main (or reuses it for a patch like 1.1.1), sets the iOS
-#     MARKETING_VERSION, drafts the Play "What's new" text from the changes merged since the last
-#     v* tag, opens the release PR into main and starts the Regression workflow on the branch.
-#  2. ship: waits for approval in the "release" environment. After approval it checks that the
-#     Regression report passed for the branch's latest commit, tags it v1.1.0 and starts Play Release
-#     for that tag (closed testing track by default). Nothing is tagged or shipped without approval.
-# The Android versionName comes from the tag (1.1.0) and the versionCode is 100 + the Play Release
-# run number, so nothing in app/build.gradle.kts needs changing for a release.
+# One click to prepare a release, one approval to tag it. Run it from Actions > Cut Release on main
+# with a version like 1.1.0:
+#  1. prepare: makes release/1.1 from main (or reuses it for a patch like 1.1.1), opens the release
+#     PR into main with the "regression" label and starts the Regression workflow on the branch.
+#  2. tag: waits for approval in the "release" environment. After approval it checks that the
+#     Regression report passed for the branch's latest commit, then tags that commit v1.1.0.
+# It does not build, sign or upload anything, and it does not change the app's version: set
+# versionCode and versionName in app/build.gradle.kts on the branch before you approve.
 # Needs: a "release" environment with you as required reviewer, and Settings > Actions > General >
 # "Allow GitHub Actions to create and approve pull requests". See docs/releasing.md.
 on:
@@ -21,13 +19,6 @@ on:
         description: Version to release, like 1.1.0
         required: true
         type: string
-      track:
-        description: Play track to ship to after approval
-        type: choice
-        options:
-          - alpha
-          - internal
-        default: alpha
 
 concurrency:
   group: cut-release
@@ -79,34 +70,11 @@ jobs:
         env:
           BRANCH: ${{ steps.version.outputs.branch }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
             echo "Reusing $BRANCH for a patch release."
-            git checkout -B "$BRANCH" "origin/$BRANCH"
           else
-            git checkout -b "$BRANCH"
+            git push origin "HEAD:refs/heads/$BRANCH"
           fi
-
-      - name: Set the version and draft release notes
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          sed -i -E "s/^( *MARKETING_VERSION: ).*/\1\"$VERSION\"/" iosApp/project.yml
-          python3 scripts/release_notes.py --version "$VERSION" \
-            --play-out fastlane/metadata/android/en-US/changelogs/default.txt \
-            --markdown-out "$RUNNER_TEMP/notes.md"
-          git add iosApp/project.yml fastlane/metadata/android/en-US/changelogs/default.txt
-          if git diff --cached --quiet; then
-            echo "Version and notes already up to date."
-          else
-            git commit -m "chore(release): prepare v$VERSION"
-          fi
-
-      - name: Push the branch
-        env:
-          BRANCH: ${{ steps.version.outputs.branch }}
-        run: git push origin "$BRANCH"
 
       - name: Open the release PR
         id: pr
@@ -115,6 +83,21 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           owner="${REPO%%/*}"
+          last_tag=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          {
+            echo "Release v$VERSION from \`$BRANCH\`."
+            echo ""
+            if [ -n "$last_tag" ]; then
+              echo "Changes since $last_tag:"
+              git log --no-merges --pretty='- %s' "$last_tag..origin/$BRANCH" 2>/dev/null \
+                || git log --no-merges --pretty='- %s' "$last_tag..HEAD"
+            else
+              echo "First tagged release."
+            fi
+            echo ""
+            echo "The Regression run on this branch must pass before Cut Release tags v$VERSION."
+            echo "Merge this PR into main after the release is tagged."
+          } > "$RUNNER_TEMP/notes.md"
           number=$(gh api "repos/$REPO/pulls?state=open&head=$owner:$BRANCH" --jq '.[0].number // empty')
           if [ -z "$number" ]; then
             number=$(gh api "repos/$REPO/pulls" -f title="chore(release): prepare v$VERSION" \
@@ -123,8 +106,8 @@ jobs:
             gh api "repos/$REPO/issues/$number/comments" -F body=@"$RUNNER_TEMP/notes.md" > /dev/null
           fi
           if [ -n "$number" ]; then
-            # The label is for people reading the PR; a label added by this workflow's token does not
-            # start workflows, so Regression is started directly in the next step.
+            # A label added with this workflow's token starts no workflows, so Regression is
+            # started directly in the next step. The label is for people reading the PR.
             gh api "repos/$REPO/labels" -f name=regression -f color=d93f0b \
               -f description="Run the full regression suite" > /dev/null 2>&1 || true
             gh api "repos/$REPO/issues/$number/labels" -f "labels[]=regression" > /dev/null
@@ -153,12 +136,11 @@ jobs:
             if [ -n "$PR" ]; then echo "- Release PR: $SERVER/$REPO/pull/$PR"; fi
             echo "- Regression is running on the branch: Actions > Regression."
             echo ""
-            echo "Edit the Play notes on the branch if needed. When the report is green, approve the"
-            echo "**ship** job of this run to tag v$VERSION and start Play Release."
+            echo "When it is green, approve the **tag** job of this run to tag v$VERSION."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  ship:
-    name: Tag and ship (needs approval)
+  tag:
+    name: Tag the release (needs approval)
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -166,13 +148,12 @@ jobs:
     environment: release
     permissions:
       contents: write
-      actions: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       VERSION: ${{ needs.prepare.outputs.version }}
       BRANCH: ${{ needs.prepare.outputs.branch }}
-      TRACK: ${{ inputs.track }}
     steps:
       - name: Check regression passed on the latest commit
         id: check
@@ -196,17 +177,10 @@ jobs:
       - name: Tag the release
         env:
           SHA: ${{ steps.check.outputs.sha }}
-        run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$SHA" > /dev/null
-
-      - name: Start Play Release for the tag
-        # A tag created with this workflow's token does not start workflows by itself, so start
-        # Play Release for the tag directly. It builds the signed AAB named after the tag.
         run: |
-          gh api -X POST "repos/$REPO/actions/workflows/play-release.yml/dispatches" \
-            -f ref="v$VERSION" -f "inputs[track]=$TRACK" -f "inputs[status]=completed"
+          gh api "repos/$REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$SHA" > /dev/null
           {
-            echo "### v$VERSION tagged and sent to Play Release ($TRACK track)"
+            echo "### v$VERSION tagged at ${SHA:0:7}"
             echo ""
-            echo "Follow it in Actions > Play Release. Merge the release PR into main afterwards (the"
-            echo "release branch is kept for patch releases)."
+            echo "Build and upload it the way you do today, then merge the release PR into main."
           } >> "$GITHUB_STEP_SUMMARY"

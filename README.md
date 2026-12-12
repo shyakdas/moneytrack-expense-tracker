@@ -211,15 +211,14 @@ Workflows:
 - `.github/workflows/build-apk-main.yml`
 - `.github/workflows/pr-rules.yml`
 - `.github/workflows/regression.yml`
-- `.github/workflows/cut-release.yml`
-- `.github/workflows/play-release.yml`
+- `.github/workflows/deploy.yml`
 
 ## Releasing
 
-Releases are cut from `main` with **Actions > Cut Release**: it makes the `release/x.y` branch,
-drafts the Play "What's new" text, opens the release PR and runs the regression suite. After you
-approve the ship job it tags `vX.Y.Z` and **Play Release** uploads the signed prod bundle to the
-closed testing track. See [docs/releasing.md](docs/releasing.md).
+Ship with **Actions > Deploy to Google Play** (or the Deploy buttons on the
+[releases dashboard](https://shyakdas.github.io/releases/)): closed testing cuts `release/x.y`, runs
+the regression suite, uploads the signed prod bundle and tags `vX.Y.Z`; production promotes the
+closed testing build after your approval. See [docs/releasing.md](docs/releasing.md).
 
 ## Contributing
 
