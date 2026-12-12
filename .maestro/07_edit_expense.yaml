@@ -1,0 +1,25 @@
+# Copyright (c) 2026 shyakdas
+# Opens a saved expense from Activity, changes its amount and sees the new amount in the list.
+appId: com.moneytrack.dev
+tags:
+  - smoke
+---
+- runFlow: subflows/start_fresh.yaml
+- runFlow: subflows/add_food_expense.yaml
+- tapOn:
+    text: ".*Food.*"
+    below: "Today"
+- extendedWaitUntil:
+    visible: "Edit expense"
+    timeout: 10000
+- tapOn: "Amount"
+- eraseText: 12
+- inputText: "400"
+- hideKeyboard
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible:
+      text: ".*400.*"
+      below: "Today"
+    timeout: 10000
+- assertNotVisible: ".*250.*"

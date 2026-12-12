@@ -17,5 +17,7 @@ maestro test --include-tags hindi .maestro
 | 04_profile_photo | Photo options open from the avatar's screen-reader label |
 | 05_settings_language | The Language row in Settings |
 | 06_hindi | The app in Hindi after switching its language |
+| 07_edit_expense | Opening a saved expense, changing its amount and seeing the change |
+| 08_delete_expense | Swiping a saved expense away |
 
-CI runs them in `.github/workflows/ui-automation.yml`, together with the Compose UI tests in `app/src/androidTest`.
+CI runs them in `.github/workflows/ui-automation.yml` and in the release gate, `.github/workflows/regression.yml`, together with the Compose UI tests in `app/src/androidTest`.
