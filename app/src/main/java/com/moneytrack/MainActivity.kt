@@ -7,6 +7,7 @@ import android.graphics.Color
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,6 +16,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import com.moneytrack.applock.AppLockViewModel
+import com.moneytrack.common.ui.applySystemBarStyle
 import com.moneytrack.navigation.AppNavHost
 import com.moneytrack.settings.domain.model.AppThemeMode
 import com.moneytrack.settings.presentation.AppThemeViewModel
@@ -48,13 +50,13 @@ class MainActivity : FragmentActivity() {
             val appLockUiState = appLockViewModel.uiState.collectAsStateWithLifecycle().value
             val appThemeMode = appThemeViewModel.appThemeMode.collectAsStateWithLifecycle().value
             val isSystemDarkTheme = isSystemInDarkTheme()
-            MoneyTrackTheme(
-                darkTheme = when (appThemeMode) {
-                    AppThemeMode.DARK -> true
-                    AppThemeMode.LIGHT -> false
-                    AppThemeMode.SYSTEM -> isSystemDarkTheme
-                },
-            ) {
+            val darkTheme = when (appThemeMode) {
+                AppThemeMode.DARK -> true
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.SYSTEM -> isSystemDarkTheme
+            }
+            LaunchedEffect(darkTheme) { applySystemBarStyle(darkTheme) }
+            MoneyTrackTheme(darkTheme = darkTheme) {
                 if (!uiState.isLoading) {
                     key(uiState.startDestination) {
                         AppNavHost(
