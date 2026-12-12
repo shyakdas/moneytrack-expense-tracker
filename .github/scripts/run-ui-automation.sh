@@ -7,6 +7,10 @@ set -uo pipefail
 
 APP_ID=com.moneytrack.dev
 
+# A slow CI emulator sometimes shows "Pixel Launcher isn't responding" over the app, which blocks
+# every flow after it. Ask Android not to show those dialogs during the run.
+adb shell settings put global hide_error_dialogs 1 || true
+
 ./gradlew :app:connectedDevDebugAndroidTest || exit 1
 adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk || exit 1
 
