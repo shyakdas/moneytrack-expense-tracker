@@ -4,53 +4,54 @@
 
 package ui.components.navigation.bottomNav
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.moneytrack.designsystem.R
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import ui.motion.isMotionReduced
 import ui.theme.AppTheme
 
 private val BarShape = RoundedCornerShape(32.dp)
 
+/** The pill's spring, the same one Picmorrow's dock uses: low damping, so it overshoots a little and settles. */
+internal const val PILL_DAMPING = 0.42f
+
 /**
- * Floating "liquid glass" tab bar (Home, Activity, Profile).
+ * Floating dock tab bar (Home, Activity, Profile), with the same motion as Picmorrow's dock.
  *
- * The bar is a translucent, softly lit pill. Behind the selected tab sits a glass
- * bubble whose two edges follow the selection on different springs: the leading
- * edge snaps ahead and the trailing edge catches up, so the bubble stretches like a
- * drop of liquid while it travels, then settles back into shape.
+ * The bar is a translucent capsule lifted off the bottom edge with a soft glow. Behind the selected tab sits a
+ * pill in the brand gradient that springs across to the tab you pick, overshooting a touch before it settles.
+ * The picked tab's icon pops and turns white on the pill; the other tabs stay quiet. With animations turned off,
+ * the pill jumps straight to its place.
  * Adding an expense lives in [ui.components.calm.AddExpenseButton], not in this bar.
  */
 @Composable
@@ -80,10 +81,11 @@ fun PrimaryBottomNavigation(
                 .height(64.dp)
                 .shadow(elevation = 18.dp, shape = BarShape, clip = false, spotColor = colors.primary)
                 .background(Brush.verticalGradient(listOf(glassTop, glassBottom)), BarShape)
-                .border(width = 1.dp, brush = rim, shape = BarShape),
+                .border(width = 1.dp, brush = rim, shape = BarShape)
+                .padding(6.dp),
         ) {
-            val slot = with(LocalDensity.current) { maxWidth.toPx() } / items.size.coerceAtLeast(1)
-            LiquidBubble(index = selectedIndex, slotWidthPx = slot)
+            val slotWidth = maxWidth / items.size.coerceAtLeast(1)
+            SlidingPill(index = selectedIndex, slotWidth = slotWidth)
             Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 items.forEach { item ->
                     BottomBarItem(
@@ -98,56 +100,29 @@ fun PrimaryBottomNavigation(
     }
 }
 
+/** The gradient pill behind the selected tab. It springs to the new tab, like Picmorrow's dock. */
 @Composable
-private fun LiquidBubble(index: Int, slotWidthPx: Float) {
-    val colors = AppTheme.colors
-    val isDark = colors.background.luminance() < 0.5f
+private fun SlidingPill(index: Int, slotWidth: Dp) {
     val reduced = isMotionReduced()
-    val inset = with(LocalDensity.current) { 6.dp.toPx() }
-    val targetLeft = index * slotWidthPx + inset
-    val targetRight = (index + 1) * slotWidthPx - inset
-    val left = remember { Animatable(targetLeft) }
-    val right = remember { Animatable(targetRight) }
-    LaunchedEffect(targetLeft, targetRight, reduced) {
-        if (reduced) {
-            left.snapTo(targetLeft)
-            right.snapTo(targetRight)
-            return@LaunchedEffect
-        }
-        val movingRight = targetLeft > left.value
-        val fast = spring<Float>(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)
-        val slow = spring<Float>(dampingRatio = 0.78f, stiffness = Spring.StiffnessLow)
-        coroutineScope {
-            launch { left.animateTo(targetLeft, if (movingRight) slow else fast) }
-            launch { right.animateTo(targetRight, if (movingRight) fast else slow) }
-        }
-    }
-    val fill = Brush.horizontalGradient(
-        listOf(colors.primaryGradientStart.copy(alpha = 0.22f), colors.primaryGradientEnd.copy(alpha = 0.22f)),
+    val offset by animateDpAsState(
+        targetValue = slotWidth * index,
+        animationSpec = if (reduced) {
+            snap()
+        } else {
+            spring(dampingRatio = PILL_DAMPING, stiffness = Spring.StiffnessMediumLow)
+        },
+        label = "BottomNavPill",
     )
-    val shine = Color.White.copy(alpha = if (isDark) 0.16f else 0.7f)
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        val width = (right.value - left.value).coerceAtLeast(0f)
-        val rest = slotWidthPx - inset * 2
-        // Stretch makes the drop thinner, like liquid being pulled.
-        val stretch = ((width - rest) / rest).coerceIn(0f, 1f)
-        val vInset = 6.dp.toPx() + stretch * 5.dp.toPx()
-        val height = size.height - vInset * 2
-        val radius = CornerRadius(height / 2f, height / 2f)
-        drawRoundRect(
-            brush = fill,
-            topLeft = Offset(left.value, vInset),
-            size = Size(width, height),
-            cornerRadius = radius,
-        )
-        drawRoundRect(
-            color = shine,
-            topLeft = Offset(left.value, vInset),
-            size = Size(width, height),
-            cornerRadius = radius,
-            style = Stroke(width = 1.dp.toPx()),
-        )
-    }
+    Box(
+        modifier = Modifier
+            .offset(x = offset)
+            .width(slotWidth)
+            .fillMaxHeight()
+            .shadow(elevation = 8.dp, shape = CircleShape, clip = false, spotColor = AppTheme.colors.primary)
+            .clip(CircleShape)
+            .background(AppTheme.colors.primaryGradient)
+            .testTag("BottomNavPill"),
+    )
 }
 
 @Preview(name = "Primary Bottom Navigation – Light & Dark")
