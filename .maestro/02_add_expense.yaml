@@ -12,6 +12,7 @@ tags:
 - hideKeyboard
 - tapOn: "Food"
 - tapOn: "Save"
+- runFlow: subflows/dismiss_home_prompts.yaml
 - extendedWaitUntil:
     visible: "Activity"
     timeout: 10000
