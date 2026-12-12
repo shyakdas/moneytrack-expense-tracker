@@ -25,5 +25,9 @@ appId: com.moneytrack.dev
     commands:
       - tapOn: "Skip for now"
 - extendedWaitUntil:
-    visible: "Add expense"
+    visible: "Add expense|Not now|Monthly budget"
     timeout: 20000
+- runFlow: dismiss_home_prompts.yaml
+- extendedWaitUntil:
+    visible: "Add expense"
+    timeout: 10000

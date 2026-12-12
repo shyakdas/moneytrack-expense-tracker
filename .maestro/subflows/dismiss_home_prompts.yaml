@@ -1,0 +1,21 @@
+# Copyright (c) 2026 shyakdas
+# Home asks about reminders and a monthly budget on first visits. Close both so the
+# flows can reach the rest of the app. Works in English and Hindi.
+appId: com.moneytrack.dev
+---
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Not now|अभी नहीं"
+    commands:
+      - tapOn: "Not now|अभी नहीं"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Monthly budget|मासिक बजट"
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 5000

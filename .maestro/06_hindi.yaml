@@ -6,7 +6,9 @@ tags:
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "होम"
-    timeout: 15000
+    visible: "होम|अभी नहीं|मासिक बजट"
+    timeout: 30000
+- runFlow: subflows/dismiss_home_prompts.yaml
+- assertVisible: "होम"
 - assertVisible: "प्रोफ़ाइल"
 - assertVisible: "खर्च जोड़ें"
