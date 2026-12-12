@@ -63,10 +63,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ui.motion.HapticKind
 import ui.motion.isMotionReduced
 import ui.motion.rememberHaptics
@@ -114,7 +116,7 @@ fun CalmDivider(modifier: Modifier = Modifier, inset: Dp = 0.dp) {
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text.uppercase(),
-        style = AppTheme.typography.labelMedium,
+        style = AppTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp),
         color = AppTheme.colors.onSurfaceVariant,
         modifier = modifier
             .padding(start = 4.dp, top = 4.dp)
@@ -251,7 +253,11 @@ fun CalmListRow(
             IconTile(icon = icon, tone = tone, key = title)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = AppTheme.typography.bodyLarge, color = titleColor)
+            Text(
+                text = title,
+                style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = titleColor,
+            )
             if (subtitle != null) {
                 Text(text = subtitle, style = AppTheme.typography.bodyMedium, color = AppTheme.colors.onSurfaceVariant)
             }
@@ -296,7 +302,11 @@ fun CalmOptionRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = AppTheme.typography.bodyLarge, color = AppTheme.colors.onSurface)
+            Text(
+                text = title,
+                style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = AppTheme.colors.onSurface,
+            )
             if (subtitle != null) {
                 Text(text = subtitle, style = AppTheme.typography.bodyMedium, color = AppTheme.colors.onSurfaceVariant)
             }
@@ -701,7 +711,11 @@ fun EmptyState(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IconTile(icon = icon, size = 48.dp, iconSize = 22.dp)
-            Text(text = title, style = AppTheme.typography.bodyLarge, color = AppTheme.colors.onSurface)
+            Text(
+                text = title,
+                style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = AppTheme.colors.onSurface,
+            )
             Text(
                 text = message,
                 style = AppTheme.typography.bodyMedium,
