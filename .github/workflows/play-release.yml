@@ -1,0 +1,168 @@
+# Copyright (c) 2026 shyakdas
+
+# Builds the signed prod app bundle (.aab) and uploads it to Google Play.
+#  - Cut Release starts it for the new v* tag after you approve the ship job.
+#  - Pushing a tag like v1.1.1 yourself also starts it, for the closed testing track ("alpha").
+#  - Or run it from Actions > Play Release and pick the track and status.
+# Needs the RELEASE_KEYSTORE_* secrets and PLAY_SERVICE_ACCOUNT_JSON (a Google Cloud service account
+# key that is invited in Play Console with "Release to testing tracks"). See docs/releasing.md.
+# The prod Firebase config is committed in app/src/prod, so no Firebase secret is needed.
+name: Play Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track (alpha is closed testing)
+        type: choice
+        options:
+          - alpha
+          - internal
+        default: alpha
+      status:
+        description: Release status (draft keeps it unpublished in Play Console)
+        type: choice
+        options:
+          - completed
+          - draft
+        default: completed
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    env:
+      TRACK: ${{ inputs.track || 'alpha' }}
+      STATUS: ${{ inputs.status || 'completed' }}
+      PACKAGE: io.github.shyakdas.moneytrack
+      AAB: app/build/outputs/bundle/prodRelease/app-prod-release.aab
+      MAPPING: app/build/outputs/mapping/prodRelease/mapping.txt
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Check secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS \
+            RELEASE_KEY_PASSWORD PLAY_SERVICE_ACCOUNT_JSON; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets:$missing"
+            exit 1
+          fi
+
+      - name: Work out the version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # Play needs a higher versionCode for every upload. 100 + run number stays above the
+          # hand-uploaded 1.0 (versionCode 1) and grows with every run of this workflow.
+          VERSION_CODE=$((100 + RUN_NUMBER))
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          if [ "$REF_TYPE" = "tag" ]; then
+            name="${REF_NAME#v}"
+          else
+            name="1.0.$VERSION_CODE"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "MoneyTrack $name ($VERSION_CODE) to the $TRACK track, status $STATUS" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
+
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+
+      # Only the prod variant is built. Building dev and prod release together lets both write the
+      # same Room schema file at once, which breaks the build.
+      - name: Build signed prod bundle
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:bundleProdRelease -x test \
+            -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+
+      - name: Check the bundle's id, version and signing key
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" \
+            https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          MANIFEST=$(java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$AAB")
+          echo "$MANIFEST" | grep -oE '(package|android:versionCode|android:versionName)="[^"]*"' | sort -u
+          echo "$MANIFEST" | grep -q "package=\"$PACKAGE\""
+          echo "$MANIFEST" | grep -q "android:versionCode=\"$VERSION_CODE\""
+          echo "$MANIFEST" | grep -q "android:versionName=\"$VERSION_NAME\""
+          BUNDLE_SHA=$(keytool -printcert -jarfile "$AAB" | grep -m1 'SHA256:' | awk '{print $2}')
+          KEY_SHA=$(keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -storetype PKCS12 \
+            -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" | grep -m1 'SHA256:' | awk '{print $2}')
+          test -n "$BUNDLE_SHA" && test "$BUNDLE_SHA" = "$KEY_SHA"
+          echo "Signed with the release key."
+
+      - name: Prepare release notes
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          cp fastlane/metadata/android/en-US/changelogs/default.txt "$RUNNER_TEMP/whatsnew/whatsnew-en-US"
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE }}
+          releaseFiles: ${{ env.AAB }}
+          track: ${{ env.TRACK }}
+          status: ${{ env.STATUS }}
+          releaseName: ${{ steps.version.outputs.name }} (${{ env.VERSION_CODE }})
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+          mappingFile: ${{ env.MAPPING }}
+
+      - name: Keep the bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: moneytrack-play-release-${{ env.VERSION_CODE }}
+          path: ${{ env.AAB }}
+          if-no-files-found: ignore
+          retention-days: 30
