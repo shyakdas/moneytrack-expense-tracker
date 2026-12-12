@@ -6,11 +6,16 @@ tags:
 ---
 - runFlow: subflows/start_fresh.yaml
 - runFlow: subflows/add_food_expense.yaml
-- swipe:
-    from:
-      text: ".*Food.*"
-      below: "Today"
-    direction: LEFT
-- extendedWaitUntil:
-    visible: "No transactions yet"
-    timeout: 10000
+# A swipe the emulator delivers too slowly snaps back, so it is tried again.
+- retry:
+    maxRetries: 2
+    commands:
+      - swipe:
+          from:
+            text: ".*Food.*"
+            below: "Today"
+          direction: LEFT
+          duration: 300
+      - extendedWaitUntil:
+          visible: "No transactions yet"
+          timeout: 5000
