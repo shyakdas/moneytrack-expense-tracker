@@ -6,12 +6,14 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import androidx.compose.runtime.Composable
 import com.moneytrack.expense.domain.model.ExpenseCategory
+import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.presentation.ExpenseAttachmentType
 import com.moneytrack.expense.presentation.ExpenseAttachmentUiState
 import com.moneytrack.expense.presentation.ExpenseContent
 import com.moneytrack.expense.presentation.ExpenseRepeatUiState
 import com.moneytrack.expense.presentation.ExpenseUiState
+import com.moneytrack.expense.presentation.PaidWithUi
 import org.junit.Rule
 import org.junit.Test
 import ui.theme.MoneyTrackTheme
@@ -95,5 +97,6 @@ private fun ExpenseSnapshotContent(
         onCategorySelected = {},
         occurredAtEpochMillis = uiState.occurredAtEpochMillis,
         onOccurredAtChanged = {},
+        paidWith = PaidWithUi(selected = PaymentMethod.UPI, onSelected = {}),
     )
 }
