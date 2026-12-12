@@ -16,6 +16,7 @@ import com.moneytrack.expense.domain.usecase.ObserveCategoriesUseCase
 import com.moneytrack.expense.domain.usecase.SubmitExpenseUseCase
 import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
+import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
 import com.moneytrack.voice.parser.VoiceExpenseParser
@@ -89,8 +90,8 @@ class ExpenseViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            transactionRepository.observeHasPaymentMethod().collect { hasUsedPaymentMethod ->
-                _uiState.update { state -> state.copy(hasUsedPaymentMethod = hasUsedPaymentMethod) }
+            transactionRepository.observeRecentTransactions(RECENT_TRANSACTIONS_FOR_QUICK_PICKS).collect { recent ->
+                _uiState.update { state -> state.copy(recentCategoryNames = recent.mostUsedExpenseCategories()) }
             }
         }
 
@@ -126,13 +127,26 @@ class ExpenseViewModel @Inject constructor(
         _uiState.update { state ->
             state.copy(
                 paymentMethod = if (state.paymentMethod == paymentMethod) null else paymentMethod,
-                isPaymentMethodRowRequested = true,
             )
         }
     }
 
-    fun onShowPaymentMethods() {
-        _uiState.update { state -> state.copy(isPaymentMethodRowRequested = true) }
+    /**
+     * Picks the category typed in the category search, adding it first when it's new. The new one is selected
+     * once it shows up in the observed list, through pendingCategoryName, the same way voice does it.
+     */
+    fun onCreateCategory(name: String) {
+        val trimmed = name.trim().take(CATEGORY_NAME_MAX_LENGTH)
+        if (trimmed.isBlank()) return
+        val existing = _uiState.value.categories.firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+        if (existing != null) {
+            onCategorySelected(existing.id)
+            return
+        }
+        _uiState.update { state ->
+            state.copy(selectedCategoryId = null, selectedCategory = null, pendingCategoryName = trimmed)
+        }
+        viewModelScope.launch { addCategoryUseCase(trimmed) }
     }
 
     /** Fills the form from a spoken sentence. Fields the sentence doesn't mention keep what was already there. */
@@ -159,7 +173,6 @@ class ExpenseViewModel @Inject constructor(
                     else -> state.pendingCategoryName
                 },
                 paymentMethod = draft.paymentMethod ?: state.paymentMethod,
-                isPaymentMethodRowRequested = state.isPaymentMethodRowRequested || draft.paymentMethod != null,
                 occurredAtEpochMillis = if (draft.dateWasSpoken) {
                     draft.occurredAtEpochMillis
                 } else {
@@ -339,19 +352,36 @@ data class ExpenseUiState(
     val editingExpenseId: Long? = null,
     val pendingCategoryName: String? = null,
     val paymentMethod: PaymentMethod? = null,
-    val hasUsedPaymentMethod: Boolean = false,
-    val isPaymentMethodRowRequested: Boolean = false,
-) {
-    /** The "Paid with" row stays hidden until it has been used once, or the user asks for it. */
-    val isPaymentMethodRowVisible: Boolean
-        get() = hasUsedPaymentMethod || isPaymentMethodRowRequested || paymentMethod != null
-}
+    /** Category names from recent expenses, most used first, so the quick picks show what's actually used. */
+    val recentCategoryNames: List<String> = emptyList(),
+)
 
 private const val DEFAULT_AMOUNT_VALUE = 0.0
 private const val MAX_AMOUNT_LENGTH = 9
 private const val DEFAULT_EXPENSE_CATEGORY = "Expense"
 private const val DEFAULT_ATTACHMENT_NAME = "Attachment"
 private const val VOICE_NOTE_MAX_LENGTH = 120
+private const val CATEGORY_NAME_MAX_LENGTH = 40
+private const val RECENT_TRANSACTIONS_FOR_QUICK_PICKS = 200
+
+/** Expense categories by how often they appear, ties broken by which was used most recently. */
+internal fun List<TransactionRecord>.mostUsedExpenseCategories(): List<String> {
+    val expenses = filter { it.type == TransactionRecordType.EXPENSE && it.category.isNotBlank() }
+    val lastUsed = mutableMapOf<String, Long>()
+    val counts = mutableMapOf<String, Int>()
+    val displayNames = mutableMapOf<String, String>()
+    expenses.forEach { record ->
+        val key = record.category.trim().lowercase()
+        counts[key] = (counts[key] ?: 0) + 1
+        if (record.occurredAtEpochMillis >= (lastUsed[key] ?: Long.MIN_VALUE)) {
+            lastUsed[key] = record.occurredAtEpochMillis
+            displayNames[key] = record.category.trim()
+        }
+    }
+    return counts.keys
+        .sortedWith(compareByDescending<String> { counts.getValue(it) }.thenByDescending { lastUsed.getValue(it) })
+        .map(displayNames::getValue)
+}
 
 private fun normalizeAmountInput(value: Double): String {
     val normalized = if (value % 1.0 == 0.0) {

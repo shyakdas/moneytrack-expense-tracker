@@ -259,7 +259,11 @@
     <string name="voice_say_again">دوبارہ بولیں</string>
     <string name="voice_saved">محفوظ ہو گیا</string>
     <string name="paid_with_label">ادائیگی کا ذریعہ</string>
-    <string name="paid_with_add">بتائیں کیسے ادائیگی کی</string>
+    <string name="category_picker_all">سب</string>
+    <string name="category_picker_sheet_title">زمرہ منتخب کریں</string>
+    <string name="category_picker_search_hint">زمرہ تلاش کریں یا شامل کریں</string>
+    <string name="category_picker_create">“%1$s” شامل کریں</string>
+    <string name="category_picker_all_content_desc">تمام زمرے دیکھیں</string>
     <string name="settings_language">زبان</string>
     <string name="home_greeting_morning">صبح بخیر</string>
     <string name="home_greeting_afternoon">سہ پہر بخیر</string>

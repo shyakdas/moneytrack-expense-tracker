@@ -259,7 +259,11 @@
     <string name="voice_say_again">ಮತ್ತೆ ಹೇಳಿ</string>
     <string name="voice_saved">ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="paid_with_label">ಪಾವತಿ ವಿಧಾನ</string>
-    <string name="paid_with_add">ಹೇಗೆ ಪಾವತಿಸಿದಿರಿ ಎಂದು ಸೇರಿಸಿ</string>
+    <string name="category_picker_all">ಎಲ್ಲಾ</string>
+    <string name="category_picker_sheet_title">ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="category_picker_search_hint">ವರ್ಗವನ್ನು ಹುಡುಕಿ ಅಥವಾ ಸೇರಿಸಿ</string>
+    <string name="category_picker_create">“%1$s” ಸೇರಿಸಿ</string>
+    <string name="category_picker_all_content_desc">ಎಲ್ಲಾ ವರ್ಗಗಳನ್ನು ನೋಡಿ</string>
     <string name="settings_language">ಭಾಷೆ</string>
     <string name="home_greeting_morning">ಶುಭೋದಯ</string>
     <string name="home_greeting_afternoon">ಶುಭ ಮಧ್ಯಾಹ್ನ</string>

@@ -259,7 +259,11 @@
     <string name="voice_say_again">Répéter</string>
     <string name="voice_saved">Enregistré</string>
     <string name="paid_with_label">Payé avec</string>
-    <string name="paid_with_add">Indiquez le moyen de paiement</string>
+    <string name="category_picker_all">Tout</string>
+    <string name="category_picker_sheet_title">Choisir une catégorie</string>
+    <string name="category_picker_search_hint">Rechercher ou ajouter une catégorie</string>
+    <string name="category_picker_create">Ajouter « %1$s »</string>
+    <string name="category_picker_all_content_desc">Voir toutes les catégories</string>
     <string name="settings_language">Langue</string>
     <string name="home_greeting_morning">Bonjour</string>
     <string name="home_greeting_afternoon">Bon après-midi</string>

@@ -254,7 +254,11 @@
     <string name="voice_say_again">Noch einmal sagen</string>
     <string name="voice_saved">Gespeichert</string>
     <string name="paid_with_label">Bezahlt mit</string>
-    <string name="paid_with_add">Zahlungsart hinzufügen</string>
+    <string name="category_picker_all">Alle</string>
+    <string name="category_picker_sheet_title">Kategorie wählen</string>
+    <string name="category_picker_search_hint">Kategorie suchen oder hinzufügen</string>
+    <string name="category_picker_create">„%1$s“ hinzufügen</string>
+    <string name="category_picker_all_content_desc">Alle Kategorien ansehen</string>
     <string name="settings_language">Sprache</string>
     <string name="home_greeting_morning">Guten Morgen</string>
     <string name="home_greeting_afternoon">Guten Tag</string>

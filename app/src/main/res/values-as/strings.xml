@@ -259,7 +259,11 @@
     <string name="voice_say_again">আকৌ কওক</string>
     <string name="voice_saved">ছেভ হ\'ল</string>
     <string name="paid_with_label">পৰিশোধৰ মাধ্যম</string>
-    <string name="paid_with_add">কেনেকৈ পৰিশোধ কৰিলে যোগ কৰক</string>
+    <string name="category_picker_all">সকলো</string>
+    <string name="category_picker_sheet_title">এটা শ্ৰেণী বাছক</string>
+    <string name="category_picker_search_hint">শ্ৰেণী বিচাৰক বা যোগ কৰক</string>
+    <string name="category_picker_create">“%1$s” যোগ কৰক</string>
+    <string name="category_picker_all_content_desc">সকলো শ্ৰেণী চাওক</string>
     <string name="settings_language">ভাষা</string>
     <string name="home_greeting_morning">শুভ পুৱা</string>
     <string name="home_greeting_afternoon">শুভ দুপৰীয়া</string>

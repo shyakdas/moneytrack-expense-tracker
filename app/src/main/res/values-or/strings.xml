@@ -259,7 +259,11 @@
     <string name="voice_say_again">ପୁଣି କୁହନ୍ତୁ</string>
     <string name="voice_saved">ସେଭ୍ ହେଲା</string>
     <string name="paid_with_label">ପେମେଣ୍ଟ ମାଧ୍ୟମ</string>
-    <string name="paid_with_add">କିପରି ପେମେଣ୍ଟ କଲେ ଯୋଡ଼ନ୍ତୁ</string>
+    <string name="category_picker_all">ସବୁ</string>
+    <string name="category_picker_sheet_title">ଏକ ବର୍ଗ ବାଛନ୍ତୁ</string>
+    <string name="category_picker_search_hint">ବର୍ଗ ଖୋଜନ୍ତୁ କିମ୍ବା ଯୋଡନ୍ତୁ</string>
+    <string name="category_picker_create">“%1$s” ଯୋଡନ୍ତୁ</string>
+    <string name="category_picker_all_content_desc">ସବୁ ବର୍ଗ ଦେଖନ୍ତୁ</string>
     <string name="settings_language">ଭାଷା</string>
     <string name="home_greeting_morning">ଶୁଭ ସକାଳ</string>
     <string name="home_greeting_afternoon">ଶୁଭ ଅପରାହ୍ନ</string>

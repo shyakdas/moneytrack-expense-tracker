@@ -254,7 +254,11 @@
     <string name="voice_say_again">আবার বলুন</string>
     <string name="voice_saved">সেভ হয়েছে</string>
     <string name="paid_with_label">পেমেন্টের মাধ্যম</string>
-    <string name="paid_with_add">কীভাবে পেমেন্ট করেছেন যোগ করুন</string>
+    <string name="category_picker_all">সব</string>
+    <string name="category_picker_sheet_title">ক্যাটাগরি বেছে নিন</string>
+    <string name="category_picker_search_hint">ক্যাটাগরি খুঁজুন বা যোগ করুন</string>
+    <string name="category_picker_create">“%1$s” যোগ করুন</string>
+    <string name="category_picker_all_content_desc">সব ক্যাটাগরি দেখুন</string>
     <string name="settings_language">ভাষা</string>
     <string name="home_greeting_morning">সুপ্রভাত</string>
     <string name="home_greeting_afternoon">শুভ অপরাহ্ন</string>

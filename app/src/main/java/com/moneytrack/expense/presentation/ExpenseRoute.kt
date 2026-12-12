@@ -55,6 +55,6 @@ fun ExpenseRoute(
         onCategorySelected = viewModel::onCategorySelected,
         onOccurredAtChanged = viewModel::onOccurredAtChanged,
         onPaymentMethodSelected = viewModel::onPaymentMethodSelected,
-        onShowPaymentMethods = viewModel::onShowPaymentMethods,
+        onCreateCategory = viewModel::onCreateCategory,
     )
 }

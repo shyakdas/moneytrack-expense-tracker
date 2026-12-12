@@ -254,7 +254,11 @@
     <string name="voice_say_again">पुन्हा सांगा</string>
     <string name="voice_saved">सेव्ह झालं</string>
     <string name="paid_with_label">पेमेंटची पद्धत</string>
-    <string name="paid_with_add">कसं पेमेंट केलं ते जोडा</string>
+    <string name="category_picker_all">सर्व</string>
+    <string name="category_picker_sheet_title">कॅटेगरी निवडा</string>
+    <string name="category_picker_search_hint">कॅटेगरी शोधा किंवा जोडा</string>
+    <string name="category_picker_create">“%1$s” जोडा</string>
+    <string name="category_picker_all_content_desc">सर्व कॅटेगरी पहा</string>
     <string name="settings_language">भाषा</string>
     <string name="home_greeting_morning">सुप्रभात</string>
     <string name="home_greeting_afternoon">नमस्कार</string>

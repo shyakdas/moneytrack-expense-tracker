@@ -254,7 +254,11 @@
     <string name="voice_say_again">మళ్లీ చెప్పండి</string>
     <string name="voice_saved">సేవ్ అయింది</string>
     <string name="paid_with_label">చెల్లించిన విధానం</string>
-    <string name="paid_with_add">ఎలా చెల్లించారో జోడించండి</string>
+    <string name="category_picker_all">అన్నీ</string>
+    <string name="category_picker_sheet_title">కేటగిరీని ఎంచుకోండి</string>
+    <string name="category_picker_search_hint">కేటగిరీని వెతకండి లేదా జోడించండి</string>
+    <string name="category_picker_create">“%1$s” జోడించండి</string>
+    <string name="category_picker_all_content_desc">అన్ని కేటగిరీలను చూడండి</string>
     <string name="settings_language">భాష</string>
     <string name="home_greeting_morning">శుభోదయం</string>
     <string name="home_greeting_afternoon">శుభ మధ్యాహ్నం</string>

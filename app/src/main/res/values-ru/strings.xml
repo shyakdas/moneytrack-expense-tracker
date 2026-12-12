@@ -264,7 +264,11 @@
     <string name="voice_say_again">Сказать ещё раз</string>
     <string name="voice_saved">Сохранено</string>
     <string name="paid_with_label">Способ оплаты</string>
-    <string name="paid_with_add">Укажите способ оплаты</string>
+    <string name="category_picker_all">Все</string>
+    <string name="category_picker_sheet_title">Выберите категорию</string>
+    <string name="category_picker_search_hint">Найдите или добавьте категорию</string>
+    <string name="category_picker_create">Добавить «%1$s»</string>
+    <string name="category_picker_all_content_desc">Все категории</string>
     <string name="settings_language">Язык</string>
     <string name="home_greeting_morning">Доброе утро</string>
     <string name="home_greeting_afternoon">Добрый день</string>

@@ -12,8 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,10 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,14 +45,12 @@ import com.moneytrack.expense.presentation.AmountInputField
 import com.moneytrack.expense.presentation.ExpenseEvent
 import com.moneytrack.expense.presentation.ExpenseUiState
 import com.moneytrack.expense.presentation.ExpenseViewModel
+import com.moneytrack.expense.presentation.CategoryPicker
 import com.moneytrack.expense.presentation.PaidWithSection
 import com.moneytrack.expense.presentation.SmallInfoChip
 import com.moneytrack.expense.presentation.showExpenseDatePicker
-import com.moneytrack.transaction.presentation.toTransactionIconRes
 import java.text.DateFormat
 import kotlinx.coroutines.delay
-import ui.components.calm.CalmChip
-import ui.components.calm.SectionLabel
 import ui.components.navigation.button.ButtonVariant
 import ui.components.navigation.button.LargeButton
 import ui.components.surface.MoneyTrackBottomSheet
@@ -102,7 +96,7 @@ fun VoiceCaptureScreen(onFinish: () -> Unit, allowTileOffer: Boolean = false) {
                     onAmountChanged = viewModel::onAmountChanged,
                     onCategorySelected = viewModel::onCategorySelected,
                     onPaymentMethodSelected = viewModel::onPaymentMethodSelected,
-                    onShowPaymentMethods = viewModel::onShowPaymentMethods,
+                    onCreateCategory = viewModel::onCreateCategory,
                     onOccurredAtChanged = viewModel::onOccurredAtChanged,
                     onSaveClick = viewModel::submitExpense,
                     onSayAgainClick = { stage = VoiceCaptureStage.LISTENING },
@@ -114,7 +108,6 @@ fun VoiceCaptureScreen(onFinish: () -> Unit, allowTileOffer: Boolean = false) {
 }
 
 /** The fields voice filled in, each one editable in place, with Save. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 @Suppress("LongParameterList", "LongMethod")
 internal fun VoiceConfirmContent(
@@ -122,7 +115,7 @@ internal fun VoiceConfirmContent(
     onAmountChanged: (String) -> Unit,
     onCategorySelected: (Long) -> Unit,
     onPaymentMethodSelected: (PaymentMethod) -> Unit,
-    onShowPaymentMethods: () -> Unit,
+    onCreateCategory: (String) -> Unit,
     onOccurredAtChanged: (Long) -> Unit,
     onSaveClick: () -> Unit,
     onSayAgainClick: () -> Unit,
@@ -159,28 +152,20 @@ internal fun VoiceConfirmContent(
                 onClick = { context.showExpenseDatePicker(uiState.occurredAtEpochMillis, onOccurredAtChanged) },
             )
         }
-        if (uiState.categories.isNotEmpty()) {
-            SectionLabel(text = stringResource(id = R.string.expense_category_placeholder))
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                uiState.categories.forEach { category ->
-                    CalmChip(
-                        label = category.name,
-                        selected = category.id == uiState.selectedCategoryId,
-                        onClick = { onCategorySelected(category.id) },
-                        leadingIcon = ImageVector.vectorResource(id = category.name.toTransactionIconRes()),
-                    )
-                }
-            }
+        if (uiState.categories.isNotEmpty() || uiState.pendingCategoryName != null) {
+            CategoryPicker(
+                categories = uiState.categories,
+                selectedCategory = uiState.selectedCategory,
+                selectedCategoryId = uiState.selectedCategoryId,
+                recentCategoryNames = uiState.recentCategoryNames,
+                pendingCategoryName = uiState.pendingCategoryName,
+                onCategorySelected = onCategorySelected,
+                onCreateCategory = onCreateCategory,
+            )
         }
         PaidWithSection(
             selected = uiState.paymentMethod,
-            isRowVisible = uiState.isPaymentMethodRowVisible,
             onSelected = onPaymentMethodSelected,
-            onShowRow = onShowPaymentMethods,
         )
         if (uiState.description.isNotBlank()) {
             Text(

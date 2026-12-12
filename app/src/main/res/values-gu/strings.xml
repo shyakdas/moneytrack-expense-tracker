@@ -254,7 +254,11 @@
     <string name="voice_say_again">ફરી બોલો</string>
     <string name="voice_saved">સેવ થયું</string>
     <string name="paid_with_label">ચુકવણીની રીત</string>
-    <string name="paid_with_add">કેવી રીતે ચૂકવ્યું તે ઉમેરો</string>
+    <string name="category_picker_all">બધી</string>
+    <string name="category_picker_sheet_title">કેટેગરી પસંદ કરો</string>
+    <string name="category_picker_search_hint">કેટેગરી શોધો અથવા ઉમેરો</string>
+    <string name="category_picker_create">“%1$s” ઉમેરો</string>
+    <string name="category_picker_all_content_desc">બધી કેટેગરી જુઓ</string>
     <string name="settings_language">ભાષા</string>
     <string name="home_greeting_morning">સુપ્રભાત</string>
     <string name="home_greeting_afternoon">શુભ બપોર</string>
