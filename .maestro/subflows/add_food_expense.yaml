@@ -1,6 +1,6 @@
 # Copyright (c) 2026 shyakdas
 # Adds a 250 Food expense from Home and opens Activity, where it shows under Today.
-appId: io.github.shyakdas.moneytrack.dev
+appId: com.moneytrack.dev
 ---
 - tapOn: "Add expense"
 - assertVisible: "Save"

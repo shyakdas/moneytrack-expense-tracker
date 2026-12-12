@@ -85,7 +85,8 @@ android {
 
         create("dev") {
             dimension = "environment"
-            applicationIdSuffix = ".dev"
+            // Dev keeps its original id so its Firebase app (moneytrack-dev) still matches.
+            applicationId = "com.moneytrack.dev"
             versionNameSuffix = "-dev"
             buildConfigField("String", "ENVIRONMENT", "\"DEV\"")
         }

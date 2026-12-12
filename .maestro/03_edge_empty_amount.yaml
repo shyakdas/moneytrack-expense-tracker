@@ -1,6 +1,6 @@
 # Copyright (c) 2026 shyakdas
 # Edge case: an expense with no amount can't be saved, and leaving the screen keeps Home unchanged.
-appId: io.github.shyakdas.moneytrack.dev
+appId: com.moneytrack.dev
 ---
 - runFlow: subflows/start_fresh.yaml
 - tapOn: "Add expense"

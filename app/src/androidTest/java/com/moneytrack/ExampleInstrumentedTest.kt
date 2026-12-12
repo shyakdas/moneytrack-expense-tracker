@@ -14,6 +14,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // The dev build adds a ".dev" suffix, so only the base package is fixed.
         val packageName = InstrumentationRegistry.getInstrumentation().targetContext.packageName
-        assertTrue(packageName, packageName.startsWith("io.github.shyakdas.moneytrack"))
+        assertTrue(packageName, packageName.startsWith("com.moneytrack"))
     }
 }
