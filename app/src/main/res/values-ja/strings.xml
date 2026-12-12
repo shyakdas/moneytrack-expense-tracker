@@ -77,7 +77,7 @@
     <string name="profile_section_app">アプリ</string>
     <string name="profile_section_data">あなたのデータ</string>
     <string name="profile_action_settings_desc">通貨、テーマ、アプリロック、リマインダー</string>
-    <string name="profile_action_export_desc">記録を CSV ファイルとして保存</string>
+    <string name="profile_action_export_desc">記録をPDFレポートまたはCSVファイルとして保存</string>
     <string name="profile_action_clear_desc">このスマホからすべて削除</string>
     <string name="profile_privacy_note">支出データがこのスマホの外に出ることはありません</string>
     <string name="profile_action_settings">設定</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">ファイル形式</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">エクスポート</string>
-    <string name="export_data_intro">支出のコピーを、どこでも開ける表計算ファイルとして保存します。</string>
+    <string name="export_data_intro">支出の読みやすいPDFレポート、または表計算用のCSVファイルを保存します。</string>
     <string name="profile_clear_data_title">すべてのデータを消去しますか？</string>
     <string name="profile_clear_data_desc">このスマホからすべての支出、予算、設定が削除されます。元に戻すことはできません。</string>
     <string name="profile_clear_data_export_hint">バックアップを残したい場合は、消去する前にエクスポートしてください。</string>
@@ -209,7 +209,7 @@
     <string name="privacy_collection_title">利用統計</string>
     <string name="privacy_collection_body">MoneyTrack は、アプリの使われ方を把握するために Google Firebase Analytics を使用します。たとえば、開かれた画面、アプリの起動やアップデート、そして機種、OS、アプリのバージョン、言語、おおよその国などの基本的な端末情報です。これらはランダムなアプリのインストール ID に紐づけられ、あなたの名前やメールアドレスには紐づけられません。\n\n金額、カテゴリ、メモ、予算、レシート写真、プロフィール名が含まれることはありません。また MoneyTrack は、機能のオン・オフを切り替えるために Firebase Remote Config を読み込みます。MoneyTrack は個人情報を販売せず、広告を表示せず、データを広告に使用しません。</string>
     <string name="privacy_export_title">エクスポート</string>
-    <string name="privacy_export_body">データをエクスポートすると、MoneyTrack は CSV ファイルを作成し、あなたが選んだアプリに渡します。それ以降、そのコピーはあなたと共有先のアプリが管理します。</string>
+    <string name="privacy_export_body">データをエクスポートすると、MoneyTrackはPDFまたはCSVファイルを作成し、選んだアプリに渡します。それ以降、そのコピーはあなたと共有先のアプリの管理下になります。</string>
     <string name="privacy_retention_title">データの保持と削除</string>
     <string name="privacy_retention_body">記録は、あなたが削除するか、プロフィールの「すべてのデータを消去」を使うか、アプリをアンインストールするまでスマホに残ります。利用統計は Google によって最大14か月保持された後、削除されます。</string>
     <string name="privacy_security_title">バックアップとセキュリティ</string>
@@ -285,4 +285,19 @@
     <plurals name="transaction_pulse_detail">
         <item quantity="other">支出%1$d件 · 1日あたり約%2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDFレポート</string>
+    <string name="export_data_format_pdf_hint">合計、お金の使い道、すべての取引をまとめた読みやすいレポート。</string>
+    <string name="export_data_format_csv_hint">取引ごとに1行の表計算ファイル。</string>
+    <string name="export_pdf_title">支出レポート</string>
+    <string name="export_pdf_period">%1$s〜%2$s</string>
+    <string name="export_pdf_generated">%1$sに作成</string>
+    <string name="export_pdf_spent">支出</string>
+    <string name="export_pdf_income">収入</string>
+    <string name="export_pdf_count">取引</string>
+    <string name="export_pdf_by_category">お金の使い道</string>
+    <string name="export_pdf_everything_else">その他すべて</string>
+    <string name="export_pdf_col_date">日付</string>
+    <string name="export_pdf_page">%1$dページ</string>
+    <string name="export_pdf_empty">この期間の取引はありません。</string>
+    <string name="export_pdf_no_spending">この期間の支出はありません。</string>
 </resources>

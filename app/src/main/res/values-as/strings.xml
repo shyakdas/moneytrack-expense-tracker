@@ -77,7 +77,7 @@
     <string name="profile_section_app">এপ</string>
     <string name="profile_section_data">আপোনাৰ ডেটা</string>
     <string name="profile_action_settings_desc">মুদ্ৰা, থীম, এপ লক, সোঁৱৰণী</string>
-    <string name="profile_action_export_desc">আপোনাৰ ৰেকৰ্ড CSV ফাইল হিচাপে ছেভ কৰক</string>
+    <string name="profile_action_export_desc">আপোনাৰ ৰেকৰ্ড PDF প্ৰতিবেদন বা CSV ফাইল হিচাপে ছেভ কৰক</string>
     <string name="profile_action_clear_desc">এই ফোনৰ পৰা সকলো আঁতৰাওক</string>
     <string name="profile_privacy_note">আপোনাৰ খৰচ কেতিয়াও এই ফোনৰ বাহিৰলৈ নাযায়</string>
     <string name="profile_action_settings">ছেটিংছ</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">ফাইলৰ ফৰ্মেট</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">এক্সপৰ্ট</string>
-    <string name="export_data_intro">আপোনাৰ খৰচৰ এটা কপি স্প্ৰেডশ্বীট ফাইল হিচাপে ছেভ কৰক, যিটো যিকোনো ঠাইতে খুলিব পাৰি।</string>
+    <string name="export_data_intro">আপোনাৰ খৰচৰ PDF প্ৰতিবেদন ছেভ কৰক, বা স্প্ৰেডশ্বীটৰ বাবে CSV ফাইল।</string>
     <string name="profile_clear_data_title">সকলো ডেটা মচিব নেকি?</string>
     <string name="profile_clear_data_desc">ই এই ফোনৰ পৰা প্ৰতিটো খৰচ, বাজেট আৰু ছেটিং আঁতৰাই দিব। ইয়াক পুনৰ ঘূৰাই আনিব নোৱাৰি।</string>
     <string name="profile_clear_data_export_hint">ডেটা মচাৰ আগতে, বেকআপ ৰাখিব বিচাৰিলে প্ৰথমে এক্সপৰ্ট কৰক।</string>
@@ -218,7 +218,7 @@
     <string name="privacy_collection_title">ব্যৱহাৰৰ পৰিসংখ্যা</string>
     <string name="privacy_collection_body">এপটো কেনেকৈ ব্যৱহাৰ হৈছে বুজিবলৈ MoneyTrack এ Google Firebase Analytics ব্যৱহাৰ কৰে, যেনে কোনবোৰ স্ক্ৰীন খোলা হয়, এপ খোলা আৰু আপডেট, আৰু মডেল, অপাৰেটিং ছিষ্টেম, এপৰ সংস্কৰণ, ভাষা আৰু আনুমানিক দেশৰ দৰে ডিভাইচৰ মৌলিক বিৱৰণ। ই আপোনাৰ নাম বা ইমেইলৰ সৈতে নহয়, এটা যাদৃচ্ছিক এপ ইনষ্টলেশ্বন ID ৰ সৈতে সংযুক্ত।\n\nইয়াত আপোনাৰ পৰিমাণ, শ্ৰেণী, টোকা, বাজেট, ৰচিদৰ ফটো বা প্ৰফাইলৰ নাম কেতিয়াও অন্তৰ্ভুক্ত নহয়। ফিচাৰ অন বা অফ কৰিবলৈ MoneyTrack এ Firebase Remote Config ও পঢ়ে। MoneyTrack এ ব্যক্তিগত তথ্য বিক্ৰী নকৰে, বিজ্ঞাপন নেদেখুৱায় আৰু বিজ্ঞাপনৰ বাবে ডেটা ব্যৱহাৰ নকৰে।</string>
     <string name="privacy_export_title">এক্সপৰ্ট</string>
-    <string name="privacy_export_body">আপুনি ডেটা এক্সপৰ্ট কৰিলে MoneyTrack এ এটা CSV ফাইল সৃষ্টি কৰি আপুনি বাছনি কৰা এপলৈ দিয়ে। তাৰ পিছৰ পৰা সেই কপিটো আপোনাৰ আৰু আপুনি শ্বেয়াৰ কৰা এপৰ নিয়ন্ত্ৰণত থাকে।</string>
+    <string name="privacy_export_body">আপুনি ডেটা এক্সপৰ্ট কৰিলে MoneyTrack এটা PDF বা CSV ফাইল বনাই আপুনি বাছনি কৰা এপলৈ দিয়ে। তাৰ পিছত সেই কপি আপোনাৰ আৰু সেই এপৰ নিয়ন্ত্ৰণত থাকে।</string>
     <string name="privacy_retention_title">ডেটা ৰখা আৰু মচা</string>
     <string name="privacy_retention_body">আপুনি নমচালৈকে, প্ৰফাইলত সকলো ডেটা মচক ব্যৱহাৰ নকৰালৈকে বা এপটো আনইনষ্টল নকৰালৈকে আপোনাৰ ৰেকৰ্ড আপোনাৰ ফোনতে থাকে। ব্যৱহাৰৰ পৰিসংখ্যা Google এ সৰ্বাধিক 14 মাহ ৰাখে আৰু তাৰ পিছত মচি পেলায়।</string>
     <string name="privacy_security_title">বেকআপ আৰু সুৰক্ষা</string>
@@ -296,4 +296,19 @@
         <item quantity="one">%1$dটা খৰচ · দিনে প্ৰায় %2$s</item>
         <item quantity="other">%1$dটা খৰচ · দিনে প্ৰায় %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF প্ৰতিবেদন</string>
+    <string name="export_data_format_pdf_hint">আপোনাৰ মুঠ খৰচ, টকা ক\'ত গ\'ল আৰু প্ৰতিটো লেনদেনৰ সৈতে সহজে পঢ়িব পৰা প্ৰতিবেদন।</string>
+    <string name="export_data_format_csv_hint">স্প্ৰেডশ্বীট ফাইল, প্ৰতিটো লেনদেনৰ বাবে এটা শাৰী।</string>
+    <string name="export_pdf_title">খৰচৰ প্ৰতিবেদন</string>
+    <string name="export_pdf_period">%1$sৰ পৰা %2$sলৈ</string>
+    <string name="export_pdf_generated">%1$s ত তৈয়াৰ</string>
+    <string name="export_pdf_spent">খৰচ</string>
+    <string name="export_pdf_income">আয়</string>
+    <string name="export_pdf_count">লেনদেন</string>
+    <string name="export_pdf_by_category">আপোনাৰ টকা ক\'ত গ\'ল</string>
+    <string name="export_pdf_everything_else">বাকী সকলো</string>
+    <string name="export_pdf_col_date">তাৰিখ</string>
+    <string name="export_pdf_page">পৃষ্ঠা %1$d</string>
+    <string name="export_pdf_empty">এই সময়ছোৱাত কোনো লেনদেন নাই।</string>
+    <string name="export_pdf_no_spending">এই সময়ছোৱাত কোনো খৰচ নাই।</string>
 </resources>

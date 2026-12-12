@@ -6,8 +6,6 @@ import android.content.Context
 import android.net.Uri
 import java.io.IOException
 
-internal const val EXPORT_CSV_MIME_TYPE = "text/csv"
-
 internal fun writeCsvToUri(
     context: Context,
     uri: Uri,

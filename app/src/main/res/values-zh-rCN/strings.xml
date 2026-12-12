@@ -77,7 +77,7 @@
     <string name="profile_section_app">应用</string>
     <string name="profile_section_data">你的数据</string>
     <string name="profile_action_settings_desc">货币、主题、应用锁、提醒</string>
-    <string name="profile_action_export_desc">将记录保存为 CSV 文件</string>
+    <string name="profile_action_export_desc">将记录保存为 PDF 报告或 CSV 文件</string>
     <string name="profile_action_clear_desc">从这部手机上删除所有内容</string>
     <string name="profile_privacy_note">你的支出数据绝不离开这部手机</string>
     <string name="profile_action_settings">设置</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">文件格式</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">导出</string>
-    <string name="export_data_intro">将支出保存为表格文件，随处都能打开。</string>
+    <string name="export_data_intro">保存易读的支出 PDF 报告，或用于表格的 CSV 文件。</string>
     <string name="profile_clear_data_title">清除所有数据？</string>
     <string name="profile_clear_data_desc">这会从这部手机上删除所有支出、预算和设置，且无法撤销。</string>
     <string name="profile_clear_data_export_hint">如需保留备份，请先导出数据再清除。</string>
@@ -209,7 +209,7 @@
     <string name="privacy_collection_title">使用统计</string>
     <string name="privacy_collection_body">MoneyTrack 使用 Google Firebase Analytics 了解应用的使用情况，例如打开了哪些页面、应用的打开和更新次数，以及基本设备信息，如型号、操作系统、应用版本、语言和大致所在国家/地区。这些数据关联的是随机的应用安装 ID，而不是你的姓名或邮箱。\n\n其中绝不包含你的金额、分类、备注、预算、收据照片或个人资料名称。MoneyTrack 还会读取 Firebase Remote Config 来开启或关闭功能。MoneyTrack 不出售个人信息，不展示广告，也不将数据用于广告。</string>
     <string name="privacy_export_title">导出</string>
-    <string name="privacy_export_body">导出数据时，MoneyTrack 会创建一个 CSV 文件并交给你选择的应用。此后，该副本由你和你分享到的应用掌控。</string>
+    <string name="privacy_export_body">导出数据时，MoneyTrack 会创建 PDF 或 CSV 文件并交给你选择的应用。此后该副本由你和你分享的应用掌控。</string>
     <string name="privacy_retention_title">数据保留与删除</string>
     <string name="privacy_retention_body">你的记录会一直保存在手机上，直到你删除它们、在“我的”中使用“清除所有数据”或卸载应用。使用统计数据由 Google 最多保留 14 个月，之后删除。</string>
     <string name="privacy_security_title">备份与安全</string>
@@ -285,4 +285,19 @@
     <plurals name="transaction_pulse_detail">
         <item quantity="other">%1$d 笔支出 · 平均每天约 %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF 报告</string>
+    <string name="export_data_format_pdf_hint">易读的报告，包含总额、钱花在哪里以及每笔交易。</string>
+    <string name="export_data_format_csv_hint">表格文件，每笔交易一行。</string>
+    <string name="export_pdf_title">支出报告</string>
+    <string name="export_pdf_period">%1$s 至 %2$s</string>
+    <string name="export_pdf_generated">创建于 %1$s</string>
+    <string name="export_pdf_spent">支出</string>
+    <string name="export_pdf_income">收入</string>
+    <string name="export_pdf_count">交易</string>
+    <string name="export_pdf_by_category">钱花在哪里</string>
+    <string name="export_pdf_everything_else">其他全部</string>
+    <string name="export_pdf_col_date">日期</string>
+    <string name="export_pdf_page">第 %1$d 页</string>
+    <string name="export_pdf_empty">此期间没有交易。</string>
+    <string name="export_pdf_no_spending">此期间没有支出。</string>
 </resources>

@@ -77,7 +77,7 @@
     <string name="profile_section_app">ایپ</string>
     <string name="profile_section_data">آپ کا ڈیٹا</string>
     <string name="profile_action_settings_desc">کرنسی، تھیم، ایپ لاک، یاد دہانیاں</string>
-    <string name="profile_action_export_desc">اپنا ریکارڈ CSV فائل کے طور پر محفوظ کریں</string>
+    <string name="profile_action_export_desc">اپنے ریکارڈ PDF رپورٹ یا CSV فائل کے طور پر محفوظ کریں</string>
     <string name="profile_action_clear_desc">اس فون سے سب کچھ ہٹا دیں</string>
     <string name="profile_privacy_note">آپ کے اخراجات کبھی اس فون سے باہر نہیں جاتے</string>
     <string name="profile_action_settings">ترتیبات</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">فائل فارمیٹ</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">ایکسپورٹ</string>
-    <string name="export_data_intro">اپنے اخراجات کی ایک کاپی اسپریڈشیٹ فائل کے طور پر محفوظ کریں جسے کہیں بھی کھولا جا سکے۔</string>
+    <string name="export_data_intro">اپنے اخراجات کی PDF رپورٹ محفوظ کریں، یا اسپریڈشیٹ کے لیے CSV فائل۔</string>
     <string name="profile_clear_data_title">سارا ڈیٹا صاف کریں؟</string>
     <string name="profile_clear_data_desc">اس سے اس فون سے ہر خرچ، بجٹ اور ترتیب ہٹ جائے گی۔ یہ عمل واپس نہیں ہو سکتا۔</string>
     <string name="profile_clear_data_export_hint">ڈیٹا صاف کرنے سے پہلے، اگر بیک اپ رکھنا چاہتے ہیں تو اسے ایکسپورٹ کر لیں۔</string>
@@ -218,7 +218,7 @@
     <string name="privacy_collection_title">استعمال کے اعداد و شمار</string>
     <string name="privacy_collection_body">MoneyTrack یہ سمجھنے کے لیے Google Firebase Analytics استعمال کرتا ہے کہ ایپ کیسے استعمال ہوتی ہے، مثلاً کون سی اسکرینیں کھولی جاتی ہیں، ایپ کا کھلنا اور اپ ڈیٹس، اور ڈیوائس کی بنیادی تفصیلات جیسے ماڈل، آپریٹنگ سسٹم، ایپ ورژن، زبان اور تخمینی ملک۔ یہ ایک بے ترتیب ایپ انسٹالیشن ID سے منسلک ہوتا ہے، آپ کے نام یا ای میل سے نہیں۔\n\nاس میں آپ کی رقم، زمرے، نوٹس، بجٹ، رسید کی تصاویر یا پروفائل کا نام کبھی شامل نہیں ہوتا۔ MoneyTrack فیچرز آن یا آف کرنے کے لیے Firebase Remote Config بھی پڑھتا ہے۔ MoneyTrack ذاتی معلومات فروخت نہیں کرتا، اشتہار نہیں دکھاتا اور ڈیٹا کو اشتہارات کے لیے استعمال نہیں کرتا۔</string>
     <string name="privacy_export_title">ایکسپورٹس</string>
-    <string name="privacy_export_body">جب آپ اپنا ڈیٹا ایکسپورٹ کرتے ہیں تو MoneyTrack ایک CSV فائل بناتا ہے اور اسے آپ کی منتخب کردہ ایپ کو دیتا ہے۔ اس کے بعد وہ کاپی آپ کے اور اس ایپ کے کنٹرول میں ہوتی ہے جس کے ساتھ آپ نے اسے شیئر کیا۔</string>
+    <string name="privacy_export_body">جب آپ اپنا ڈیٹا ایکسپورٹ کرتے ہیں تو MoneyTrack ایک PDF یا CSV فائل بنا کر آپ کی منتخب کردہ ایپ کو دیتی ہے۔ اس کے بعد وہ کاپی آپ اور اس ایپ کے کنٹرول میں رہتی ہے۔</string>
     <string name="privacy_retention_title">ڈیٹا رکھنا اور حذف کرنا</string>
     <string name="privacy_retention_body">آپ کا ریکارڈ آپ کے فون پر اس وقت تک رہتا ہے جب تک آپ اسے حذف نہ کریں، پروفائل میں سارا ڈیٹا صاف کریں استعمال نہ کریں، یا ایپ ان انسٹال نہ کریں۔ استعمال کے اعداد و شمار Google زیادہ سے زیادہ 14 مہینے رکھتا ہے اور پھر حذف کر دیتا ہے۔</string>
     <string name="privacy_security_title">بیک اپ اور سیکیورٹی</string>
@@ -296,4 +296,19 @@
         <item quantity="one">%1$d خرچ · روزانہ تقریباً %2$s</item>
         <item quantity="other">%1$d خرچ · روزانہ تقریباً %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF رپورٹ</string>
+    <string name="export_data_format_pdf_hint">آپ کے کل اخراجات، پیسہ کہاں گیا اور ہر لین دین کے ساتھ پڑھنے میں آسان رپورٹ۔</string>
+    <string name="export_data_format_csv_hint">اسپریڈشیٹ فائل، ہر لین دین کی ایک قطار۔</string>
+    <string name="export_pdf_title">اخراجات کی رپورٹ</string>
+    <string name="export_pdf_period">%1$s سے %2$s تک</string>
+    <string name="export_pdf_generated">%1$s کو بنائی گئی</string>
+    <string name="export_pdf_spent">خرچ</string>
+    <string name="export_pdf_income">آمدنی</string>
+    <string name="export_pdf_count">لین دین</string>
+    <string name="export_pdf_by_category">آپ کا پیسہ کہاں گیا</string>
+    <string name="export_pdf_everything_else">باقی سب</string>
+    <string name="export_pdf_col_date">تاریخ</string>
+    <string name="export_pdf_page">صفحہ %1$d</string>
+    <string name="export_pdf_empty">اس مدت میں کوئی لین دین نہیں۔</string>
+    <string name="export_pdf_no_spending">اس مدت میں کوئی خرچ نہیں۔</string>
 </resources>

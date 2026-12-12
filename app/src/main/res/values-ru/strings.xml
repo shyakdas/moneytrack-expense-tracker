@@ -77,7 +77,7 @@
     <string name="profile_section_app">Приложение</string>
     <string name="profile_section_data">Ваши данные</string>
     <string name="profile_action_settings_desc">Валюта, тема, блокировка, напоминания</string>
-    <string name="profile_action_export_desc">Сохраните записи в файл CSV</string>
+    <string name="profile_action_export_desc">Сохраните записи как PDF-отчёт или CSV-файл</string>
     <string name="profile_action_clear_desc">Удалить всё с этого телефона</string>
     <string name="profile_privacy_note">Ваши расходы никогда не покидают этот телефон</string>
     <string name="profile_action_settings">Настройки</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">Формат файла</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">Экспортировать</string>
-    <string name="export_data_intro">Сохраните копию расходов в виде таблицы, которую можно открыть где угодно.</string>
+    <string name="export_data_intro">Сохраните понятный PDF-отчёт о расходах или CSV-файл для таблиц.</string>
     <string name="profile_clear_data_title">Удалить все данные?</string>
     <string name="profile_clear_data_desc">Все расходы, бюджеты и настройки будут удалены с этого телефона. Это действие нельзя отменить.</string>
     <string name="profile_clear_data_export_hint">Если хотите сохранить резервную копию, сначала экспортируйте данные.</string>
@@ -221,7 +221,7 @@
     <string name="privacy_collection_title">Статистика использования</string>
     <string name="privacy_collection_body">MoneyTrack использует Google Firebase Analytics, чтобы понимать, как используется приложение: например, какие экраны открываются, запуски и обновления приложения, а также базовые сведения об устройстве — модель, операционная система, версия приложения, язык и примерная страна. Эти данные связаны со случайным идентификатором установки, а не с вашим именем или электронной почтой.\n\nОни никогда не включают ваши суммы, категории, заметки, бюджеты, фото чеков или имя профиля. MoneyTrack также получает настройки Firebase Remote Config, чтобы включать и отключать функции. MoneyTrack не продаёт личную информацию, не показывает рекламу и не использует данные в рекламных целях.</string>
     <string name="privacy_export_title">Экспорт</string>
-    <string name="privacy_export_body">При экспорте MoneyTrack создаёт файл CSV и передаёт его в выбранное вами приложение. С этого момента копию контролируете вы и приложение, которому вы её передали.</string>
+    <string name="privacy_export_body">При экспорте данных MoneyTrack создаёт файл PDF или CSV и передаёт его выбранному вами приложению. После этого копия находится под контролем вас и этого приложения.</string>
     <string name="privacy_retention_title">Хранение и удаление данных</string>
     <string name="privacy_retention_body">Ваши записи хранятся на телефоне, пока вы их не удалите, не воспользуетесь функцией «Удалить все данные» в профиле или не удалите приложение. Google хранит статистику использования до 14 месяцев, а затем удаляет её.</string>
     <string name="privacy_security_title">Резервные копии и безопасность</string>
@@ -303,4 +303,19 @@
         <item quantity="many">%1$d расходов · около %2$s в день</item>
         <item quantity="other">%1$d расхода · около %2$s в день</item>
     </plurals>
+    <string name="export_data_format_pdf">Отчёт PDF</string>
+    <string name="export_data_format_pdf_hint">Понятный отчёт с итогами, разбивкой расходов и всеми операциями.</string>
+    <string name="export_data_format_csv_hint">Файл таблицы, по одной строке на операцию.</string>
+    <string name="export_pdf_title">Отчёт о расходах</string>
+    <string name="export_pdf_period">С %1$s по %2$s</string>
+    <string name="export_pdf_generated">Создан %1$s</string>
+    <string name="export_pdf_spent">Расходы</string>
+    <string name="export_pdf_income">Доходы</string>
+    <string name="export_pdf_count">Операции</string>
+    <string name="export_pdf_by_category">Куда ушли ваши деньги</string>
+    <string name="export_pdf_everything_else">Всё остальное</string>
+    <string name="export_pdf_col_date">Дата</string>
+    <string name="export_pdf_page">Страница %1$d</string>
+    <string name="export_pdf_empty">За этот период операций нет.</string>
+    <string name="export_pdf_no_spending">За этот период расходов нет.</string>
 </resources>

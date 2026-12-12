@@ -77,7 +77,7 @@
     <string name="profile_section_app">యాప్</string>
     <string name="profile_section_data">మీ డేటా</string>
     <string name="profile_action_settings_desc">కరెన్సీ, థీమ్, యాప్ లాక్, రిమైండర్‌లు</string>
-    <string name="profile_action_export_desc">మీ రికార్డులను CSV ఫైల్‌గా సేవ్ చేయండి</string>
+    <string name="profile_action_export_desc">మీ రికార్డులను PDF నివేదిక లేదా CSV ఫైల్‌గా సేవ్ చేయండి</string>
     <string name="profile_action_clear_desc">ఈ ఫోన్ నుండి అన్నీ తీసివేయండి</string>
     <string name="profile_privacy_note">మీ ఖర్చులు ఎప్పటికీ ఈ ఫోన్ దాటి వెళ్లవు</string>
     <string name="profile_action_settings">సెట్టింగ్‌లు</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">ఫైల్ ఫార్మాట్</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">ఎగుమతి చేయండి</string>
-    <string name="export_data_intro">మీ ఖర్చుల కాపీని ఎక్కడైనా తెరవగలిగే స్ప్రెడ్‌షీట్ ఫైల్‌గా సేవ్ చేయండి.</string>
+    <string name="export_data_intro">మీ ఖర్చుల PDF నివేదికను సేవ్ చేయండి, లేదా స్ప్రెడ్‌షీట్ కోసం CSV ఫైల్.</string>
     <string name="profile_clear_data_title">మొత్తం డేటా తొలగించాలా?</string>
     <string name="profile_clear_data_desc">ఇది ఈ ఫోన్ నుండి ప్రతి ఖర్చు, బడ్జెట్, సెట్టింగ్‌ను తీసివేస్తుంది. దీన్ని రద్దు చేయలేరు.</string>
     <string name="profile_clear_data_export_hint">డేటా తొలగించే ముందు, బ్యాకప్ కావాలంటే ముందుగా ఎగుమతి చేసుకోండి.</string>
@@ -213,7 +213,7 @@
     <string name="privacy_collection_title">వినియోగ గణాంకాలు</string>
     <string name="privacy_collection_body">యాప్ ఎలా ఉపయోగించబడుతుందో అర్థం చేసుకోవడానికి MoneyTrack Google Firebase Analytics ను ఉపయోగిస్తుంది, ఉదాహరణకు ఏ స్క్రీన్‌లు తెరుస్తారు, యాప్ తెరవడం, అప్‌డేట్‌లు, మోడల్, ఆపరేటింగ్ సిస్టమ్, యాప్ వెర్షన్, భాష, సుమారు దేశం వంటి ప్రాథమిక డివైజ్ వివరాలు. ఇది ఒక యాదృచ్ఛిక యాప్ ఇన్‌స్టాలేషన్ ID కి లింక్ అవుతుంది, మీ పేరు లేదా ఈమెయిల్‌కు కాదు.\n\nఇందులో మీ మొత్తాలు, కేటగిరీలు, నోట్‌లు, బడ్జెట్‌లు, రసీదు ఫోటోలు లేదా ప్రొఫైల్ పేరు ఎప్పటికీ ఉండవు. ఫీచర్‌లను ఆన్ లేదా ఆఫ్ చేయడానికి MoneyTrack Firebase Remote Config ను కూడా చదువుతుంది. MoneyTrack వ్యక్తిగత సమాచారాన్ని అమ్మదు, ప్రకటనలు చూపదు, ప్రకటనల కోసం డేటాను ఉపయోగించదు.</string>
     <string name="privacy_export_title">ఎగుమతులు</string>
-    <string name="privacy_export_body">మీరు డేటాను ఎగుమతి చేసినప్పుడు, MoneyTrack ఒక CSV ఫైల్‌ను సృష్టించి మీరు ఎంచుకున్న యాప్‌కు అందిస్తుంది. ఆ తర్వాత ఆ కాపీ మీ, మీరు షేర్ చేసిన యాప్ నియంత్రణలో ఉంటుంది.</string>
+    <string name="privacy_export_body">మీరు డేటాను ఎగుమతి చేసినప్పుడు MoneyTrack ఒక PDF లేదా CSV ఫైల్ తయారుచేసి మీరు ఎంచుకున్న యాప్‌కు ఇస్తుంది. ఆ తర్వాత ఆ కాపీ మీ మరియు ఆ యాప్ నియంత్రణలో ఉంటుంది.</string>
     <string name="privacy_retention_title">డేటాను ఉంచడం, తొలగించడం</string>
     <string name="privacy_retention_body">మీరు తొలగించే వరకు, ప్రొఫైల్‌లో మొత్తం డేటా తొలగించండి ఉపయోగించే వరకు లేదా యాప్‌ను అన్‌ఇన్‌స్టాల్ చేసే వరకు మీ రికార్డులు మీ ఫోన్‌లోనే ఉంటాయి. వినియోగ గణాంకాలను Google గరిష్టంగా 14 నెలలు ఉంచి, తర్వాత తొలగిస్తుంది.</string>
     <string name="privacy_security_title">బ్యాకప్‌లు, భద్రత</string>
@@ -291,4 +291,19 @@
         <item quantity="one">%1$d ఖర్చు · రోజుకు సుమారు %2$s</item>
         <item quantity="other">%1$d ఖర్చులు · రోజుకు సుమారు %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF నివేదిక</string>
+    <string name="export_data_format_pdf_hint">మీ మొత్తాలు, డబ్బు ఎక్కడికి వెళ్ళింది మరియు ప్రతి లావాదేవీతో చదవడానికి సులభమైన నివేదిక.</string>
+    <string name="export_data_format_csv_hint">స్ప్రెడ్‌షీట్ ఫైల్, ప్రతి లావాదేవీకి ఒక వరుస.</string>
+    <string name="export_pdf_title">ఖర్చుల నివేదిక</string>
+    <string name="export_pdf_period">%1$s నుండి %2$s వరకు</string>
+    <string name="export_pdf_generated">%1$s న తయారైంది</string>
+    <string name="export_pdf_spent">ఖర్చు</string>
+    <string name="export_pdf_income">ఆదాయం</string>
+    <string name="export_pdf_count">లావాదేవీలు</string>
+    <string name="export_pdf_by_category">మీ డబ్బు ఎక్కడికి వెళ్ళింది</string>
+    <string name="export_pdf_everything_else">మిగతావన్నీ</string>
+    <string name="export_pdf_col_date">తేదీ</string>
+    <string name="export_pdf_page">పేజీ %1$d</string>
+    <string name="export_pdf_empty">ఈ వ్యవధిలో లావాదేవీలు లేవు.</string>
+    <string name="export_pdf_no_spending">ఈ వ్యవధిలో ఖర్చు లేదు.</string>
 </resources>

@@ -116,6 +116,60 @@ class BuildTransactionExportUseCaseTest {
         assertTrue(payload.content.lines().any { line -> line.startsWith("8,") && line.endsWith(",GPay") })
     }
 
+    @Test
+    fun report_totalsSpendingAndIncome_andGroupsCategoriesBiggestFirst() = runTest {
+        val currentTimeProvider = mockk<CurrentTimeProvider>()
+        every { currentTimeProvider.now() } returns 1_774_692_000_000L
+        val repository = FakeTransactionRepository(
+            transactions = listOf(
+                record(id = 3, amount = 120.0, category = "food", occurredAt = 1_774_688_400_000L),
+                record(id = 2, amount = 900.0, category = "Rent", occurredAt = 1_774_600_000_000L),
+                record(id = 1, amount = 80.0, category = "Food", occurredAt = 1_774_500_000_000L),
+                record(
+                    id = 4,
+                    amount = 5_000.0,
+                    category = "Salary",
+                    occurredAt = 1_774_400_000_000L,
+                    type = TransactionRecordType.INCOME,
+                ),
+            ),
+        )
+        val useCase = BuildTransactionExportUseCase(
+            transactionRepository = repository,
+            currentTimeProvider = currentTimeProvider,
+        )
+
+        val payload = useCase.report(ExportDateRange.LAST_30_DAYS)
+
+        assertTrue(payload.fileName.startsWith("moneytrack-report-30-days-"))
+        assertTrue(payload.fileName.endsWith(".pdf"))
+        assertEquals(1_100.0, payload.report.totalSpent, 0.0)
+        assertEquals(5_000.0, payload.report.totalIncome, 0.0)
+        assertEquals(listOf("Rent", "Food"), payload.report.categories.map { it.name })
+        assertEquals(listOf(900.0, 200.0), payload.report.categories.map { it.amount })
+        assertEquals(2, payload.report.categories.last().count)
+        assertEquals(listOf(4L, 1L, 2L, 3L), payload.report.transactions.map { it.id })
+    }
+
+    private fun record(
+        id: Long,
+        amount: Double,
+        category: String,
+        occurredAt: Long,
+        type: TransactionRecordType = TransactionRecordType.EXPENSE,
+    ) = TransactionRecord(
+        id = id,
+        title = category,
+        note = null,
+        amount = amount,
+        type = type,
+        category = category,
+        attachmentUri = null,
+        attachmentName = null,
+        attachmentType = null,
+        occurredAtEpochMillis = occurredAt,
+    )
+
     private class FakeTransactionRepository(
         private val transactions: List<TransactionRecord> = emptyList(),
     ) : TransactionRepository {

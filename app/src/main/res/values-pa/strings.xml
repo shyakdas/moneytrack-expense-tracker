@@ -77,7 +77,7 @@
     <string name="profile_section_app">ਐਪ</string>
     <string name="profile_section_data">ਤੁਹਾਡਾ ਡਾਟਾ</string>
     <string name="profile_action_settings_desc">ਮੁਦਰਾ, ਥੀਮ, ਐਪ ਲਾਕ, ਰੀਮਾਈਂਡਰ</string>
-    <string name="profile_action_export_desc">ਆਪਣੇ ਰਿਕਾਰਡ CSV ਫ਼ਾਈਲ ਵਜੋਂ ਸੇਵ ਕਰੋ</string>
+    <string name="profile_action_export_desc">ਆਪਣੇ ਰਿਕਾਰਡ PDF ਰਿਪੋਰਟ ਜਾਂ CSV ਫਾਈਲ ਵਜੋਂ ਸੇਵ ਕਰੋ</string>
     <string name="profile_action_clear_desc">ਇਸ ਫ਼ੋਨ ਤੋਂ ਸਭ ਕੁਝ ਹਟਾਓ</string>
     <string name="profile_privacy_note">ਤੁਹਾਡੇ ਖ਼ਰਚੇ ਕਦੇ ਵੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੇ</string>
     <string name="profile_action_settings">ਸੈਟਿੰਗਾਂ</string>
@@ -94,7 +94,7 @@
     <string name="export_data_format_label">ਫ਼ਾਈਲ ਫਾਰਮੈਟ</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">ਐਕਸਪੋਰਟ</string>
-    <string name="export_data_intro">ਆਪਣੇ ਖ਼ਰਚਿਆਂ ਦੀ ਇੱਕ ਕਾਪੀ ਸਪ੍ਰੈਡਸ਼ੀਟ ਫ਼ਾਈਲ ਵਜੋਂ ਸੇਵ ਕਰੋ, ਜਿਸਨੂੰ ਕਿਤੇ ਵੀ ਖੋਲ੍ਹ ਸਕੋ।</string>
+    <string name="export_data_intro">ਆਪਣੇ ਖਰਚੇ ਦੀ PDF ਰਿਪੋਰਟ ਸੇਵ ਕਰੋ, ਜਾਂ ਸਪ੍ਰੈਡਸ਼ੀਟ ਲਈ CSV ਫਾਈਲ।</string>
     <string name="profile_clear_data_title">ਸਾਰਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨਾ ਹੈ?</string>
     <string name="profile_clear_data_desc">ਇਹ ਇਸ ਫ਼ੋਨ ਤੋਂ ਹਰ ਖ਼ਰਚਾ, ਬਜਟ ਅਤੇ ਸੈਟਿੰਗ ਹਟਾ ਦੇਵੇਗਾ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦਾ ਜਾ ਸਕਦਾ।</string>
     <string name="profile_clear_data_export_hint">ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ, ਜੇ ਬੈਕਅੱਪ ਰੱਖਣਾ ਚਾਹੁੰਦੇ ਹੋ ਤਾਂ ਇਸਨੂੰ ਐਕਸਪੋਰਟ ਕਰ ਲਓ।</string>
@@ -218,7 +218,7 @@
     <string name="privacy_collection_title">ਵਰਤੋਂ ਦੇ ਅੰਕੜੇ</string>
     <string name="privacy_collection_body">ਐਪ ਕਿਵੇਂ ਵਰਤੀ ਜਾਂਦੀ ਹੈ ਇਹ ਸਮਝਣ ਲਈ MoneyTrack, Google Firebase Analytics ਵਰਤਦਾ ਹੈ, ਜਿਵੇਂ ਕਿਹੜੀਆਂ ਸਕ੍ਰੀਨਾਂ ਖੋਲ੍ਹੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਐਪ ਖੁੱਲ੍ਹਣਾ ਅਤੇ ਅੱਪਡੇਟ, ਅਤੇ ਮਾਡਲ, ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ, ਐਪ ਵਰਜਨ, ਭਾਸ਼ਾ ਅਤੇ ਅਨੁਮਾਨਿਤ ਦੇਸ਼ ਵਰਗੇ ਡਿਵਾਈਸ ਦੇ ਮੁੱਢਲੇ ਵੇਰਵੇ। ਇਹ ਤੁਹਾਡੇ ਨਾਮ ਜਾਂ ਈਮੇਲ ਨਾਲ ਨਹੀਂ, ਸਗੋਂ ਇੱਕ ਬੇਤਰਤੀਬ ਐਪ ਇੰਸਟਾਲੇਸ਼ਨ ID ਨਾਲ ਜੁੜਿਆ ਹੁੰਦਾ ਹੈ।\n\nਇਸ ਵਿੱਚ ਤੁਹਾਡੀਆਂ ਰਕਮਾਂ, ਸ਼੍ਰੇਣੀਆਂ, ਨੋਟ, ਬਜਟ, ਰਸੀਦ ਫ਼ੋਟੋਆਂ ਜਾਂ ਪ੍ਰੋਫਾਈਲ ਨਾਮ ਕਦੇ ਸ਼ਾਮਲ ਨਹੀਂ ਹੁੰਦੇ। ਫੀਚਰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰਨ ਲਈ MoneyTrack, Firebase Remote Config ਵੀ ਪੜ੍ਹਦਾ ਹੈ। MoneyTrack ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਵੇਚਦਾ, ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ ਦਿਖਾਉਂਦਾ ਅਤੇ ਇਸ਼ਤਿਹਾਰਬਾਜ਼ੀ ਲਈ ਡਾਟਾ ਨਹੀਂ ਵਰਤਦਾ।</string>
     <string name="privacy_export_title">ਐਕਸਪੋਰਟ</string>
-    <string name="privacy_export_body">ਜਦੋਂ ਤੁਸੀਂ ਆਪਣਾ ਡਾਟਾ ਐਕਸਪੋਰਟ ਕਰਦੇ ਹੋ, MoneyTrack ਇੱਕ CSV ਫ਼ਾਈਲ ਬਣਾ ਕੇ ਤੁਹਾਡੀ ਚੁਣੀ ਐਪ ਨੂੰ ਦਿੰਦਾ ਹੈ। ਉਸ ਤੋਂ ਬਾਅਦ ਉਹ ਕਾਪੀ ਤੁਹਾਡੇ ਅਤੇ ਉਸ ਐਪ ਦੇ ਕੰਟਰੋਲ ਵਿੱਚ ਹੁੰਦੀ ਹੈ ਜਿਸ ਨਾਲ ਤੁਸੀਂ ਇਸਨੂੰ ਸਾਂਝਾ ਕੀਤਾ।</string>
+    <string name="privacy_export_body">ਜਦੋਂ ਤੁਸੀਂ ਡਾਟਾ ਐਕਸਪੋਰਟ ਕਰਦੇ ਹੋ, MoneyTrack ਇੱਕ PDF ਜਾਂ CSV ਫਾਈਲ ਬਣਾ ਕੇ ਤੁਹਾਡੀ ਚੁਣੀ ਐਪ ਨੂੰ ਦਿੰਦੀ ਹੈ। ਉਸ ਤੋਂ ਬਾਅਦ ਉਹ ਕਾਪੀ ਤੁਹਾਡੇ ਅਤੇ ਉਸ ਐਪ ਦੇ ਕੰਟਰੋਲ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ।</string>
     <string name="privacy_retention_title">ਡਾਟਾ ਰੱਖਣਾ ਅਤੇ ਮਿਟਾਉਣਾ</string>
     <string name="privacy_retention_body">ਤੁਹਾਡੇ ਰਿਕਾਰਡ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦੇ ਹਨ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਹਨਾਂ ਨੂੰ ਮਿਟਾਉਂਦੇ ਨਹੀਂ, ਪ੍ਰੋਫਾਈਲ ਵਿੱਚ ਸਾਰਾ ਡਾਟਾ ਸਾਫ਼ ਕਰੋ ਵਰਤਦੇ ਨਹੀਂ, ਜਾਂ ਐਪ ਅਣਇੰਸਟਾਲ ਨਹੀਂ ਕਰਦੇ। ਵਰਤੋਂ ਦੇ ਅੰਕੜੇ Google ਵੱਧ ਤੋਂ ਵੱਧ 14 ਮਹੀਨੇ ਰੱਖਦਾ ਹੈ ਅਤੇ ਫਿਰ ਮਿਟਾ ਦਿੰਦਾ ਹੈ।</string>
     <string name="privacy_security_title">ਬੈਕਅੱਪ ਅਤੇ ਸੁਰੱਖਿਆ</string>
@@ -296,4 +296,19 @@
         <item quantity="one">%1$d ਖ਼ਰਚ · ਰੋਜ਼ਾਨਾ ਲਗਭਗ %2$s</item>
         <item quantity="other">%1$d ਖ਼ਰਚ · ਰੋਜ਼ਾਨਾ ਲਗਭਗ %2$s</item>
     </plurals>
+    <string name="export_data_format_pdf">PDF ਰਿਪੋਰਟ</string>
+    <string name="export_data_format_pdf_hint">ਤੁਹਾਡੇ ਕੁੱਲ ਖਰਚੇ, ਪੈਸਾ ਕਿੱਥੇ ਗਿਆ ਅਤੇ ਹਰ ਲੈਣ-ਦੇਣ ਨਾਲ ਪੜ੍ਹਨ ਵਿੱਚ ਆਸਾਨ ਰਿਪੋਰਟ।</string>
+    <string name="export_data_format_csv_hint">ਸਪ੍ਰੈਡਸ਼ੀਟ ਫਾਈਲ, ਹਰ ਲੈਣ-ਦੇਣ ਦੀ ਇੱਕ ਕਤਾਰ।</string>
+    <string name="export_pdf_title">ਖਰਚ ਰਿਪੋਰਟ</string>
+    <string name="export_pdf_period">%1$s ਤੋਂ %2$s</string>
+    <string name="export_pdf_generated">%1$s ਨੂੰ ਬਣਾਈ</string>
+    <string name="export_pdf_spent">ਖਰਚਾ</string>
+    <string name="export_pdf_income">ਆਮਦਨ</string>
+    <string name="export_pdf_count">ਲੈਣ-ਦੇਣ</string>
+    <string name="export_pdf_by_category">ਤੁਹਾਡਾ ਪੈਸਾ ਕਿੱਥੇ ਗਿਆ</string>
+    <string name="export_pdf_everything_else">ਬਾਕੀ ਸਭ</string>
+    <string name="export_pdf_col_date">ਤਾਰੀਖ</string>
+    <string name="export_pdf_page">ਪੰਨਾ %1$d</string>
+    <string name="export_pdf_empty">ਇਸ ਮਿਆਦ ਵਿੱਚ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ।</string>
+    <string name="export_pdf_no_spending">ਇਸ ਮਿਆਦ ਵਿੱਚ ਕੋਈ ਖਰਚਾ ਨਹੀਂ।</string>
 </resources>

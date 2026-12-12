@@ -78,7 +78,7 @@
     <string name="profile_section_app">App</string>
     <string name="profile_section_data">Your data</string>
     <string name="profile_action_settings_desc">Currency, theme, app lock, reminders</string>
-    <string name="profile_action_export_desc">Save your records as a CSV file</string>
+    <string name="profile_action_export_desc">Save your records as a PDF report or CSV file</string>
     <string name="profile_action_clear_desc">Remove everything from this phone</string>
     <string name="profile_privacy_note">Your expenses never leave this phone</string>
     <string name="profile_action_settings">Settings</string>
@@ -95,7 +95,7 @@
     <string name="export_data_format_label">File format</string>
     <string name="export_data_format_csv">CSV</string>
     <string name="export_data_button">Export</string>
-    <string name="export_data_intro">Save a copy of your expenses as a spreadsheet file you can open anywhere.</string>
+    <string name="export_data_intro">Save a readable PDF report of your spending, or a CSV file for spreadsheets.</string>
     <string name="profile_clear_data_title">Clear all data?</string>
     <string name="profile_clear_data_desc">This removes every expense, budget and setting from this phone. It cannot be undone.</string>
     <string name="profile_clear_data_export_hint">Before clearing your data, export it first if you want to keep a backup.</string>
@@ -222,7 +222,7 @@
     <string name="privacy_collection_title">Usage statistics</string>
     <string name="privacy_collection_body">MoneyTrack uses Google Firebase Analytics to understand how the app is used, for example which screens are opened, app opens and updates, and basic device details such as model, operating system, app version, language and approximate country. This is linked to a random app installation ID, not to your name or email.\n\nIt never includes your amounts, categories, notes, budgets, receipt photos or profile name. MoneyTrack also reads Firebase Remote Config to switch features on or off. MoneyTrack does not sell personal information, show ads or use data for advertising.</string>
     <string name="privacy_export_title">Exports</string>
-    <string name="privacy_export_body">When you export your data, MoneyTrack creates a CSV file and hands it to the app you pick. From then on that copy is controlled by you and the app you shared it with.</string>
+    <string name="privacy_export_body">When you export your data, MoneyTrack creates a PDF or CSV file and hands it to the app you pick. From then on that copy is controlled by you and the app you shared it with.</string>
     <string name="privacy_retention_title">Keeping and deleting data</string>
     <string name="privacy_retention_body">Your records stay on your phone until you delete them, use Clear all data in Profile, or uninstall the app. Usage statistics are kept by Google for up to 14 months and then deleted.</string>
     <string name="privacy_security_title">Backups and security</string>
@@ -303,4 +303,19 @@
     <string name="profile_photo_gallery">Choose from gallery</string>
     <string name="profile_photo_remove">Remove photo</string>
     <string name="profile_photo_failed">Couldn\'t use that photo. Try another one.</string>
+    <string name="export_data_format_pdf">PDF report</string>
+    <string name="export_data_format_pdf_hint">A readable report with your totals, where your money went and every transaction.</string>
+    <string name="export_data_format_csv_hint">A spreadsheet file with one row per transaction.</string>
+    <string name="export_pdf_title">Expense report</string>
+    <string name="export_pdf_period">%1$s to %2$s</string>
+    <string name="export_pdf_generated">Made on %1$s</string>
+    <string name="export_pdf_spent">Spent</string>
+    <string name="export_pdf_income">Income</string>
+    <string name="export_pdf_count">Transactions</string>
+    <string name="export_pdf_by_category">Where your money went</string>
+    <string name="export_pdf_everything_else">Everything else</string>
+    <string name="export_pdf_col_date">Date</string>
+    <string name="export_pdf_page">Page %1$d</string>
+    <string name="export_pdf_empty">No transactions in this period.</string>
+    <string name="export_pdf_no_spending">No spending in this period.</string>
 </resources>

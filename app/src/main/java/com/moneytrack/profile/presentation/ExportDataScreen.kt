@@ -4,6 +4,7 @@
 
 package com.moneytrack.profile.presentation
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +20,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -42,9 +45,10 @@ import com.moneytrack.profile.domain.model.CsvExportPayload
 import com.moneytrack.profile.domain.model.ExportDataType
 import com.moneytrack.profile.domain.model.ExportDateRange
 import com.moneytrack.profile.domain.model.ExportFormat
+import com.moneytrack.profile.domain.model.ExportPayload
+import com.moneytrack.profile.domain.model.PdfExportPayload
 import ui.components.calm.CalmCard
 import ui.components.calm.CalmChip
-import ui.components.calm.CalmDivider
 import ui.components.calm.CalmListRow
 import ui.components.calm.CalmTopBar
 import ui.components.calm.collapsingTopBar
@@ -71,24 +75,32 @@ fun ExportDataRoute(
     val viewModel: ExportDataViewModel = hiltViewModel()
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
     val context = LocalContext.current
-    var pendingPayload by remember { mutableStateOf<CsvExportPayload?>(null) }
+    var pendingPayload by remember { mutableStateOf<ExportPayload?>(null) }
 
-    val createDocumentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(EXPORT_CSV_MIME_TYPE),
-    ) { uri ->
+    val onDocumentCreated: (Uri?) -> Unit = { uri ->
         val payload = pendingPayload
         pendingPayload = null
-        val isSuccess = if (uri != null && payload != null) {
-            writeCsvToUri(
+        val isSuccess = when {
+            uri == null -> false
+            payload is CsvExportPayload -> writeCsvToUri(context = context, uri = uri, content = payload.content)
+            payload is PdfExportPayload -> writePdfReportToUri(
                 context = context,
                 uri = uri,
-                content = payload.content,
+                report = payload.report,
+                formatAmount = viewModel::formatAmount,
             )
-        } else {
-            false
+            else -> false
         }
         viewModel.onExportDocumentCreated(success = isSuccess)
     }
+    val createPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(ExportFormat.PDF.mimeType),
+        onResult = onDocumentCreated,
+    )
+    val createCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(ExportFormat.CSV.mimeType),
+        onResult = onDocumentCreated,
+    )
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -96,7 +108,11 @@ fun ExportDataRoute(
                 ExportDataEvent.Completed -> onBackClick()
                 is ExportDataEvent.RequestDocumentCreation -> {
                     pendingPayload = event.payload
-                    createDocumentLauncher.launch(event.payload.fileName)
+                    val launcher = when (event.payload) {
+                        is PdfExportPayload -> createPdfLauncher
+                        is CsvExportPayload -> createCsvLauncher
+                    }
+                    launcher.launch(event.payload.fileName)
                 }
             }
         }
@@ -124,6 +140,11 @@ fun ExportDataScreen(
         ExportDateRange.LAST_60_DAYS to stringResource(id = R.string.export_data_range_60),
         ExportDateRange.LAST_90_DAYS to stringResource(id = R.string.export_data_range_90),
         ExportDateRange.LAST_120_DAYS to stringResource(id = R.string.export_data_range_120),
+    )
+
+    val formats = listOf(
+        ExportFormat.PDF to stringResource(id = R.string.export_data_format_pdf),
+        ExportFormat.CSV to stringResource(id = R.string.export_data_format_csv),
     )
 
     val topBar = rememberCollapsingTopBar()
@@ -204,13 +225,46 @@ fun ExportDataScreen(
                     title = stringResource(id = R.string.export_data_scope_all),
                     icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                 )
-                CalmDivider(inset = 68.dp)
-                CalmListRow(
-                    title = stringResource(id = R.string.export_data_format_label),
-                    icon = Icons.Outlined.Description,
-                    value = stringResource(id = R.string.export_data_format_csv),
-                )
             }
+            SectionLabel(
+                text = stringResource(id = R.string.export_data_format_label),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .enterUp(6),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .enterUp(7),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                formats.forEach { (format, label) ->
+                    CalmChip(
+                        label = label,
+                        selected = uiState.selectedFormat == format,
+                        onClick = { actions.onFormatSelected(format) },
+                        leadingIcon = format.icon,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Text(
+                text = stringResource(
+                    id = when (uiState.selectedFormat) {
+                        ExportFormat.PDF -> R.string.export_data_format_pdf_hint
+                        ExportFormat.CSV -> R.string.export_data_format_csv_hint
+                    },
+                ),
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
+
+private val ExportFormat.icon: ImageVector
+    get() = when (this) {
+        ExportFormat.PDF -> Icons.Outlined.PictureAsPdf
+        ExportFormat.CSV -> Icons.Outlined.TableChart
+    }
