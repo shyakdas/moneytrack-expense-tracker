@@ -1,6 +1,6 @@
 // Copyright (c) 2026 shyakdas
 
-@file:Suppress("MagicNumber", "LongMethod")
+@file:Suppress("MagicNumber", "LongMethod", "LongParameterList")
 
 package com.moneytrack.expense.presentation
 
