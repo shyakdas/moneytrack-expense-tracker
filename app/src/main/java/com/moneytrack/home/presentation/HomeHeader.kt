@@ -263,7 +263,7 @@ private fun PaceRing(
         Brush.sweepGradient(listOf(arcColor.copy(alpha = 0.7f), arcColor, arcColor.copy(alpha = 0.7f)))
     }
     val dotColor = colors.onSurface
-    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(66.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = 5.dp.toPx()
             val inset = stroke / 2f + 3.dp.toPx()
@@ -289,7 +289,7 @@ private fun PaceRing(
             val c = Offset(size.width / 2f, size.height / 2f)
             val dot = Offset(c.x + (r * cos(angle)).toFloat(), c.y + (r * sin(angle)).toFloat())
             // The halo stays small so it never reaches the day and month in the middle.
-            drawCircle(dotColor.copy(alpha = 0.18f * breath), radius = stroke * (0.8f + 0.5f * breath), center = dot)
+            drawCircle(dotColor.copy(alpha = 0.18f * breath), radius = stroke * (0.7f + 0.3f * breath), center = dot)
             drawCircle(dotColor, radius = stroke * 0.55f, center = dot)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
