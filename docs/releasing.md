@@ -2,9 +2,18 @@
 
 ## Deploy to Google Play (the way to ship)
 
-Press **Deploy to closed testing** or **Deploy to production** on
+Press **Cut release**, **Deploy to closed testing** or **Deploy to production** on
 [shyakdas.github.io/releases](https://shyakdas.github.io/releases/), or go to Actions >
-**Deploy to Google Play** > Run workflow on `main` and pick the track.
+**Deploy to Google Play** > Run workflow on `main` and pick the track. The dashboard shows the
+current release's progress: branch cut, Regression, closed testing, release PR merged, production.
+
+- **release-cut** (the default) does the first half of closed-testing below: it cuts `release/X.Y`,
+  sets the version, drafts the notes, opens the release PR and runs **Regression**, then stops.
+  Nothing is built, uploaded or tagged. Push any fixes to the branch, then run **closed-testing**
+  with the same version (or blank) to ship it; it reuses the branch and skips Regression if it
+  already passed on the same commit. The dashboard's Cut release button uses this, not the older
+  Cut Release workflow. Use one flow per version: Cut Release tags `vX.Y.Z`, and Deploy refuses a
+  version whose tag already exists.
 
 - **closed-testing** cuts `release/X.Y` from `main` (leave the version blank for the next minor
   version, or type one like `1.1.1` to patch an existing release branch), sets the iOS
