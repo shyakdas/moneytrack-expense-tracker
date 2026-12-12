@@ -8,9 +8,12 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -44,9 +48,10 @@ internal val HomeBrandBarCollapseDistance: Dp = 72.dp
  * The brand bar at the top of Home: the MoneyTrack mark, the wordmark in the brand gradient and a short greeting,
  * with the month picker on the right.
  *
- * It sits over the content on a transparent background. As the page scrolls ([collapsedFraction] goes from 0 to 1)
- * the logo shrinks, the greeting fades away and a soft background with a hairline fades in, so the bar stays
- * readable over the cards without ever hiding them at the top.
+ * It sits over the content on a transparent background and also covers the status bar. As the page scrolls
+ * ([collapsedFraction] goes from 0 to 1) the logo shrinks, the greeting fades away and a see-through glass tint fades
+ * in: the transactions stay visible as they slide underneath, while a darker top edge and a soft fade at the bottom
+ * keep the logo and the month picker readable.
  */
 @Composable
 internal fun HomeBrandBar(
@@ -61,17 +66,23 @@ internal fun HomeBrandBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(lerp(HomeBrandBarExpandedHeight, HomeBrandBarCollapsedHeight, fraction))
             .drawBehind {
                 if (fraction > 0f) {
-                    drawRect(colors.background.copy(alpha = 0.94f * fraction))
                     drawRect(
-                        color = colors.outline.copy(alpha = fraction),
+                        brush = Brush.verticalGradient(
+                            0f to colors.background.copy(alpha = GLASS_TOP_ALPHA * fraction),
+                            1f to colors.background.copy(alpha = GLASS_BOTTOM_ALPHA * fraction),
+                        ),
+                    )
+                    drawRect(
+                        color = colors.outline.copy(alpha = HAIRLINE_ALPHA * fraction),
                         topLeft = Offset(0f, size.height - 1.dp.toPx()),
                         size = Size(size.width, 1.dp.toPx()),
                     )
                 }
             }
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .height(lerp(HomeBrandBarExpandedHeight, HomeBrandBarCollapsedHeight, fraction))
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -106,6 +117,11 @@ internal fun HomeBrandBar(
         trailing()
     }
 }
+
+/** How much of the page shows through the glass: the top (under the status bar) is darker so the clock stays clear. */
+private const val GLASS_TOP_ALPHA = 0.86f
+private const val GLASS_BOTTOM_ALPHA = 0.62f
+private const val HAIRLINE_ALPHA = 0.6f
 
 /** Picks a greeting for the hour of [today]. */
 @StringRes
