@@ -67,6 +67,7 @@ data class HomeInsightsState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList")
 @HiltViewModel
 class HomeInsightsViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -128,8 +129,9 @@ class HomeInsightsViewModel @Inject constructor(
         }
 
     private suspend fun summaryCard(lastMonth: StatementMonth, records: List<TransactionRecord>): SummaryCard? {
-        if (!statementGenerator.fileFor(lastMonth).exists()) return null
-        val review = statementGenerator.review(lastMonth, records) ?: return null
+        val review = statementGenerator.review(lastMonth, records)
+            ?.takeIf { statementGenerator.fileFor(lastMonth).exists() }
+            ?: return null
         return SummaryCard(
             monthKey = lastMonth.key,
             title = context.getString(R.string.home_summary_title, lastMonth.monthName()),

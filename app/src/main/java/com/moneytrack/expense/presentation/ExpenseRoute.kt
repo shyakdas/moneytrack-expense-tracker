@@ -5,6 +5,7 @@ package com.moneytrack.expense.presentation
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -60,25 +61,7 @@ fun ExpenseRoute(
         viewModel.initializeFromDraft(draftId)
     }
 
-    val scope = rememberCoroutineScope()
-    val scanLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-        val page = GmsDocumentScanningResult.fromActivityResultIntent(it.data)?.pages?.firstOrNull()?.imageUri
-        if (it.resultCode != Activity.RESULT_OK || page == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            try {
-                val receipt = ReceiptScanner.read(context, page)
-                viewModel.onReceiptScanned(receipt.scan, receipt.imageUri.toString(), receipt.imageName)
-                if (receipt.scan.amount == null) {
-                    Toast.makeText(context, R.string.receipt_scan_no_total, Toast.LENGTH_LONG).show()
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
-                Toast.makeText(context, R.string.receipt_scan_failed, Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-    val activity = context.findActivity()
+    val onScanReceiptClick = rememberReceiptScan(viewModel)
 
     ExpenseScreen(
         uiState = uiState,
@@ -94,18 +77,44 @@ fun ExpenseRoute(
         onOccurredAtChanged = viewModel::onOccurredAtChanged,
         onPaymentMethodSelected = viewModel::onPaymentMethodSelected,
         onCreateCategory = viewModel::onCreateCategory,
-        onScanReceiptClick = activity?.let { host ->
-            {
-                ReceiptScanner.scannerClient()
-                    .getStartScanIntent(host)
-                    .addOnSuccessListener { sender -> scanLauncher.launch(IntentSenderRequest.Builder(sender).build()) }
-                    .addOnFailureListener {
-                        Toast.makeText(context, R.string.receipt_scan_unavailable, Toast.LENGTH_LONG).show()
-                    }
-            }
-        },
+        onScanReceiptClick = onScanReceiptClick,
     )
 }
+
+@Composable
+private fun rememberReceiptScan(viewModel: ExpenseViewModel): (() -> Unit)? {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val scanLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        val page = GmsDocumentScanningResult.fromActivityResultIntent(it.data)?.pages?.firstOrNull()?.imageUri
+        if (it.resultCode != Activity.RESULT_OK || page == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val receipt = ReceiptScanner.read(context, page)
+                viewModel.onReceiptScanned(receipt.scan, receipt.imageUri.toString(), receipt.imageName)
+                if (receipt.scan.amount == null) {
+                    Toast.makeText(context, R.string.receipt_scan_no_total, Toast.LENGTH_LONG).show()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+                Log.w(RECEIPT_SCAN_TAG, "Receipt scan failed", error)
+                Toast.makeText(context, R.string.receipt_scan_failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    val host = context.findActivity() ?: return null
+    return {
+        ReceiptScanner.scannerClient()
+            .getStartScanIntent(host)
+            .addOnSuccessListener { sender -> scanLauncher.launch(IntentSenderRequest.Builder(sender).build()) }
+            .addOnFailureListener {
+                Toast.makeText(context, R.string.receipt_scan_unavailable, Toast.LENGTH_LONG).show()
+            }
+    }
+}
+
+private const val RECEIPT_SCAN_TAG = "ReceiptScan"
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

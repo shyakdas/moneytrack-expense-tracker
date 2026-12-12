@@ -132,10 +132,10 @@ fun PaymentAlertsScreen(
                 LargeButton(
                     text = stringResource(id = R.string.payment_alerts_allow_button),
                     onClick = onAllowAccessClick,
-                    modifier = Modifier.fillMaxWidth().enterUp(3),
+                    modifier = Modifier.fillMaxWidth().enterUp(ALLOW_BUTTON_ORDER),
                 )
             }
-            CalmCard(modifier = Modifier.enterUp(4), contentPadding = PaddingValues(16.dp)) {
+            CalmCard(modifier = Modifier.enterUp(PRIVACY_CARD_ORDER), contentPadding = PaddingValues(16.dp)) {
                 Text(
                     text = stringResource(id = R.string.payment_alerts_privacy_title),
                     style = AppTheme.typography.titleSmall,
@@ -152,3 +152,6 @@ fun PaymentAlertsScreen(
         }
     }
 }
+
+private const val ALLOW_BUTTON_ORDER = 3
+private const val PRIVACY_CARD_ORDER = 4

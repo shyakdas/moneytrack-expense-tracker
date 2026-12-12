@@ -29,6 +29,7 @@ internal const val ROUTE_HOME = "home"
 internal const val ROUTE_TRANSACTION = "transaction"
 internal const val ROUTE_PROFILE = "profile"
 
+@Suppress("LongParameterList")
 @Composable
 fun HomeRoute(
     onTransactionClick: () -> Unit,

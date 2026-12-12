@@ -41,20 +41,23 @@ class PaymentAlertListenerService : NotificationListenerService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNotificationPosted(notification: StatusBarNotification?) {
-        val posted = notification ?: return
-        val app = PaymentApps.find(posted.packageName) ?: return
-        if (posted.isOngoing) return
-        val extras = posted.notification.extras
+        val posted = notification?.takeUnless { it.isOngoing } ?: return
+        val alert = posted.readPaymentAlert() ?: return
+        scope.launch {
+            if (!settingsRepository.settings.first().paymentAlerts) return@launch
+            if (draftRepository.add(alert, posted.postTime)) announce(alert)
+        }
+    }
+
+    private fun StatusBarNotification.readPaymentAlert(): PaymentAlert? {
+        val app = PaymentApps.find(packageName) ?: return null
+        val extras = notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         val text = (
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)
             )?.toString()
-        val alert = PaymentAlertParser.parse(title, text, app.method) ?: return
-        scope.launch {
-            if (!settingsRepository.settings.first().paymentAlerts) return@launch
-            if (draftRepository.add(alert, posted.postTime)) announce(alert)
-        }
+        return PaymentAlertParser.parse(title, text, app.method)
     }
 
     override fun onDestroy() {

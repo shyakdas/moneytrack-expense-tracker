@@ -109,7 +109,7 @@ fun StatementsScreen(
                         text = stringResource(id = R.string.statements_all_label),
                         modifier = Modifier.enterUp(2),
                     )
-                    CalmCard(modifier = Modifier.enterUp(3)) {
+                    CalmCard(modifier = Modifier.enterUp(LIST_CARD_ORDER)) {
                         uiState.items.forEachIndexed { index, item ->
                             if (index > 0) CalmDivider(inset = 68.dp)
                             CalmListRow(
@@ -164,3 +164,5 @@ fun SavingNotesCard(
         }
     }
 }
+
+private const val LIST_CARD_ORDER = 3

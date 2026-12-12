@@ -60,9 +60,9 @@ data class StatementMonth(
 
         fun fromKey(key: String): StatementMonth? {
             val parts = key.split("-")
-            val year = parts.getOrNull(0)?.toIntOrNull() ?: return null
-            val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..MONTHS_IN_YEAR } ?: return null
-            return StatementMonth(year, month)
+            val year = parts.getOrNull(0)?.toIntOrNull()
+            val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..MONTHS_IN_YEAR }
+            return if (year != null && month != null) StatementMonth(year, month) else null
         }
 
         /** The day of the month, 1 to 31, of [epochMillis] on the phone's clock. */

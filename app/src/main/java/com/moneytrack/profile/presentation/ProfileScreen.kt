@@ -107,6 +107,7 @@ data class ProfileActionCallbacks(
     val onStatementsClick: () -> Unit = {},
 )
 
+@Suppress("LongParameterList")
 @Composable
 fun ProfileRoute(
     onHomeClick: () -> Unit,
