@@ -1,0 +1,185 @@
+# Copyright (c) 2026 shyakdas
+
+name: Regression
+
+# The full check before a release: lint, unit and snapshot tests, shared (voice) tests, and every
+# Compose UI test and Maestro flow on an Android 14 emulator. It runs:
+#  - on a pull request into main or release/* that has the "regression" label (Cut Release adds it),
+#    and again on every push to it while the label is on;
+#  - from Actions > Regression > Run workflow, on any branch;
+#  - when Cut Release starts it on a new release branch.
+# The "Regression report" job is the one result Cut Release checks before it tags a release.
+on:
+  pull_request:
+    types: [opened, labeled, synchronize, reopened]
+    branches:
+      - main
+      - "release/**"
+  workflow_dispatch:
+
+concurrency:
+  group: regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Should regression run
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'regression') }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ] || [ "$HAS_LABEL" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: add the regression label to run the full suite on this pull request."
+          fi
+
+  checks:
+    name: Lint, unit and snapshot tests
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
+      - run: chmod +x ./gradlew
+      - name: Lint, unit tests and Paparazzi snapshots
+        run: |
+          ./gradlew --continue \
+            ktlintCheck \
+            detekt \
+            :app:lintDevDebug \
+            testDebugUnitTest \
+            verifyPaparazziDebug
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-unit-reports
+          path: |
+            app/build/reports/tests
+            app/build/reports/lint-results-devDebug.html
+            app/build/paparazzi/failures
+
+  shared:
+    name: Shared voice parser (JVM + Web)
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
+      - run: chmod +x ./gradlew
+      - run: ./gradlew :shared:jvmTest :shared:wasmJsNodeTest --continue
+
+  emulator:
+    name: Compose UI tests + Maestro flows
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
+      - run: chmod +x ./gradlew
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build the app and the test APKs
+        run: ./gradlew :app:assembleDevDebug :app:assembleDevDebugAndroidTest
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run on an Android 14 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./.github/scripts/run-ui-automation.sh
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-ui-reports
+          path: |
+            app/build/reports/androidTests
+            build/maestro-*.xml
+            ~/.maestro/tests
+
+  report:
+    # Cut Release looks for this job by name. Keep the name as it is.
+    name: Regression report
+    needs: [gate, checks, shared, emulator]
+    if: always() && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          SHARED: ${{ needs.shared.result }}
+          EMULATOR: ${{ needs.emulator.result }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mark() { if [ "$1" = "success" ]; then echo "passed"; else echo "**$1**"; fi; }
+          {
+            echo "### Regression for ${SHA:0:7}"
+            echo ""
+            echo "| Part | Result |"
+            echo "| --- | --- |"
+            echo "| Lint, unit and snapshot tests | $(mark "$CHECKS") |"
+            echo "| Shared voice parser (JVM + Web) | $(mark "$SHARED") |"
+            echo "| Compose UI tests + Maestro flows | $(mark "$EMULATOR") |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CHECKS" != "success" ] || [ "$SHARED" != "success" ] || [ "$EMULATOR" != "success" ]; then
+            echo "::error::Regression failed. Open the failed part above for its report."
+            exit 1
+          fi
+          echo "Regression passed for ${SHA:0:7}."
