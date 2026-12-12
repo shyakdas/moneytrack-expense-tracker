@@ -45,8 +45,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
 import com.moneytrack.R
 import com.moneytrack.insights.monthly.StatementMonth
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -57,7 +59,6 @@ import ui.components.calm.ScreenPadding
 import ui.components.navigation.button.ButtonVariant
 import ui.components.navigation.button.LargeButton
 import ui.theme.AppTheme
-import java.io.File
 
 /** Shows a saved monthly statement page by page, with buttons to share it or save a copy. */
 @Composable
@@ -173,7 +174,7 @@ private class StatementPages(
                 renderer.openPage(index).use { page ->
                     val width = RENDER_WIDTH
                     val height = (width * page.height.toFloat() / page.width).toInt()
-                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+                    createBitmap(width, height).also { bitmap ->
                         bitmap.eraseColor(Color.WHITE)
                         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     }
