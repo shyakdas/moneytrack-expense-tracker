@@ -298,10 +298,10 @@ class ExpenseViewModel @Inject constructor(
         val state = _uiState.value
         val amount = state.amountInput.toDoubleOrNull() ?: return
         if (amount <= DEFAULT_AMOUNT_VALUE) return
-        val categoryName = state.selectedCategory?.name ?: DEFAULT_EXPENSE_CATEGORY
+        val categoryName = state.resolvedCategoryName()
 
         viewModelScope.launch {
-            transactionRepository.updateExpenseTransaction(
+            val result = transactionRepository.updateExpenseTransaction(
                 id = expenseId,
                 amount = amount,
                 note = state.description,
@@ -313,7 +313,7 @@ class ExpenseViewModel @Inject constructor(
                 repeatSchedule = state.repeatSchedule?.toDomain(),
                 paymentMethod = state.paymentMethod,
             )
-            _events.send(ExpenseEvent.Saved(ExpenseSubmissionResult()))
+            _events.send(ExpenseEvent.Saved(result))
         }
     }
 
@@ -394,9 +394,16 @@ private fun RepeatSchedule.toUi(): ExpenseRepeatUiState = ExpenseRepeatUiState(
     endAtEpochMillis = endAtEpochMillis,
 )
 
+/**
+ * The chosen category, or one that voice named and is still being added (like "Cigarette" from "cigarette 50"),
+ * so a quick Save doesn't file the expense under the default category.
+ */
+private fun ExpenseUiState.resolvedCategoryName(): String =
+    selectedCategory?.name ?: pendingCategoryName?.takeIf(String::isNotBlank) ?: DEFAULT_EXPENSE_CATEGORY
+
 private fun ExpenseUiState.toSubmitExpenseRequest(): SubmitExpenseRequest? {
     val amount = amountInput.toDoubleOrNull()
-    val categoryName = selectedCategory?.name ?: DEFAULT_EXPENSE_CATEGORY
+    val categoryName = resolvedCategoryName()
     return if (amount != null && amount > DEFAULT_AMOUNT_VALUE) {
         SubmitExpenseRequest(
             amount = amount,

@@ -2,17 +2,19 @@
 
 package com.moneytrack.transaction.data.repository
 
-import com.moneytrack.data.local.db.dao.TransactionDao
+import com.moneytrack.common.time.CurrentTimeProvider
 import com.moneytrack.data.local.db.dao.RecurringExpenseDao
+import com.moneytrack.data.local.db.dao.TransactionDao
 import com.moneytrack.data.local.db.entity.RecurringExpenseEntity
 import com.moneytrack.data.local.db.entity.TransactionEntity
+import com.moneytrack.expense.data.repository.RecurrenceCalculator
+import com.moneytrack.expense.domain.model.ExpenseSubmissionResult
 import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
 import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
-import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.map
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
     private val recurringExpenseDao: RecurringExpenseDao,
+    private val currentTimeProvider: CurrentTimeProvider,
 ) : TransactionRepository {
 
     override fun observeTransactions(): Flow<List<TransactionRecord>> =
@@ -60,7 +63,7 @@ class TransactionRepositoryImpl @Inject constructor(
         occurredAtEpochMillis: Long,
         repeatSchedule: RepeatSchedule?,
         paymentMethod: PaymentMethod?,
-    ) {
+    ): ExpenseSubmissionResult {
         transactionDao.updateExpenseById(
             id = id,
             title = category,
@@ -74,50 +77,52 @@ class TransactionRepositoryImpl @Inject constructor(
             paymentMethod = paymentMethod?.name,
         )
 
+        val existingRepeat = recurringExpenseDao.getBySourceTransactionId(id)
         recurringExpenseDao.deleteBySourceTransactionId(sourceTransactionId = id)
-        if (repeatSchedule != null) {
-            val nextRunAtEpochMillis = calculateNextRunAt(
+        if (repeatSchedule == null) return ExpenseSubmissionResult()
+
+        val nextRunAtEpochMillis = if (existingRepeat == null) {
+            RecurrenceCalculator.nextRunAt(
                 fromEpochMillis = occurredAtEpochMillis,
                 frequency = repeatSchedule.frequency,
             )
-            recurringExpenseDao.insert(
-                RecurringExpenseEntity(
-                    amount = amount,
-                    note = note?.takeIf(String::isNotBlank),
-                    category = category,
-                    frequency = repeatSchedule.frequency.name,
-                    endAtEpochMillis = repeatSchedule.endAtEpochMillis,
-                    nextRunAtEpochMillis = nextRunAtEpochMillis,
-                    createdAtEpochMillis = System.currentTimeMillis(),
-                    sourceTransactionId = id,
-                    paymentMethod = paymentMethod?.name,
-                ),
+        } else {
+            // The repeat was already running and has added its past runs, so carry on from where it was
+            // (or from now) instead of starting again after the first date and adding those runs twice.
+            RecurrenceCalculator.firstRunNotBefore(
+                anchorEpochMillis = occurredAtEpochMillis,
+                frequency = repeatSchedule.frequency,
+                notBeforeEpochMillis = minOf(existingRepeat.nextRunAtEpochMillis, currentTimeProvider.now()),
             )
         }
+        val recurringExpenseId = recurringExpenseDao.insert(
+            RecurringExpenseEntity(
+                amount = amount,
+                note = note?.takeIf(String::isNotBlank),
+                category = category,
+                frequency = repeatSchedule.frequency.name,
+                endAtEpochMillis = repeatSchedule.endAtEpochMillis,
+                nextRunAtEpochMillis = nextRunAtEpochMillis,
+                createdAtEpochMillis = currentTimeProvider.now(),
+                sourceTransactionId = id,
+                paymentMethod = paymentMethod?.name,
+            ),
+        )
+        return ExpenseSubmissionResult(
+            recurringExpenseId = recurringExpenseId,
+            nextRunAtEpochMillis = nextRunAtEpochMillis,
+        )
     }
 
     override suspend fun deleteTransaction(id: Long) {
         transactionDao.deleteById(id)
+        // Deleting an expense that repeats stops the repeat too; its alarm finds nothing and cancels itself.
+        recurringExpenseDao.deleteBySourceTransactionId(sourceTransactionId = id)
     }
 
     override fun observeHasPaymentMethod(): Flow<Boolean> = transactionDao.observeHasPaymentMethod()
 }
 
-private fun calculateNextRunAt(
-    fromEpochMillis: Long,
-    frequency: RepeatFrequency,
-): Long {
-    val calendar = Calendar.getInstance().apply {
-        timeInMillis = fromEpochMillis
-    }
-    when (frequency) {
-        RepeatFrequency.DAILY -> calendar.add(Calendar.DAY_OF_YEAR, 1)
-        RepeatFrequency.WEEKLY -> calendar.add(Calendar.WEEK_OF_YEAR, 1)
-        RepeatFrequency.MONTHLY -> calendar.add(Calendar.MONTH, 1)
-        RepeatFrequency.YEARLY -> calendar.add(Calendar.YEAR, 1)
-    }
-    return calendar.timeInMillis
-}
 
 private fun TransactionEntity.toDomain(): TransactionRecord = TransactionRecord(
     id = id,

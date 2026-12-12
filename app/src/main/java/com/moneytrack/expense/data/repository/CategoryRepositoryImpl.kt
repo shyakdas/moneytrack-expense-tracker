@@ -40,6 +40,11 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun addCategory(name: String) {
         val normalizedName = name.trim()
         if (normalizedName.isEmpty()) return
+        // The name index is case-sensitive, so "cigarette" and "Cigarette" would both be kept without this.
+        val alreadyExists = categoryDao.getOrderedCategories().any { category ->
+            category.name.equals(normalizedName, ignoreCase = true)
+        }
+        if (alreadyExists) return
         val nextSortOrder = (categoryDao.maxSortOrder() ?: -1) + 1
         categoryDao.insert(
             CategoryEntity(

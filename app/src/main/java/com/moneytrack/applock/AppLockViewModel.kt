@@ -4,6 +4,7 @@ package com.moneytrack.applock
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.common.time.CurrentTimeProvider
 import com.moneytrack.security.domain.model.PinSetupStatus
 import com.moneytrack.security.domain.usecase.GetPinSetupStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,6 +21,7 @@ private const val RELOCK_TIMEOUT_MS = 5 * 60 * 1000L
 @HiltViewModel
 class AppLockViewModel @Inject constructor(
     private val getPinSetupStatusUseCase: GetPinSetupStatusUseCase,
+    private val currentTimeProvider: CurrentTimeProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AppLockUiState())
@@ -29,13 +31,13 @@ class AppLockViewModel @Inject constructor(
 
     fun onAppBackgrounded(isChangingConfigurations: Boolean) {
         if (isChangingConfigurations) return
-        lastBackgroundAtMillis = System.currentTimeMillis()
+        lastBackgroundAtMillis = currentTimeProvider.now()
     }
 
     fun onAppForegrounded() {
         val backgroundAt = lastBackgroundAtMillis ?: return
         lastBackgroundAtMillis = null
-        val elapsed = System.currentTimeMillis() - backgroundAt
+        val elapsed = currentTimeProvider.now() - backgroundAt
         if (elapsed < RELOCK_TIMEOUT_MS) return
 
         viewModelScope.launch {

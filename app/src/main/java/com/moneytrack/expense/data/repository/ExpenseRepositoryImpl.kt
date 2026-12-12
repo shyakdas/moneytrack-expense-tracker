@@ -12,7 +12,6 @@ import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
 import com.moneytrack.expense.domain.model.SubmitExpenseRequest
 import com.moneytrack.expense.domain.repository.ExpenseRepository
-import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,9 +46,14 @@ class ExpenseRepositoryImpl @Inject constructor(
                 createdAtEpochMillis = System.currentTimeMillis(),
             ),
         )
-        val nextRunAtEpochMillis = calculateNextRunAt(
+        // The original expense's date keeps a monthly repeat on its day, like the 31st.
+        val anchorEpochMillis = recurringExpense.sourceTransactionId
+            ?.let { sourceId -> transactionDao.getById(sourceId)?.occurredAtEpochMillis }
+            ?: recurringExpense.nextRunAtEpochMillis
+        val nextRunAtEpochMillis = RecurrenceCalculator.nextRunAt(
             fromEpochMillis = recurringExpense.nextRunAtEpochMillis,
             frequency = RepeatFrequency.valueOf(recurringExpense.frequency),
+            anchorEpochMillis = anchorEpochMillis,
         )
         return if (nextRunAtEpochMillis <= recurringExpense.endAtEpochMillis) {
             recurringExpenseDao.updateNextRunAt(
@@ -74,21 +78,6 @@ class ExpenseRepositoryImpl @Inject constructor(
             )
         }
 
-    private fun calculateNextRunAt(
-        fromEpochMillis: Long,
-        frequency: RepeatFrequency,
-    ): Long {
-        val calendar = Calendar.getInstance().apply {
-            timeInMillis = fromEpochMillis
-        }
-        when (frequency) {
-            RepeatFrequency.DAILY -> calendar.add(Calendar.DAY_OF_YEAR, 1)
-            RepeatFrequency.WEEKLY -> calendar.add(Calendar.WEEK_OF_YEAR, 1)
-            RepeatFrequency.MONTHLY -> calendar.add(Calendar.MONTH, 1)
-            RepeatFrequency.YEARLY -> calendar.add(Calendar.YEAR, 1)
-        }
-        return calendar.timeInMillis
-    }
 
     private suspend fun createRecurringExpenseResult(
         request: SubmitExpenseRequest,
@@ -96,7 +85,7 @@ class ExpenseRepositoryImpl @Inject constructor(
         sourceTransactionId: Long,
     ): ExpenseSubmissionResult? {
         val repeatSchedule = request.repeatSchedule ?: return null
-        val nextRunAtEpochMillis = calculateNextRunAt(
+        val nextRunAtEpochMillis = RecurrenceCalculator.nextRunAt(
             fromEpochMillis = request.occurredAtEpochMillis,
             frequency = repeatSchedule.frequency,
         )
