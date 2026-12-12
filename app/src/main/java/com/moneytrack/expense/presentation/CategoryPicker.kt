@@ -21,9 +21,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Search
@@ -53,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.moneytrack.R
 import com.moneytrack.expense.domain.model.ExpenseCategory
 import ui.components.calm.IconTile
@@ -68,6 +71,7 @@ internal const val QUICK_PICK_COLUMNS = 4
 internal const val QUICK_PICK_ROWS = 2
 private const val QUICK_PICK_CATEGORY_COUNT = QUICK_PICK_COLUMNS * QUICK_PICK_ROWS - 1
 private const val SELECTED_TILE_ALPHA = 0.12f
+private val TILE_LABEL_MIN_SIZE = 9.sp
 private val TileShape = RoundedCornerShape(16.dp)
 private val FieldShape = RoundedCornerShape(14.dp)
 
@@ -221,16 +225,22 @@ private fun CategoryTile(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         IconTile(icon = icon, tone = TileTone.Auto, key = label, size = 44.dp, iconSize = 22.dp)
-        Text(
-            text = label,
-            style = AppTheme.typography.labelMedium.copy(
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            ),
+        val labelStyle = AppTheme.typography.labelMedium.copy(
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = if (selected) colors.primary else colors.onSurface,
-            maxLines = 2,
-            minLines = 2,
-            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
+        )
+        // Long names like "Subscription" shrink a little to fit on one line, and only the very long ones get "…".
+        BasicText(
+            text = label,
+            style = labelStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = TILE_LABEL_MIN_SIZE,
+                maxFontSize = labelStyle.fontSize,
+                stepSize = 0.5.sp,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -270,8 +280,7 @@ private fun AllCategoriesTile(
             text = "${stringResource(id = R.string.category_picker_all)} · $count",
             style = AppTheme.typography.labelMedium,
             color = colors.onSurfaceVariant,
-            maxLines = 2,
-            minLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),

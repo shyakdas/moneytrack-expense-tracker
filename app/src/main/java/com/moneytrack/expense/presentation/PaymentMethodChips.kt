@@ -4,12 +4,12 @@
 
 package com.moneytrack.expense.presentation
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Payments
@@ -36,13 +36,16 @@ fun PaidWithSection(
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(text = stringResource(id = R.string.paid_with_label))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        // Opens scrolled to the chosen method, so an edited expense paid by card or cash shows its choice.
+        val listState = rememberLazyListState(
+            initialFirstVisibleItemIndex = ((selected?.ordinal ?: 0) - 1).coerceAtLeast(0),
+        )
+        LazyRow(
+            state = listState,
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PaymentMethod.entries.forEach { method ->
+            items(items = PaymentMethod.entries, key = { it.name }) { method ->
                 CalmChip(
                     label = method.label,
                     selected = method == selected,
