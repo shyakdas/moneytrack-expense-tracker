@@ -95,8 +95,12 @@ private fun ExpenseSnapshotContent(
         onRepeatEnabledChange = {},
         onDescriptionClick = {},
         onCategorySelected = {},
-        occurredAtEpochMillis = uiState.occurredAtEpochMillis,
+        // A fixed moment, so the date and time on the form are the same on every run.
+        occurredAtEpochMillis = SNAPSHOT_TIME_MILLIS,
         onOccurredAtChanged = {},
         paidWith = PaidWithUi(selected = PaymentMethod.UPI, onSelected = {}),
     )
 }
+
+/** 12 Dec 2026, 09:15 UTC. */
+private const val SNAPSHOT_TIME_MILLIS = 1_797_066_900_000L
