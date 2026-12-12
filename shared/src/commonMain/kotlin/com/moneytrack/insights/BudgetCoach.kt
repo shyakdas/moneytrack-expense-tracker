@@ -10,22 +10,35 @@ sealed interface BudgetWarning {
     val key: String
 
     /** Spending has passed the monthly budget. */
-    data class OverBudget(val spent: Double, val budget: Double) : BudgetWarning {
+    data class OverBudget(
+        val spent: Double,
+        val budget: Double,
+    ) : BudgetWarning {
         override val key: String = "over"
     }
 
     /** Most of the budget is gone with days still left. */
-    data class NearlyUsed(val percentUsed: Int, val daysLeft: Int) : BudgetWarning {
+    data class NearlyUsed(
+        val percentUsed: Int,
+        val daysLeft: Int,
+    ) : BudgetWarning {
         override val key: String = "nearly"
     }
 
     /** At this month's pace the total will pass the budget. */
-    data class AheadOfPace(val projected: Double, val budget: Double) : BudgetWarning {
+    data class AheadOfPace(
+        val projected: Double,
+        val budget: Double,
+    ) : BudgetWarning {
         override val key: String = "pace"
     }
 
     /** One category is well above what the user usually spends on it in a month. */
-    data class CategoryAboveUsual(val category: String, val spent: Double, val usual: Double) : BudgetWarning {
+    data class CategoryAboveUsual(
+        val category: String,
+        val spent: Double,
+        val usual: Double,
+    ) : BudgetWarning {
         override val key: String = "category:${category.lowercase()}"
     }
 }
@@ -36,7 +49,6 @@ sealed interface BudgetWarning {
  * above its usual month.
  */
 object BudgetCoach {
-
     /** The one budget warning that matters most right now, or null when spending is on track. */
     fun budgetWarning(
         budget: Double?,
@@ -65,16 +77,18 @@ object BudgetCoach {
     fun categoriesAboveUsual(
         thisMonth: Map<String, Double>,
         pastMonths: List<Map<String, Double>>,
-    ): List<BudgetWarning.CategoryAboveUsual> = thisMonth.mapNotNull { (category, spent) ->
-        val history = pastMonths.mapNotNull { month -> month[category]?.takeIf { it > 0.0 } }
-        if (history.size < MIN_MONTHS_OF_HISTORY) return@mapNotNull null
-        val usual = median(history)
-        if (spent >= usual * CATEGORY_MARGIN) {
-            BudgetWarning.CategoryAboveUsual(category = category, spent = spent, usual = usual)
-        } else {
-            null
-        }
-    }.sortedByDescending { it.spent - it.usual }
+    ): List<BudgetWarning.CategoryAboveUsual> =
+        thisMonth
+            .mapNotNull { (category, spent) ->
+                val history = pastMonths.mapNotNull { month -> month[category]?.takeIf { it > 0.0 } }
+                if (history.size < MIN_MONTHS_OF_HISTORY) return@mapNotNull null
+                val usual = median(history)
+                if (spent >= usual * CATEGORY_MARGIN) {
+                    BudgetWarning.CategoryAboveUsual(category = category, spent = spent, usual = usual)
+                } else {
+                    null
+                }
+            }.sortedByDescending { it.spent - it.usual }
 
     internal fun median(values: List<Double>): Double {
         val sorted = values.sorted()

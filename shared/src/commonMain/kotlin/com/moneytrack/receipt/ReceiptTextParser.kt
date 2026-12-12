@@ -63,7 +63,8 @@ class ReceiptTextParser(
         val upper = line.uppercase()
         if (NOT_MONEY.containsMatchIn(upper)) return emptyList()
         val withoutDates = DATE_LIKE.replace(line, " ")
-        return AMOUNT.findAll(withoutDates)
+        return AMOUNT
+            .findAll(withoutDates)
             .map { it.groupValues[1] }
             .filter { !decimalsOnly || it.contains('.') }
             .mapNotNull { raw -> raw.replace(",", "").replace(" ", "").toDoubleOrNull() }
@@ -76,24 +77,27 @@ class ReceiptTextParser(
     // region Merchant
 
     private fun findMerchant(lines: List<String>): String? =
-        lines.take(MERCHANT_LINES).firstOrNull { line ->
-            val upper = line.uppercase()
-            val letters = line.count { it.isLetter() }
-            letters >= MIN_MERCHANT_LETTERS &&
-                letters * 2 >= line.count { !it.isWhitespace() } &&
-                !MERCHANT_STOPWORDS.containsMatchIn(upper)
-        }?.let(::tidyName)
+        lines
+            .take(MERCHANT_LINES)
+            .firstOrNull { line ->
+                val upper = line.uppercase()
+                val letters = line.count { it.isLetter() }
+                letters >= MIN_MERCHANT_LETTERS &&
+                    letters * 2 >= line.count { !it.isWhitespace() } &&
+                    !MERCHANT_STOPWORDS.containsMatchIn(upper)
+            }?.let(::tidyName)
 
     private fun tidyName(line: String): String {
         val cleaned = line.replace(Regex("[*#|_]+"), " ").replace(Regex("\\s+"), " ").trim()
         val shouted = cleaned.none { it.isLowerCase() } && cleaned.any { it.isUpperCase() }
-        val cased = if (shouted) {
-            cleaned.lowercase().split(' ').joinToString(" ") { word ->
-                word.replaceFirstChar { it.uppercaseChar() }
+        val cased =
+            if (shouted) {
+                cleaned.lowercase().split(' ').joinToString(" ") { word ->
+                    word.replaceFirstChar { it.uppercaseChar() }
+                }
+            } else {
+                cleaned
             }
-        } else {
-            cleaned
-        }
         return cased.take(MAX_MERCHANT_LENGTH).trim()
     }
 
@@ -104,34 +108,40 @@ class ReceiptTextParser(
     private fun findDate(
         lines: List<String>,
         nowEpochMillis: Long,
-    ): Long? = lines.asSequence()
-        .mapNotNull { line -> dateIn(line) }
-        .map { (year, month, day) -> localNoon(year, month, day) }
-        .firstOrNull { epoch -> epoch <= nowEpochMillis + DAY_MILLIS && epoch >= nowEpochMillis - MAX_AGE_MILLIS }
+    ): Long? =
+        lines
+            .asSequence()
+            .mapNotNull { line -> dateIn(line) }
+            .map { (year, month, day) -> localNoon(year, month, day) }
+            .firstOrNull { epoch -> epoch <= nowEpochMillis + DAY_MILLIS && epoch >= nowEpochMillis - MAX_AGE_MILLIS }
 
     private fun dateIn(line: String): Triple<Int, Int, Int>? =
         isoDate(line) ?: numericDate(line) ?: wordDate(line) ?: usWordDate(line)
 
-    private fun isoDate(line: String): Triple<Int, Int, Int>? = ISO_DATE.find(line)?.let { match ->
-        val (year, month, day) = match.destructured
-        valid(year.toInt(), month.toInt(), day.toInt())
-    }
+    private fun isoDate(line: String): Triple<Int, Int, Int>? =
+        ISO_DATE.find(line)?.let { match ->
+            val (year, month, day) = match.destructured
+            valid(year.toInt(), month.toInt(), day.toInt())
+        }
 
-    private fun numericDate(line: String): Triple<Int, Int, Int>? = NUMERIC_DATE.find(line)?.let { match ->
-        val (first, second, year) = match.destructured
-        val fullYear = fullYear(year.toInt())
-        valid(fullYear, second.toInt(), first.toInt()) ?: valid(fullYear, first.toInt(), second.toInt())
-    }
+    private fun numericDate(line: String): Triple<Int, Int, Int>? =
+        NUMERIC_DATE.find(line)?.let { match ->
+            val (first, second, year) = match.destructured
+            val fullYear = fullYear(year.toInt())
+            valid(fullYear, second.toInt(), first.toInt()) ?: valid(fullYear, first.toInt(), second.toInt())
+        }
 
-    private fun wordDate(line: String): Triple<Int, Int, Int>? = WORD_DATE.find(line)?.let { match ->
-        val (day, month, year) = match.destructured
-        monthNumber(month)?.let { monthNumber -> valid(fullYear(year.toInt()), monthNumber, day.toInt()) }
-    }
+    private fun wordDate(line: String): Triple<Int, Int, Int>? =
+        WORD_DATE.find(line)?.let { match ->
+            val (day, month, year) = match.destructured
+            monthNumber(month)?.let { monthNumber -> valid(fullYear(year.toInt()), monthNumber, day.toInt()) }
+        }
 
-    private fun usWordDate(line: String): Triple<Int, Int, Int>? = US_WORD_DATE.find(line)?.let { match ->
-        val (month, day, year) = match.destructured
-        monthNumber(month)?.let { monthNumber -> valid(fullYear(year.toInt()), monthNumber, day.toInt()) }
-    }
+    private fun usWordDate(line: String): Triple<Int, Int, Int>? =
+        US_WORD_DATE.find(line)?.let { match ->
+            val (month, day, year) = match.destructured
+            monthNumber(month)?.let { monthNumber -> valid(fullYear(year.toInt()), monthNumber, day.toInt()) }
+        }
 
     private fun monthNumber(word: String): Int? {
         val index = MONTHS.indexOfFirst { word.uppercase().startsWith(it) }
@@ -152,11 +162,12 @@ class ReceiptTextParser(
     private fun daysIn(
         year: Int,
         month: Int,
-    ): Int = when (month) {
-        2 -> if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) 29 else 28
-        4, 6, 9, 11 -> 30
-        else -> 31
-    }
+    ): Int =
+        when (month) {
+            2 -> if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) 29 else 28
+            4, 6, 9, 11 -> 30
+            else -> 31
+        }
 
     /** Midday on that date on this phone's clock, so the expense lands on the right day in every time zone. */
     private fun localNoon(
@@ -196,42 +207,89 @@ class ReceiptTextParser(
         const val MAX_AGE_MILLIS = 2 * 366 * DAY_MILLIS
 
         /** Most specific first, so "Grand total" wins over a plain "Total" on the same receipt. */
-        val TOTAL_KEYWORDS = listOf(
-            "GRAND TOTAL",
-            "NET TOTAL",
-            "NET AMOUNT",
-            "NET PAYABLE",
-            "AMOUNT PAYABLE",
-            "TOTAL AMOUNT",
-            "TOTAL PAYABLE",
-            "BILL AMOUNT",
-            "AMOUNT DUE",
-            "BALANCE DUE",
-            "TOTAL DUE",
-            "कुल राशि",
-            "कुल",
-            "TOTAL",
-        )
+        val TOTAL_KEYWORDS =
+            listOf(
+                "GRAND TOTAL",
+                "NET TOTAL",
+                "NET AMOUNT",
+                "NET PAYABLE",
+                "AMOUNT PAYABLE",
+                "TOTAL AMOUNT",
+                "TOTAL PAYABLE",
+                "BILL AMOUNT",
+                "AMOUNT DUE",
+                "BALANCE DUE",
+                "TOTAL DUE",
+                "कुल राशि",
+                "कुल",
+                "TOTAL",
+            )
 
         /** Lines that name a total but aren't the one the shopper paid. */
         val NOT_TOTAL = listOf("SUBTOTAL", "SUB TOTAL", "SUB-TOTAL", "TOTAL QTY", "TOTAL ITEM", "TOTAL TAX", "SAVINGS")
 
         /** Numbers on these lines are references, not money. */
-        val NOT_MONEY = words(
-            "GSTIN", "GST NO", "INVOICE NO", "BILL NO", "RECEIPT NO", "ORDER NO", "PHONE", "MOBILE", "TEL", "FSSAI",
-            "PH", "CIN", "PAN", "TABLE", "TOKEN", "CARD NO", "A/C", "ACCOUNT",
-        )
+        val NOT_MONEY =
+            words(
+                "GSTIN",
+                "GST NO",
+                "INVOICE NO",
+                "BILL NO",
+                "RECEIPT NO",
+                "ORDER NO",
+                "PHONE",
+                "MOBILE",
+                "TEL",
+                "FSSAI",
+                "PH",
+                "CIN",
+                "PAN",
+                "TABLE",
+                "TOKEN",
+                "CARD NO",
+                "A/C",
+                "ACCOUNT",
+            )
 
         /** Lines whose amounts are never the total: money handed over, change given back and tax lines. */
-        val SKIP_FOR_LARGEST = words(
-            "CASH", "TENDERED", "TENDER", "CHANGE", "RETURN", "GST", "CGST", "SGST", "IGST", "VAT", "TAX", "DISCOUNT",
-            "SAVED",
-        )
+        val SKIP_FOR_LARGEST =
+            words(
+                "CASH",
+                "TENDERED",
+                "TENDER",
+                "CHANGE",
+                "RETURN",
+                "GST",
+                "CGST",
+                "SGST",
+                "IGST",
+                "VAT",
+                "TAX",
+                "DISCOUNT",
+                "SAVED",
+            )
 
-        val MERCHANT_STOPWORDS = words(
-            "INVOICE", "TAX INVOICE", "RECEIPT", "BILL", "GSTIN", "WELCOME", "CASH MEMO", "ORIGINAL", "DUPLICATE",
-            "PHONE", "TEL", "DATE", "TIME", "ORDER", "TABLE", "CUSTOMER", "THANK", "THANKS",
-        )
+        val MERCHANT_STOPWORDS =
+            words(
+                "INVOICE",
+                "TAX INVOICE",
+                "RECEIPT",
+                "BILL",
+                "GSTIN",
+                "WELCOME",
+                "CASH MEMO",
+                "ORIGINAL",
+                "DUPLICATE",
+                "PHONE",
+                "TEL",
+                "DATE",
+                "TIME",
+                "ORDER",
+                "TABLE",
+                "CUSTOMER",
+                "THANK",
+                "THANKS",
+            )
 
         /** Matches any of [list] as whole words, so "TEL" doesn't match "HOTEL". */
         fun words(vararg list: String): Regex =
@@ -240,9 +298,10 @@ class ReceiptTextParser(
         val MONTHS = listOf("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 
         /** A money amount: Indian ("1,23,456.00") or western ("123,456.00") grouping, an optional currency mark. */
-        val AMOUNT = Regex(
-            "(?:₹|RS\\.?|INR|\\$|€|£)?\\s*(\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)",
-        )
+        val AMOUNT =
+            Regex(
+                "(?:₹|RS\\.?|INR|\\$|€|£)?\\s*(\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)",
+            )
         val DATE_LIKE = Regex("\\d{1,4}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{1,2}:\\d{2}(?::\\d{2})?")
         val ISO_DATE = Regex("\\b(20\\d{2})[-/.](\\d{1,2})[-/.](\\d{1,2})\\b")
         val NUMERIC_DATE = Regex("\\b(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{2}|\\d{4})\\b")

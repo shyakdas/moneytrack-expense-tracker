@@ -25,19 +25,37 @@ data class CategoryTotal(
 /** Something in a month's spending the user could act on to save next month. */
 sealed interface SavingHint {
     /** A category grew compared with the month before. */
-    data class CategoryGrew(val category: String, val now: Double, val before: Double) : SavingHint
+    data class CategoryGrew(
+        val category: String,
+        val now: Double,
+        val before: Double,
+    ) : SavingHint
 
     /** Many smaller purchases that added up. */
-    data class SmallSpendsAddUp(val count: Int, val total: Double, val upTo: Double, val share: Int) : SavingHint
+    data class SmallSpendsAddUp(
+        val count: Int,
+        val total: Double,
+        val upTo: Double,
+        val share: Int,
+    ) : SavingHint
 
     /** The single largest expense of the month. */
-    data class BiggestExpense(val title: String, val category: String, val amount: Double, val at: Long) : SavingHint
+    data class BiggestExpense(
+        val title: String,
+        val category: String,
+        val amount: Double,
+        val at: Long,
+    ) : SavingHint
 
     /** The month ended over its budget. */
-    data class OverBudget(val by: Double) : SavingHint
+    data class OverBudget(
+        val by: Double,
+    ) : SavingHint
 
     /** The month ended under its budget. */
-    data class UnderBudget(val by: Double) : SavingHint
+    data class UnderBudget(
+        val by: Double,
+    ) : SavingHint
 }
 
 /** A month in numbers, made at the start of the next month for the summary and the PDF statement. */
@@ -56,7 +74,6 @@ data class MonthlyReview(
 }
 
 object MonthlyReviewBuilder {
-
     /**
      * Builds the review of a month from its expenses. [dayOfMonth] turns each expense's time into its day,
      * 1 to [daysInMonth], on the phone's own calendar.
@@ -87,7 +104,8 @@ object MonthlyReviewBuilder {
     }
 
     fun categoryTotals(spends: List<Spend>): List<CategoryTotal> =
-        spends.groupBy { it.category.trim().ifBlank { UNCATEGORIZED } }
+        spends
+            .groupBy { it.category.trim().ifBlank { UNCATEGORIZED } }
             .map { (name, items) -> CategoryTotal(name, items.sumOf { it.amount }, items.size) }
             .sortedByDescending { it.amount }
 
@@ -101,11 +119,12 @@ object MonthlyReviewBuilder {
         if (thisMonth.isEmpty()) return emptyList()
         val hints = mutableListOf<SavingHint>()
         if (budget != null && budget > 0.0) {
-            hints += if (total > budget) {
-                SavingHint.OverBudget(total - budget)
-            } else {
-                SavingHint.UnderBudget(budget - total)
-            }
+            hints +=
+                if (total > budget) {
+                    SavingHint.OverBudget(total - budget)
+                } else {
+                    SavingHint.UnderBudget(budget - total)
+                }
         }
         hints += grewCategories(categories, lastMonth)
         smallSpends(thisMonth, total)?.let { hints += it }
@@ -120,14 +139,16 @@ object MonthlyReviewBuilder {
         lastMonth: List<Spend>,
     ): List<SavingHint.CategoryGrew> {
         val before = categoryTotals(lastMonth).associate { it.category.lowercase() to it.amount }
-        return categories.mapNotNull { category ->
-            val previous = before[category.category.lowercase()] ?: return@mapNotNull null
-            if (previous > 0.0 && category.amount >= previous * GROWTH_MARGIN) {
-                SavingHint.CategoryGrew(category.category, category.amount, previous)
-            } else {
-                null
-            }
-        }.sortedByDescending { it.now - it.before }.take(MAX_GREW_HINTS)
+        return categories
+            .mapNotNull { category ->
+                val previous = before[category.category.lowercase()] ?: return@mapNotNull null
+                if (previous > 0.0 && category.amount >= previous * GROWTH_MARGIN) {
+                    SavingHint.CategoryGrew(category.category, category.amount, previous)
+                } else {
+                    null
+                }
+            }.sortedByDescending { it.now - it.before }
+            .take(MAX_GREW_HINTS)
     }
 
     /** Purchases up to the month's typical purchase that, together, are a real part of the month. */

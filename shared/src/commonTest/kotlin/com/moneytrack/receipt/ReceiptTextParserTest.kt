@@ -13,23 +13,24 @@ class ReceiptTextParserTest {
 
     @Test
     fun grandTotal_winsOverSubtotalAndTax() {
-        val scan = parser.parse(
-            """
-            HOTEL SAI PALACE
-            TAX INVOICE
-            GSTIN 27AAAPL1234C1ZV
-            Date: 10/12/2026  Time: 13:42
-            Paneer Tikka        2 x 180.00   360.00
-            Butter Naan         4 x 45.00    180.00
-            Sub Total                        540.00
-            CGST 2.5%                         13.50
-            SGST 2.5%                         13.50
-            Grand Total                      567.00
-            Cash                             600.00
-            Change                            33.00
-            """.trimIndent(),
-            now,
-        )
+        val scan =
+            parser.parse(
+                """
+                HOTEL SAI PALACE
+                TAX INVOICE
+                GSTIN 27AAAPL1234C1ZV
+                Date: 10/12/2026  Time: 13:42
+                Paneer Tikka        2 x 180.00   360.00
+                Butter Naan         4 x 45.00    180.00
+                Sub Total                        540.00
+                CGST 2.5%                         13.50
+                SGST 2.5%                         13.50
+                Grand Total                      567.00
+                Cash                             600.00
+                Change                            33.00
+                """.trimIndent(),
+                now,
+            )
         assertEquals(567.0, scan.amount)
         assertEquals("Hotel Sai Palace", scan.merchant)
         assertEquals(utcNoon(2026, 12, 10), scan.occurredAtEpochMillis)
@@ -37,15 +38,16 @@ class ReceiptTextParserTest {
 
     @Test
     fun totalOnTheNextLine_isRead() {
-        val scan = parser.parse(
-            """
-            Blue Tokai Coffee
-            Order #4521
-            TOTAL
-            ₹ 1,240.00
-            """.trimIndent(),
-            now,
-        )
+        val scan =
+            parser.parse(
+                """
+                Blue Tokai Coffee
+                Order #4521
+                TOTAL
+                ₹ 1,240.00
+                """.trimIndent(),
+                now,
+            )
         assertEquals(1240.0, scan.amount)
         assertEquals("Blue Tokai Coffee", scan.merchant)
     }
@@ -58,17 +60,18 @@ class ReceiptTextParserTest {
 
     @Test
     fun noTotalLine_fallsBackToLargestAmountButNotCashGiven() {
-        val scan = parser.parse(
-            """
-            FRESH MART
-            Milk 1L        62.00
-            Bread          45.00
-            Eggs          120.00
-            227.00
-            CASH TENDERED 500.00
-            """.trimIndent(),
-            now,
-        )
+        val scan =
+            parser.parse(
+                """
+                FRESH MART
+                Milk 1L        62.00
+                Bread          45.00
+                Eggs          120.00
+                227.00
+                CASH TENDERED 500.00
+                """.trimIndent(),
+                now,
+            )
         assertEquals(227.0, scan.amount)
     }
 
@@ -80,14 +83,15 @@ class ReceiptTextParserTest {
 
     @Test
     fun phoneAndInvoiceNumbers_areNotTheTotal() {
-        val scan = parser.parse(
-            """
-            Phone: 9876543210
-            Invoice No 20261212
-            Coffee 150.00
-            """.trimIndent(),
-            now,
-        )
+        val scan =
+            parser.parse(
+                """
+                Phone: 9876543210
+                Invoice No 20261212
+                Coffee 150.00
+                """.trimIndent(),
+                now,
+            )
         assertEquals(150.0, scan.amount)
     }
 

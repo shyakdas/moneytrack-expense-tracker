@@ -10,22 +10,23 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PaymentAlertParserTest {
-
     @Test
     fun upiDebit_readsAmountPayeeAndMethod() {
-        val alert = PaymentAlertParser.parse(
-            title = "Transaction alert",
-            text = "Rs.250.00 debited from A/c XX1234 on 12-12-26 to swiggy.stores@axisbank. UPI Ref 334455667788",
-        )
+        val alert =
+            PaymentAlertParser.parse(
+                title = "Transaction alert",
+                text = "Rs.250.00 debited from A/c XX1234 on 12-12-26 to swiggy.stores@axisbank. UPI Ref 334455667788",
+            )
         assertEquals(PaymentAlert(250.0, "Swiggy Stores", PaymentMethod.UPI), alert)
     }
 
     @Test
     fun cardSpend_readsMerchantAfterAt() {
-        val alert = PaymentAlertParser.parse(
-            title = null,
-            text = "INR 1,499.00 spent on HDFC Bank Card xx4321 at AMAZON on 2026-12-12. Avl Limit: INR 50,000",
-        )
+        val alert =
+            PaymentAlertParser.parse(
+                title = null,
+                text = "INR 1,499.00 spent on HDFC Bank Card xx4321 at AMAZON on 2026-12-12. Avl Limit: INR 50,000",
+            )
         assertEquals(1499.0, alert?.amount)
         assertEquals("AMAZON", alert?.merchant)
         assertEquals(PaymentMethod.CARD, alert?.paymentMethod)
@@ -33,11 +34,12 @@ class PaymentAlertParserTest {
 
     @Test
     fun paymentsApp_usesTheAppAsTheMethod() {
-        val alert = PaymentAlertParser.parse(
-            title = "₹120 paid to Chai Point",
-            text = "Payment successful",
-            sourceMethod = PaymentMethod.GPAY,
-        )
+        val alert =
+            PaymentAlertParser.parse(
+                title = "₹120 paid to Chai Point",
+                text = "Payment successful",
+                sourceMethod = PaymentMethod.GPAY,
+            )
         assertEquals(120.0, alert?.amount)
         assertEquals("Chai Point", alert?.merchant)
         assertEquals(PaymentMethod.GPAY, alert?.paymentMethod)

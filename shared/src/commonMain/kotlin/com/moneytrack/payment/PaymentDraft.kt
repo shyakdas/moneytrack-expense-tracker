@@ -16,13 +16,14 @@ data class PaymentDraft(
     val postedAtEpochMillis: Long,
 ) {
     /** One line for storage, the fields split by a control character that names can't contain. */
-    fun encode(): String = listOf(
-        id,
-        amount.toString(),
-        merchant.orEmpty().replace(SEPARATOR.toString(), " "),
-        paymentMethod?.name.orEmpty(),
-        postedAtEpochMillis.toString(),
-    ).joinToString(SEPARATOR.toString())
+    fun encode(): String =
+        listOf(
+            id,
+            amount.toString(),
+            merchant.orEmpty().replace(SEPARATOR.toString(), " "),
+            paymentMethod?.name.orEmpty(),
+            postedAtEpochMillis.toString(),
+        ).joinToString(SEPARATOR.toString())
 
     companion object {
         private const val SEPARATOR = '\u001F'
@@ -60,8 +61,9 @@ fun List<PaymentDraft>.hasRepeatOf(
     amount: Double,
     postedAtEpochMillis: Long,
     windowMillis: Long = DUPLICATE_WINDOW_MILLIS,
-): Boolean = any { draft ->
-    draft.amount == amount && kotlin.math.abs(draft.postedAtEpochMillis - postedAtEpochMillis) <= windowMillis
-}
+): Boolean =
+    any { draft ->
+        draft.amount == amount && kotlin.math.abs(draft.postedAtEpochMillis - postedAtEpochMillis) <= windowMillis
+    }
 
 private const val DUPLICATE_WINDOW_MILLIS = 5 * 60 * 1000L

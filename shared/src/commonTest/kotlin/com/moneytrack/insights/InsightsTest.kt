@@ -9,7 +9,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class InsightsTest {
-
     @Test
     fun budgetWarning_onTrack_isNull() {
         assertNull(BudgetCoach.budgetWarning(budget = 30_000.0, spent = 9_000.0, dayOfMonth = 10, daysInMonth = 30))
@@ -41,33 +40,37 @@ class InsightsTest {
 
     @Test
     fun categoriesAboveUsual_needTwoMonthsAndAQuarterMore() {
-        val warnings = BudgetCoach.categoriesAboveUsual(
-            thisMonth = mapOf("Food" to 6_000.0, "Travel" to 1_000.0, "Gifts" to 5_000.0),
-            pastMonths = listOf(
-                mapOf("Food" to 4_000.0, "Travel" to 1_000.0, "Gifts" to 500.0),
-                mapOf("Food" to 4_400.0, "Travel" to 1_200.0),
-                mapOf("Food" to 3_800.0),
-            ),
-        )
+        val warnings =
+            BudgetCoach.categoriesAboveUsual(
+                thisMonth = mapOf("Food" to 6_000.0, "Travel" to 1_000.0, "Gifts" to 5_000.0),
+                pastMonths =
+                    listOf(
+                        mapOf("Food" to 4_000.0, "Travel" to 1_000.0, "Gifts" to 500.0),
+                        mapOf("Food" to 4_400.0, "Travel" to 1_200.0),
+                        mapOf("Food" to 3_800.0),
+                    ),
+            )
         assertEquals(listOf(BudgetWarning.CategoryAboveUsual("Food", 6_000.0, 4_000.0)), warnings)
     }
 
     @Test
     fun monthlyReview_totalsCategoriesDaysAndHints() {
         val day = 86_400_000L
-        val thisMonth = List(10) { index -> Spend(100.0, "Snacks", "Snack", index * day) } +
-            listOf(
-                Spend(5_000.0, "Rent", "Rent", 0L),
-                Spend(3_000.0, "Food", "Dinner out", 3 * day),
-            )
+        val thisMonth =
+            List(10) { index -> Spend(100.0, "Snacks", "Snack", index * day) } +
+                listOf(
+                    Spend(5_000.0, "Rent", "Rent", 0L),
+                    Spend(3_000.0, "Food", "Dinner out", 3 * day),
+                )
         val lastMonth = listOf(Spend(2_000.0, "Food", "Groceries", 0L), Spend(5_000.0, "Rent", "Rent", 0L))
-        val review = MonthlyReviewBuilder.build(
-            thisMonth = thisMonth,
-            lastMonth = lastMonth,
-            budget = 8_000.0,
-            daysInMonth = 31,
-            dayOfMonth = { epoch -> (epoch / day).toInt() + 1 },
-        )
+        val review =
+            MonthlyReviewBuilder.build(
+                thisMonth = thisMonth,
+                lastMonth = lastMonth,
+                budget = 8_000.0,
+                daysInMonth = 31,
+                dayOfMonth = { epoch -> (epoch / day).toInt() + 1 },
+            )
         assertEquals(9_000.0, review.total)
         assertEquals(12, review.count)
         assertEquals(28, review.changePercent)
