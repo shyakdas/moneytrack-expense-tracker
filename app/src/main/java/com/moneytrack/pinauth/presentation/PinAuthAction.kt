@@ -8,4 +8,7 @@ sealed interface PinAuthAction {
     data object SubmitPin : PinAuthAction
     data object RequestBiometricAuth : PinAuthAction
     data class BiometricAuthResult(val success: Boolean) : PinAuthAction
+
+    /** The prompt was lost without an answer, for example when the screen was recreated while it was open. */
+    data object BiometricPromptLost : PinAuthAction
 }

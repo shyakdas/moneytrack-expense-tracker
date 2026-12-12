@@ -8,6 +8,11 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -24,12 +29,20 @@ fun PinAuthRoute(
 ) {
     val context = LocalContext.current
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
+    // Survives the screen being recreated; the prompt's answer would go to the old screen, so it is lost then.
+    var promptStartedBefore by rememberSaveable { mutableStateOf(false) }
+    var promptStartedHere by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
+        if (promptStartedBefore && !promptStartedHere && viewModel.uiState.value.isBiometricPromptShowing) {
+            viewModel.onAction(PinAuthAction.BiometricPromptLost)
+        }
         viewModel.events.collect { event ->
             when (event) {
                 PinAuthEvent.Authenticated -> onAuthenticated()
                 PinAuthEvent.RequestBiometricPrompt -> {
+                    promptStartedBefore = true
+                    promptStartedHere = true
                     val isVerified = authenticateWithBiometric(context)
                     viewModel.onAction(PinAuthAction.BiometricAuthResult(isVerified))
                 }
