@@ -1,5 +1,6 @@
 // Copyright (c) 2026 shyakdas
 
+import Combine
 import Shared
 import SwiftUI
 
@@ -7,6 +8,8 @@ import SwiftUI
 /// It runs the same Kotlin parser as the Android app, so all 23 languages work here too.
 struct ContentView: View {
     @State private var sentence = ""
+    @FocusState private var isTyping: Bool
+    @ObservedObject private var quickAdd = QuickAdd.shared
 
     private let reader = VoiceExpenseReader()
     private let categories = [
@@ -26,6 +29,7 @@ struct ContentView: View {
             Form {
                 Section("Your expense") {
                     TextField("spent 250 on lunch via GPay yesterday", text: $sentence, axis: .vertical)
+                        .focused($isTyping)
                         .accessibilityLabel("Your expense")
                 }
                 if let draft {
@@ -42,6 +46,11 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("MoneyTrack")
+            // The Back Tap shortcut or Siri asked for a new expense: start fresh and focus the box.
+            .onReceive(quickAdd.$requestID.dropFirst()) { _ in
+                sentence = quickAdd.sentence
+                isTyping = true
+            }
         }
     }
 

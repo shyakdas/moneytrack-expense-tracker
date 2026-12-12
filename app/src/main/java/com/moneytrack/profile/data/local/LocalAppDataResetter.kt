@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import com.moneytrack.data.local.appDataStore
 import com.moneytrack.data.local.db.MoneyTrackDatabase
 import com.moneytrack.expense.scheduler.RecurringExpenseScheduler
+import com.moneytrack.insights.monthly.MonthEndScheduler
+import com.moneytrack.insights.payments.PaymentAlertsAccess
 import com.moneytrack.reminder.notification.ExpenseReminderScheduler
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -16,6 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val EXPENSE_ATTACHMENT_CACHE_DIR = "expense_attachments"
+private const val STATEMENTS_DIR = "statements"
+private const val RECEIPTS_DIR = "receipts"
 
 @Singleton
 class LocalAppDataResetter @Inject constructor(
@@ -34,9 +38,14 @@ class LocalAppDataResetter @Inject constructor(
                 recurringExpenseIds = recurringExpenseIds,
             )
             ExpenseReminderScheduler.cancelAll(context = context)
+            MonthEndScheduler.cancel(context)
+            PaymentAlertsAccess.setListenerEnabled(context, enabled = false)
 
             database.clearAllTables()
             clearExpenseAttachmentCache()
+            // Monthly statements and scanned receipts live in app storage, not the cache.
+            File(context.filesDir, STATEMENTS_DIR).deleteRecursively()
+            File(context.filesDir, RECEIPTS_DIR).deleteRecursively()
             profilePhotoStore.removePhoto()
             releasePersistedUriPermissions()
 

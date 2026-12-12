@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -103,8 +104,10 @@ data class ProfileActionCallbacks(
     val onTakePhoto: () -> Unit = {},
     val onChoosePhoto: () -> Unit = {},
     val onRemovePhoto: () -> Unit = {},
+    val onStatementsClick: () -> Unit = {},
 )
 
+@Suppress("LongParameterList")
 @Composable
 fun ProfileRoute(
     onHomeClick: () -> Unit,
@@ -112,6 +115,7 @@ fun ProfileRoute(
     onAddExpenseClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onExportClick: () -> Unit,
+    onStatementsClick: () -> Unit = {},
 ) {
     val viewModel: ProfileViewModel = hiltViewModel()
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -157,6 +161,7 @@ fun ProfileRoute(
             onEditClick = viewModel::showEditSheet,
             onSettingsClick = onSettingsClick,
             onExportClick = onExportClick,
+            onStatementsClick = onStatementsClick,
             onDismissEditSheet = viewModel::hideEditSheet,
             onEditNameChanged = viewModel::onNameChanged,
             onSaveName = viewModel::saveName,
@@ -287,6 +292,13 @@ private fun ProfileContent(
                     subtitle = stringResource(R.string.profile_action_export_desc),
                     icon = Icons.Outlined.FileDownload,
                     onClick = actionCallbacks.onExportClick,
+                )
+                CalmDivider(inset = 68.dp)
+                CalmListRow(
+                    title = stringResource(R.string.profile_action_statements),
+                    subtitle = stringResource(R.string.profile_action_statements_desc),
+                    icon = Icons.Outlined.Description,
+                    onClick = actionCallbacks.onStatementsClick,
                 )
             }
             SectionLabel(text = stringResource(R.string.profile_section_data), modifier = Modifier.enterUp(3))

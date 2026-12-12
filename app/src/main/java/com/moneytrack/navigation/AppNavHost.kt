@@ -29,6 +29,9 @@ import com.moneytrack.onboarding.presentation.OnboardingRoute
 import com.moneytrack.pinauth.presentation.PinAuthRoute
 import com.moneytrack.profile.presentation.ExportDataRoute
 import com.moneytrack.pinsetup.presentation.PinSetupRoute
+import com.moneytrack.insights.payments.PaymentAlertsRoute
+import com.moneytrack.insights.presentation.StatementViewerRoute
+import com.moneytrack.insights.presentation.StatementsRoute
 import com.moneytrack.profile.presentation.ProfileRoute
 import com.moneytrack.settings.presentation.AboutRoute
 import com.moneytrack.settings.presentation.PrivacyPolicyScreen
@@ -125,6 +128,14 @@ fun AppNavHost(
                 onEditExpenseClick = { expenseId ->
                     navController.navigateToExpenseEditor(expenseId)
                 },
+                onOpenStatement = { monthKey ->
+                    navController.navigateToStatement(monthKey)
+                },
+                onAddDraft = { draftId ->
+                    navController.navigate("${AppDestination.Expense.route}?$DRAFT_ID_ARG=$draftId") {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
 
@@ -135,6 +146,11 @@ fun AppNavHost(
                     type = NavType.LongType
                     defaultValue = NO_EXPENSE_ID
                 },
+                navArgument(DRAFT_ID_ARG) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
             ),
         ) { entry ->
             ExpenseRoute(
@@ -142,6 +158,7 @@ fun AppNavHost(
                     navController.popBackStack()
                 },
                 expenseId = entry.editExpenseIdOrNull(),
+                draftId = entry.arguments?.getString(DRAFT_ID_ARG),
             )
         }
 
@@ -187,6 +204,42 @@ fun AppNavHost(
                         launchSingleTop = true
                     }
                 },
+                onStatementsClick = {
+                    navController.navigate(AppDestination.Statements.route) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable(AppDestination.Statements.route) {
+            StatementsRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onStatementClick = { monthKey ->
+                    navController.navigateToStatement(monthKey)
+                },
+            )
+        }
+
+        composable(
+            route = "${AppDestination.StatementViewer.route}/{$MONTH_KEY_ARG}",
+            arguments = listOf(navArgument(MONTH_KEY_ARG) { type = NavType.StringType }),
+        ) { entry ->
+            StatementViewerRoute(
+                monthKey = entry.arguments?.getString(MONTH_KEY_ARG).orEmpty(),
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable(AppDestination.PaymentAlerts.route) {
+            PaymentAlertsRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                },
             )
         }
 
@@ -218,6 +271,11 @@ fun AppNavHost(
                     },
                     onAboutClick = {
                         navController.navigate(AppDestination.About.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onPaymentAlertsClick = {
+                        navController.navigate(AppDestination.PaymentAlerts.route) {
                             launchSingleTop = true
                         }
                     },
@@ -312,9 +370,18 @@ private fun NavHostController.navigateToExpenseEditor(expenseId: Long) {
     }
 }
 
+private fun NavHostController.navigateToStatement(monthKey: String) {
+    navigate("${AppDestination.StatementViewer.route}/$monthKey") {
+        launchSingleTop = true
+    }
+}
+
 private const val EXPENSE_ID_ARG = "expenseId"
+private const val DRAFT_ID_ARG = "draftId"
+private const val MONTH_KEY_ARG = "monthKey"
 private const val NO_EXPENSE_ID = -1L
-private val EXPENSE_ROUTE_WITH_OPTIONAL_ID = "${AppDestination.Expense.route}?$EXPENSE_ID_ARG={$EXPENSE_ID_ARG}"
+private val EXPENSE_ROUTE_WITH_OPTIONAL_ID =
+    "${AppDestination.Expense.route}?$EXPENSE_ID_ARG={$EXPENSE_ID_ARG}&$DRAFT_ID_ARG={$DRAFT_ID_ARG}"
 
 private val topLevelRoutes = setOf(
     AppDestination.Home.route,

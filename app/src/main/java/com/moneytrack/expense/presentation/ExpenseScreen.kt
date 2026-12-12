@@ -52,6 +52,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
@@ -156,6 +157,7 @@ fun ExpenseScreen(
     onOccurredAtChanged: (Long) -> Unit,
     onPaymentMethodSelected: (PaymentMethod) -> Unit = {},
     onCreateCategory: (String) -> Unit = {},
+    onScanReceiptClick: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var showAttachmentSheet by remember { mutableStateOf(false) }
@@ -262,6 +264,12 @@ fun ExpenseScreen(
             },
             onDocumentClick = {
                 documentPickerLauncher.launch(arrayOf("application/pdf", "*/*"))
+            },
+            onScanReceiptClick = onScanReceiptClick?.let { scan ->
+                {
+                    showAttachmentSheet = false
+                    scan()
+                }
             },
         )
     }
@@ -680,6 +688,7 @@ private fun AttachmentPickerBottomSheet(
     onCameraClick: () -> Unit,
     onImageClick: () -> Unit,
     onDocumentClick: () -> Unit,
+    onScanReceiptClick: (() -> Unit)? = null,
 ) {
     MoneyTrackBottomSheet(
         onDismissRequest = onDismiss,
@@ -701,6 +710,10 @@ private fun AttachmentPickerBottomSheet(
                     ),
             )
             Spacer(modifier = Modifier.height(Dimens.spacing24))
+            if (onScanReceiptClick != null) {
+                ScanReceiptCard(onClick = onScanReceiptClick)
+                Spacer(modifier = Modifier.height(Dimens.spacing8))
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8),
@@ -722,6 +735,43 @@ private fun AttachmentPickerBottomSheet(
                     iconRes = DsR.drawable.document,
                     label = stringResource(id = R.string.expense_attachment_document),
                     onClick = onDocumentClick,
+                )
+            }
+        }
+    }
+}
+
+/** Scans a paper receipt and fills the amount, shop and date from it. */
+@Composable
+private fun ScanReceiptCard(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .tactileClickable(shape = RoundedCornerShape(Dimens.radius16), onClick = onClick),
+        shape = RoundedCornerShape(Dimens.radius16),
+        color = AppTheme.colors.primaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.spacing16, vertical = Dimens.spacing16),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacing12),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.DocumentScanner,
+                contentDescription = null,
+                tint = AppTheme.colors.primary,
+                modifier = Modifier.size(Dimens.icon24),
+            )
+            Column {
+                Text(
+                    text = stringResource(id = R.string.expense_scan_receipt),
+                    style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                    color = AppTheme.colors.primary,
+                )
+                Text(
+                    text = stringResource(id = R.string.expense_scan_receipt_desc),
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         }
