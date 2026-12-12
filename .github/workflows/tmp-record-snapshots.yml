@@ -27,7 +27,7 @@ jobs:
       - name: Record snapshots (with retry)
         run: |
           for attempt in 1 2 3; do
-            ./gradlew recordPaparazziDebug && exit 0
+            ./gradlew recordPaparazziDebug :app:recordPaparazziDevDebug && exit 0
             [ "$attempt" -eq 3 ] && exit 1
             sleep 20
           done
@@ -36,5 +36,5 @@ jobs:
           git config user.name "Shyak Das"
           git config user.email "shayak.das007@gmail.com"
           git add -A app/src/test/snapshots designsystem/src/test/snapshots
-          git commit -m "test: update screenshot baselines"
+          git commit -m "test: update the app screen baselines"
           git push origin HEAD:feat/launch-ui-polish
