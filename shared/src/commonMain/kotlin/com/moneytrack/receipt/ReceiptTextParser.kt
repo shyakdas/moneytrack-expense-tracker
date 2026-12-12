@@ -109,28 +109,28 @@ class ReceiptTextParser(
         .map { (year, month, day) -> localNoon(year, month, day) }
         .firstOrNull { epoch -> epoch <= nowEpochMillis + DAY_MILLIS && epoch >= nowEpochMillis - MAX_AGE_MILLIS }
 
-    private fun dateIn(line: String): Triple<Int, Int, Int>? {
-        ISO_DATE.find(line)?.let { match ->
-            val (year, month, day) = match.destructured
-            return valid(year.toInt(), month.toInt(), day.toInt())
-        }
-        NUMERIC_DATE.find(line)?.let { match ->
-            val (first, second, year) = match.destructured
-            val fullYear = fullYear(year.toInt())
-            val dayFirst = valid(fullYear, second.toInt(), first.toInt())
-            return dayFirst ?: valid(fullYear, first.toInt(), second.toInt())
-        }
-        WORD_DATE.find(line)?.let { match ->
-            val (day, month, year) = match.destructured
-            val monthNumber = monthNumber(month) ?: return null
-            return valid(fullYear(year.toInt()), monthNumber, day.toInt())
-        }
-        US_WORD_DATE.find(line)?.let { match ->
-            val (month, day, year) = match.destructured
-            val monthNumber = monthNumber(month) ?: return null
-            return valid(fullYear(year.toInt()), monthNumber, day.toInt())
-        }
-        return null
+    private fun dateIn(line: String): Triple<Int, Int, Int>? =
+        isoDate(line) ?: numericDate(line) ?: wordDate(line) ?: usWordDate(line)
+
+    private fun isoDate(line: String): Triple<Int, Int, Int>? = ISO_DATE.find(line)?.let { match ->
+        val (year, month, day) = match.destructured
+        valid(year.toInt(), month.toInt(), day.toInt())
+    }
+
+    private fun numericDate(line: String): Triple<Int, Int, Int>? = NUMERIC_DATE.find(line)?.let { match ->
+        val (first, second, year) = match.destructured
+        val fullYear = fullYear(year.toInt())
+        valid(fullYear, second.toInt(), first.toInt()) ?: valid(fullYear, first.toInt(), second.toInt())
+    }
+
+    private fun wordDate(line: String): Triple<Int, Int, Int>? = WORD_DATE.find(line)?.let { match ->
+        val (day, month, year) = match.destructured
+        monthNumber(month)?.let { monthNumber -> valid(fullYear(year.toInt()), monthNumber, day.toInt()) }
+    }
+
+    private fun usWordDate(line: String): Triple<Int, Int, Int>? = US_WORD_DATE.find(line)?.let { match ->
+        val (month, day, year) = match.destructured
+        monthNumber(month)?.let { monthNumber -> valid(fullYear(year.toInt()), monthNumber, day.toInt()) }
     }
 
     private fun monthNumber(word: String): Int? {
@@ -145,9 +145,8 @@ class ReceiptTextParser(
         month: Int,
         day: Int,
     ): Triple<Int, Int, Int>? {
-        if (year !in MIN_YEAR..MAX_YEAR || month !in 1..12) return null
-        if (day !in 1..daysIn(year, month)) return null
-        return Triple(year, month, day)
+        val isValid = year in MIN_YEAR..MAX_YEAR && month in 1..12 && day in 1..daysIn(year, month)
+        return if (isValid) Triple(year, month, day) else null
     }
 
     private fun daysIn(

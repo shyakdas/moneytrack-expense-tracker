@@ -26,11 +26,11 @@ object PaymentAlertParser {
         sourceMethod: PaymentMethod? = null,
     ): PaymentAlert? {
         val message = listOfNotNull(title?.trimEnd('.'), text).joinToString(". ").replace(Regex("\\s+"), " ").trim()
-        if (message.isEmpty()) return null
         val lower = message.lowercase()
-        if (NOT_A_PAYMENT.containsMatchIn(lower)) return null
-        if (!MONEY_OUT.containsMatchIn(lower)) return null
-        val amount = findAmount(message) ?: return null
+        val isSpending = message.isNotEmpty() &&
+            !NOT_A_PAYMENT.containsMatchIn(lower) &&
+            MONEY_OUT.containsMatchIn(lower)
+        val amount = findAmount(message)?.takeIf { isSpending } ?: return null
         return PaymentAlert(
             amount = amount,
             merchant = findMerchant(message),

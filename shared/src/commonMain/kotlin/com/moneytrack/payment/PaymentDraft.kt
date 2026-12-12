@@ -27,19 +27,27 @@ data class PaymentDraft(
     companion object {
         private const val SEPARATOR = '\u001F'
         private const val FIELD_COUNT = 5
+        private const val ID_FIELD = 0
+        private const val AMOUNT_FIELD = 1
+        private const val MERCHANT_FIELD = 2
+        private const val METHOD_FIELD = 3
+        private const val POSTED_AT_FIELD = 4
 
         fun decode(value: String): PaymentDraft? {
-            val fields = value.split(SEPARATOR)
-            if (fields.size != FIELD_COUNT) return null
-            val amount = fields[1].toDoubleOrNull() ?: return null
-            val postedAt = fields[4].toLongOrNull() ?: return null
-            return PaymentDraft(
-                id = fields[0],
-                amount = amount,
-                merchant = fields[2].ifBlank { null },
-                paymentMethod = PaymentMethod.fromStoredValue(fields[3].ifBlank { null }),
-                postedAtEpochMillis = postedAt,
-            )
+            val fields = value.split(SEPARATOR).takeIf { it.size == FIELD_COUNT } ?: return null
+            val amount = fields[AMOUNT_FIELD].toDoubleOrNull()
+            val postedAt = fields[POSTED_AT_FIELD].toLongOrNull()
+            return if (amount != null && postedAt != null) {
+                PaymentDraft(
+                    id = fields[ID_FIELD],
+                    amount = amount,
+                    merchant = fields[MERCHANT_FIELD].ifBlank { null },
+                    paymentMethod = PaymentMethod.fromStoredValue(fields[METHOD_FIELD].ifBlank { null }),
+                    postedAtEpochMillis = postedAt,
+                )
+            } else {
+                null
+            }
         }
     }
 }
