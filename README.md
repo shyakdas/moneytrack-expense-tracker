@@ -26,6 +26,29 @@ Current implemented flows include:
 - transaction history
 - reminder and notification groundwork
 
+## Google Play
+
+<p align="center">
+  <img src="docs/store/feature-graphic.png" alt="MoneyTrack: money clarity, every day" width="720">
+</p>
+
+### Promo video
+
+[![Watch the MoneyTrack promo video on YouTube](docs/store/promo-video-thumbnail.jpg)](https://youtu.be/5Dxtl82MQwc)
+
+A 30-second tour of MoneyTrack: [watch it on YouTube](https://youtu.be/5Dxtl82MQwc).
+
+### Store screenshots
+
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/store/01-know-whats-left.png" alt="Know what's left to spend" width="200"> | <img src="docs/store/02-add-by-voice.png" alt="Add spends by voice in 23 languages" width="200"> | <img src="docs/store/03-log-in-seconds.png" alt="Log a spend in seconds" width="200"> | <img src="docs/store/04-monthly-budget.png" alt="Set a monthly budget" width="200"> |
+| Know what's left to spend | Add spends by voice in 23 languages | Log a spend in seconds | Set a monthly budget |
+| <img src="docs/store/05-pdf-export.png" alt="Export a PDF or CSV" width="200"> | <img src="docs/store/06-app-lock.png" alt="Lock it with PIN or fingerprint" width="200"> | <img src="docs/store/07-reminders.png" alt="A gentle nudge to log spends" width="200"> | <img src="docs/store/08-private.png" alt="No account. No ads." width="200"> |
+| Export a PDF or CSV | PIN or fingerprint lock | Gentle reminders | No account. No ads. |
+
+The store art in [`docs/store`](docs/store) is built from the app's Paparazzi screenshots below, alongside the Play Store [app icon](docs/store/app-icon.png).
+
 ## Screenshots
 
 Current screenshots below are generated from the app's Paparazzi snapshot suite.
