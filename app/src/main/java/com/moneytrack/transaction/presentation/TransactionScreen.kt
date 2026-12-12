@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,13 +34,17 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -46,6 +53,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
 import com.moneytrack.common.ui.MainTabScaffold
 import com.moneytrack.common.ui.SwipeToDeleteRow
+import com.moneytrack.common.ui.TabTopBar
+import com.moneytrack.common.ui.TabTopBarCollapseDistance
+import com.moneytrack.common.ui.topBarCollapsedFraction
 import com.moneytrack.home.presentation.ROUTE_HOME
 import com.moneytrack.home.presentation.ROUTE_PROFILE
 import ui.components.calm.CalmCard
@@ -105,99 +115,122 @@ fun TransactionScreen(
 ) {
     var isMonthPickerVisible by rememberSaveable { mutableStateOf(false) }
     var isSortSheetVisible by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val collapseDistancePx = with(LocalDensity.current) { TabTopBarCollapseDistance.toPx() }
+    val topBarFraction by remember(listState, collapseDistancePx) {
+        derivedStateOf { listState.topBarCollapsedFraction(collapseDistancePx) }
+    }
 
     MainTabScaffold(
         selectedRoute = com.moneytrack.home.presentation.ROUTE_TRANSACTION,
         onTabSelected = onBottomRouteClick,
         onAddExpenseClick = onAddExpenseClick,
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item(key = "header") {
-                PageHeader(
-                    title = stringResource(R.string.nav_activity),
-                    horizontalPadding = 0.dp,
-                    trailing = {
-                        SelectorPill(
-                            label = "${uiState.selectedMonth.shortLabel.ifBlank { uiState.selectedMonth.label }} " +
-                                "${uiState.selectedMonth.year}",
-                            expanded = isMonthPickerVisible,
-                            onClick = { isMonthPickerVisible = true },
-                        )
-                    },
-                )
-            }
-            item(key = "pulse") {
-                MonthPulseCard(
-                    summary = uiState.summary,
-                    monthLabel = uiState.selectedMonth.label.ifBlank { uiState.selectedMonth.shortLabel },
-                    selectedCategory = uiState.selectedCategory,
-                    onCategorySelected = onCategorySelected,
-                    modifier = Modifier.enterUp(0),
-                )
-            }
-            item(key = "filters") {
-                FilterRow(
-                    categories = uiState.categoryOptions,
-                    selectedCategory = uiState.selectedCategory,
-                    onCategorySelected = onCategorySelected,
-                    onSortClick = { isSortSheetVisible = true },
-                )
-            }
-            if (uiState.sections.isEmpty()) {
-                item(key = "empty") {
-                    EmptyState(
-                        icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                        title = stringResource(R.string.transaction_empty_title),
-                        message = stringResource(R.string.transaction_empty_desc),
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .enterUp(),
+        val layoutDirection = LocalLayoutDirection.current
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = listState,
+                // The list runs up under the status bar, behind the see-through top bar.
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = 96.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item(key = "header") {
+                    PageHeader(
+                        title = stringResource(R.string.nav_activity),
+                        horizontalPadding = 0.dp,
+                        trailing = {
+                            SelectorPill(
+                                label = "${uiState.selectedMonth.shortLabel.ifBlank { uiState.selectedMonth.label }} " +
+                                    "${uiState.selectedMonth.year}",
+                                expanded = isMonthPickerVisible,
+                                onClick = { isMonthPickerVisible = true },
+                            )
+                        },
                     )
                 }
-            } else {
-                uiState.sections.forEachIndexed { sectionIndex, section ->
-                    item(key = "section-${section.title}") {
-                        DaySectionHeader(
-                            section = section,
+                item(key = "pulse") {
+                    MonthPulseCard(
+                        summary = uiState.summary,
+                        monthLabel = uiState.selectedMonth.label.ifBlank { uiState.selectedMonth.shortLabel },
+                        selectedCategory = uiState.selectedCategory,
+                        onCategorySelected = onCategorySelected,
+                        modifier = Modifier.enterUp(0),
+                    )
+                }
+                item(key = "filters") {
+                    FilterRow(
+                        categories = uiState.categoryOptions,
+                        selectedCategory = uiState.selectedCategory,
+                        onCategorySelected = onCategorySelected,
+                        onSortClick = { isSortSheetVisible = true },
+                    )
+                }
+                if (uiState.sections.isEmpty()) {
+                    item(key = "empty") {
+                        EmptyState(
+                            icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                            title = stringResource(R.string.transaction_empty_title),
+                            message = stringResource(R.string.transaction_empty_desc),
                             modifier = Modifier
-                                .animateItem()
-                                .padding(top = 12.dp)
-                                .enterUp(sectionIndex + 1),
+                                .padding(top = 8.dp)
+                                .enterUp(),
                         )
                     }
-                    itemsIndexed(section.items, key = { _, item -> item.id }) { itemIndex, transaction ->
-                        SwipeToDeleteRow(
-                                onDelete = { onDeleteTransaction(transaction.id) },
+                } else {
+                    uiState.sections.forEachIndexed { sectionIndex, section ->
+                        item(key = "section-${section.title}") {
+                            DaySectionHeader(
+                                section = section,
                                 modifier = Modifier
                                     .animateItem()
-                                    .enterUp(sectionIndex + itemIndex + 2),
-                            ) {
-                                TransactionCard(
-                                    icon = ImageVector.vectorResource(id = transaction.iconRes),
-                                    category = transaction.category,
-                                    title = transaction.title,
-                                    subtitle = transaction.subtitle,
-                                    amount = transaction.amount,
-                                    date = transaction.date,
-                                    time = transaction.time,
-                                    type = transaction.type,
-                                    modifier = Modifier.tactileClickable(
-                                        enabled = transaction.type == TransactionType.EXPENSE,
-                                        pressedScale = 0.98f,
-                                        shape = RoundedCornerShape(16.dp),
-                                        onClick = { onTransactionCardClick(transaction.id) },
-                                    ),
-                                )
-                            }
+                                    .padding(top = 12.dp)
+                                    .enterUp(sectionIndex + 1),
+                            )
+                        }
+                        itemsIndexed(section.items, key = { _, item -> item.id }) { itemIndex, transaction ->
+                            SwipeToDeleteRow(
+                                    onDelete = { onDeleteTransaction(transaction.id) },
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .enterUp(sectionIndex + itemIndex + 2),
+                                ) {
+                                    TransactionCard(
+                                        icon = ImageVector.vectorResource(id = transaction.iconRes),
+                                        category = transaction.category,
+                                        title = transaction.title,
+                                        subtitle = transaction.subtitle,
+                                        amount = transaction.amount,
+                                        date = transaction.date,
+                                        time = transaction.time,
+                                        type = transaction.type,
+                                        modifier = Modifier.tactileClickable(
+                                            enabled = transaction.type == TransactionType.EXPENSE,
+                                            pressedScale = 0.98f,
+                                            shape = RoundedCornerShape(16.dp),
+                                            onClick = { onTransactionCardClick(transaction.id) },
+                                        ),
+                                    )
+                                }
+                        }
                     }
                 }
             }
+            TabTopBar(
+                title = stringResource(R.string.nav_activity),
+                collapsedFraction = topBarFraction,
+            )
         }
     }
 
