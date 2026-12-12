@@ -12,6 +12,7 @@ on:
       - "shared/**"
       - ".maestro/**"
       - ".github/workflows/ui-automation.yml"
+      - ".github/scripts/run-ui-automation.sh"
   schedule:
     # Every day at 3 AM IST (21:30 UTC), after the nightly checks
     - cron: "30 21 * * *"
@@ -69,12 +70,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            ./gradlew :app:connectedDevDebugAndroidTest
-            adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
-            maestro test --exclude-tags hindi --format junit --output build/maestro-report.xml .maestro
-            adb shell cmd locale set-app-locales com.moneytrack.dev --locales hi
-            maestro test --include-tags hindi --format junit --output build/maestro-hindi-report.xml .maestro
+          script: ./.github/scripts/run-ui-automation.sh
 
       - name: Upload test reports
         if: always()
