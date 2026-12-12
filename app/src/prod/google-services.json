@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "399458932490",
-    "project_id": "moneytrack-prod",
-    "storage_bucket": "moneytrack-prod.firebasestorage.app"
+    "project_number": "631754456130",
+    "project_id": "moneytrack-prod-888e6",
+    "storage_bucket": "moneytrack-prod-888e6.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:399458932490:android:16837dd3b86ad63eabccf3",
+        "mobilesdk_app_id": "1:631754456130:android:e9b01912fa2a8b526a01db",
         "android_client_info": {
-          "package_name": "com.moneytrack"
+          "package_name": "io.github.shyakdas.moneytrack"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "REPLACE_WITH_PROD_FIREBASE_API_KEY"
+          "current_key": "AIzaSyAcmxfzfWHLRhBIzwkYJmCcBXnyEFvzngk"
         }
       ],
       "services": {
