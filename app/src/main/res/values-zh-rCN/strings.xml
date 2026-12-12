@@ -205,7 +205,7 @@
     <string name="privacy_local_title">保存在你手机上的信息</string>
     <string name="privacy_local_body">MoneyTrack 会将你添加的支出和收入（金额、分类、备注、日期以及附加的收据照片）、月度预算、个人资料名称、提醒设置和应用偏好存储在你手机上的应用私有存储空间中。如果你设置了应用锁 PIN 码，只会保存其单向哈希值。MoneyTrack 无需账号，也没有保存你记录的服务器。</string>
     <string name="privacy_permissions_title">权限</string>
-    <string name="privacy_permissions_body">通知：仅用于显示你选择的支出提醒。你可以在应用内或手机设置中关闭。\n\n闹钟和开机启动：用于按时发送提醒，并在手机重启后重新设置提醒。\n\n相机：附加收据时，MoneyTrack 会打开手机的相机应用。照片只保存在 MoneyTrack 内。\n\n生物识别：如果你选择指纹或人脸解锁，由你的手机进行验证。MoneyTrack 永远不会接触你的生物识别数据。</string>
+    <string name="privacy_permissions_body">通知：仅用于显示你选择的支出提醒。你可以在应用内或手机设置中关闭。\n\n闹钟和开机启动：用于按时发送提醒，并在手机重启后重新设置提醒。\n\n麦克风：仅在你用语音添加支出时使用。MoneyTrack 会把你说的话交给手机的语音识别服务转成文字，能在手机上完成时就在手机上处理。否则，手机的语音服务（例如 Google 的）可能会按其自身的隐私条款处理音频。MoneyTrack 从不录制或保存音频。\n\n相机和照片：添加个人资料照片时，你可以用手机的相机应用拍摄，或从 Android 照片选择器中选择。MoneyTrack 只会在其私有存储中保存一份副本。移除照片或使用“清除所有数据”后，照片会被删除。\n\n生物识别：如果你选择指纹或人脸解锁，由你的手机进行验证。MoneyTrack 永远不会接触你的生物识别数据。</string>
     <string name="privacy_collection_title">使用统计</string>
     <string name="privacy_collection_body">MoneyTrack 使用 Google Firebase Analytics 了解应用的使用情况，例如打开了哪些页面、应用的打开和更新次数，以及基本设备信息，如型号、操作系统、应用版本、语言和大致所在国家/地区。这些数据关联的是随机的应用安装 ID，而不是你的姓名或邮箱。\n\n其中绝不包含你的金额、分类、备注、预算、收据照片或个人资料名称。MoneyTrack 还会读取 Firebase Remote Config 来开启或关闭功能。MoneyTrack 不出售个人信息，不展示广告，也不将数据用于广告。</string>
     <string name="privacy_export_title">导出</string>
