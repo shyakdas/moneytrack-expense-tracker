@@ -5,7 +5,7 @@ These flows drive the real dev build on an emulator or phone, the way a person w
 ```bash
 ./gradlew :app:installDevDebug
 maestro test --exclude-tags hindi .maestro
-adb shell cmd locale set-app-locales com.moneytrack.dev --locales hi   # Android 13+
+adb shell cmd locale set-app-locales io.github.shyakdas.moneytrack.dev --locales hi   # Android 13+
 maestro test --include-tags hindi .maestro
 ```
 
