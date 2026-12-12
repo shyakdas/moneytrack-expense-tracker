@@ -49,7 +49,10 @@ fun PinAuthScreen(
     uiState: PinAuthUiState,
     onAction: (PinAuthAction) -> Unit,
 ) {
-    if (uiState.isLoading) {
+    // While the system prompt is open, it sits over this screen, so the "Unlock with biometrics" and
+    // "Try again" fallback stays hidden until the prompt is cancelled or fails.
+    val isBehindBiometricPrompt = uiState.mode == PinAuthMode.BIOMETRIC && uiState.isBiometricPromptShowing
+    if (uiState.isLoading || isBehindBiometricPrompt) {
         Box(
             modifier = Modifier
                 .fillMaxSize()

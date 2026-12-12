@@ -95,6 +95,25 @@ class PinAuthScreenUiTest {
     }
 
     @Test
+    fun biometricMode_whilePromptIsOpen_hidesUnlockAndTryAgain() {
+        composeRule.setContent {
+            MoneyTrackTheme(darkTheme = false) {
+                PinAuthScreen(
+                    uiState = PinAuthUiState(
+                        isLoading = false,
+                        mode = PinAuthMode.BIOMETRIC,
+                        isBiometricPromptShowing = true,
+                    ),
+                    onAction = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.pin_auth_biometric_title)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.pin_auth_biometric_retry)).assertDoesNotExist()
+    }
+
+    @Test
     fun enteringFourDigits_autoAuthenticates_withoutSubmitTap() {
         val viewModel = createPinAuthViewModel(savedPin = "1234")
 

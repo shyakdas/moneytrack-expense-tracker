@@ -43,7 +43,7 @@ class PinAuthViewModel @Inject constructor(
 
                 PinSetupStatus.BIOMETRIC_ENABLED -> {
                     _uiState.update { state ->
-                        state.copy(isLoading = false, mode = PinAuthMode.BIOMETRIC)
+                        state.copy(isLoading = false, mode = PinAuthMode.BIOMETRIC, isBiometricPromptShowing = true)
                     }
                     _events.send(PinAuthEvent.RequestBiometricPrompt)
                 }
@@ -62,6 +62,7 @@ class PinAuthViewModel @Inject constructor(
             PinAuthAction.SubmitPin -> submitPin()
             PinAuthAction.RequestBiometricAuth -> requestBiometricAuth()
             is PinAuthAction.BiometricAuthResult -> handleBiometricResult(action.success)
+            PinAuthAction.BiometricPromptLost -> _uiState.update { it.copy(isBiometricPromptShowing = false) }
         }
     }
 
@@ -113,7 +114,9 @@ class PinAuthViewModel @Inject constructor(
     }
 
     private fun requestBiometricAuth() {
-        if (_uiState.value.mode != PinAuthMode.BIOMETRIC) return
+        val state = _uiState.value
+        if (state.mode != PinAuthMode.BIOMETRIC || state.isBiometricPromptShowing) return
+        _uiState.update { it.copy(isBiometricPromptShowing = true, showBiometricError = false) }
         viewModelScope.launch {
             _events.send(PinAuthEvent.RequestBiometricPrompt)
         }
@@ -121,9 +124,10 @@ class PinAuthViewModel @Inject constructor(
 
     private fun handleBiometricResult(success: Boolean) {
         if (success) {
+            // The prompt stays marked as open, so the unlock buttons don't flash on the way out.
             viewModelScope.launch { _events.send(PinAuthEvent.Authenticated) }
         } else {
-            _uiState.update { it.copy(showBiometricError = true) }
+            _uiState.update { it.copy(showBiometricError = true, isBiometricPromptShowing = false) }
         }
     }
 }

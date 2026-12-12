@@ -139,6 +139,69 @@ class PinAuthViewModelTest {
         assertEquals("", viewModel.uiState.value.enteredPin)
     }
 
+    @Test
+    fun biometricPrompt_hidesTheFallbackUntilItFails() = runTest {
+        val viewModel = createViewModel(
+            repository = FakeSecurityRepository(status = PinSetupStatus.BIOMETRIC_ENABLED, savedPin = "1234"),
+        )
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isBiometricPromptShowing)
+
+        viewModel.onAction(PinAuthAction.BiometricAuthResult(success = false))
+
+        assertFalse(viewModel.uiState.value.isBiometricPromptShowing)
+        assertTrue(viewModel.uiState.value.showBiometricError)
+    }
+
+    @Test
+    fun tryAgain_opensThePromptAgain_andClearsTheError() = runTest {
+        val viewModel = createViewModel(
+            repository = FakeSecurityRepository(status = PinSetupStatus.BIOMETRIC_ENABLED, savedPin = "1234"),
+        )
+        val firstPrompt = async { viewModel.events.first() }
+        advanceUntilIdle()
+        firstPrompt.await()
+        viewModel.onAction(PinAuthAction.BiometricAuthResult(success = false))
+        val secondPrompt = async { viewModel.events.first() }
+
+        viewModel.onAction(PinAuthAction.RequestBiometricAuth)
+        advanceUntilIdle()
+
+        assertEquals(PinAuthEvent.RequestBiometricPrompt, secondPrompt.await())
+        assertTrue(viewModel.uiState.value.isBiometricPromptShowing)
+        assertFalse(viewModel.uiState.value.showBiometricError)
+    }
+
+    @Test
+    fun biometricSuccess_keepsTheFallbackHiddenOnTheWayOut() = runTest {
+        val viewModel = createViewModel(
+            repository = FakeSecurityRepository(status = PinSetupStatus.BIOMETRIC_ENABLED, savedPin = "1234"),
+        )
+        val prompt = async { viewModel.events.first() }
+        advanceUntilIdle()
+        prompt.await()
+        val authenticated = async { viewModel.events.first() }
+
+        viewModel.onAction(PinAuthAction.BiometricAuthResult(success = true))
+        advanceUntilIdle()
+
+        assertEquals(PinAuthEvent.Authenticated, authenticated.await())
+        assertTrue(viewModel.uiState.value.isBiometricPromptShowing)
+    }
+
+    @Test
+    fun lostPrompt_showsTheFallbackWithoutAnError() = runTest {
+        val viewModel = createViewModel(
+            repository = FakeSecurityRepository(status = PinSetupStatus.BIOMETRIC_ENABLED, savedPin = "1234"),
+        )
+        advanceUntilIdle()
+
+        viewModel.onAction(PinAuthAction.BiometricPromptLost)
+
+        assertFalse(viewModel.uiState.value.isBiometricPromptShowing)
+        assertFalse(viewModel.uiState.value.showBiometricError)
+    }
+
     private fun createViewModel(repository: FakeSecurityRepository): PinAuthViewModel {
         return PinAuthViewModel(
             getPinSetupStatusUseCase = GetPinSetupStatusUseCase(repository),
