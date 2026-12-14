@@ -3,11 +3,21 @@
 # The emulator in CI is slow to cold start, so every step waits for its screen first.
 appId: com.moneytrack.dev
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Next|Next page|Get started|Finish onboarding"
-    timeout: 45000
+# The CI emulator now and then leaves a clean launch on a blank or launcher screen, so the
+# onboarding never shows. Launch clean again (up to 2 more times) before failing the flow.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: "Next|Next page|Get started|Finish onboarding"
+          timeout: 45000
 - repeat:
     while:
       visible: "Next|Next page"
