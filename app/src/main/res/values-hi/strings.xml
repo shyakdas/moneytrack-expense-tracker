@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">हर दिन पैसों की साफ़ तस्वीर</string>
     <string name="onboarding_desc_control">कुछ ही सेकंड में देखें कि आपका पैसा कहाँ जा रहा है, बिना स्प्रेडशीट के सब कुछ आपके काबू में।</string>
-    <string name="onboarding_title_track">कम मेहनत, ज़्यादा समझ</string>
-    <string name="onboarding_desc_track">खर्च अपने-आप स्मार्ट कैटेगरी में बँट जाते हैं, ताकि आप पैटर्न समय रहते पहचान सकें।</string>
+    <string name="onboarding_title_track">टाइपिंग AI पर छोड़ दें</string>
+    <string name="onboarding_desc_track">खर्च बोलें, रसीद स्कैन करें या पेमेंट अलर्ट को ड्राफ्ट बनाएँ। MoneyTrack AI बाकी जानकारी भरकर कैटेगरी चुन देता है।</string>
     <string name="onboarding_title_plan">भरोसे के साथ आगे की योजना</string>
     <string name="onboarding_desc_plan">आसान मासिक बजट बनाएँ, समय पर अलर्ट पाएँ और बचत के लक्ष्य जल्दी पूरे करें।</string>
     <string name="onboarding_prev">पिछला पेज</string>
@@ -359,7 +359,6 @@
     <string name="statement_page">स्टेटमेंट का पेज %1$d</string>
     <string name="profile_action_statements">मासिक स्टेटमेंट</string>
     <string name="profile_action_statements_desc">हर महीने का PDF, बचत के सुझावों के साथ</string>
-    <string name="settings_section_smart">स्मार्ट सुविधाएँ</string>
     <string name="settings_budget_warnings">बजट चेतावनियाँ</string>
     <string name="settings_budget_warnings_desc">बजट से आगे जाने से पहले एक सूचना</string>
     <string name="settings_monthly_summary">मासिक सारांश</string>
@@ -392,7 +391,7 @@
     <string name="home_draft_dismiss">हटाएँ</string>
     <string name="home_insight_dismiss">छिपाएँ</string>
     <string name="expense_scan_receipt">रसीद स्कैन करें</string>
-    <string name="expense_scan_receipt_desc">रकम, दुकान और तारीख अपने-आप भर देता है</string>
+    <string name="expense_scan_receipt_desc">AI रकम, दुकान और तारीख अपने-आप पढ़ लेता है</string>
     <string name="receipt_scan_no_total">इस रसीद पर कुल रकम नहीं मिली। कृपया रकम लिखें।</string>
     <string name="receipt_scan_failed">यह रसीद पढ़ी नहीं जा सकी। फिर से कोशिश करें।</string>
     <string name="receipt_scan_unavailable">रसीद स्कैन करना अभी इस फ़ोन पर उपलब्ध नहीं है।</string>
@@ -400,4 +399,6 @@
     <string name="privacy_crash_body">अगर ऐप क्रैश हो जाए, तो MoneyTrack समस्या ठीक करने के लिए Google Firebase Crashlytics के ज़रिए क्रैश रिपोर्ट भेजता है। इसमें गड़बड़ी, ऐप का वर्शन और डिवाइस की बुनियादी जानकारी होती है, जो एक रैंडम इंस्टॉलेशन ID से जुड़ी होती है। इसमें आपकी रकम, नोट, रसीदें या नाम कभी शामिल नहीं होते।\n\nआप इस्तेमाल के आँकड़े और क्रैश रिपोर्ट कभी भी सेटिंग में निजता के तहत बंद कर सकते हैं।</string>
     <string name="privacy_smart_title">रसीदें, पेमेंट अलर्ट और स्टेटमेंट</string>
     <string name="privacy_smart_body">रसीद स्कैन: Google का डॉक्यूमेंट स्कैनर फ़ोटो लेता है और उस पर लिखा टेक्स्ट आपके फ़ोन पर ही पढ़ा जाता है। फ़ोटो खर्च के साथ ऐप के निजी स्टोरेज में सेव होती है।\n\nपेमेंट अलर्ट: सिर्फ़ तब, जब आप इसे चालू करें और सूचनाओं का एक्सेस दें, MoneyTrack पेमेंट और बैंक ऐप और आपके SMS ऐप की सूचनाएँ पढ़ता है, रकम, आपने किसे और कैसे पेमेंट किया, इस फ़ोन पर ड्राफ़्ट के रूप में रखता है और बाकी सब अनदेखा करता है।\n\nमासिक स्टेटमेंट: PDF हर महीने की शुरुआत में आपके फ़ोन पर बनते हैं और ऐप के निजी स्टोरेज में तब तक रहते हैं, जब तक आप उन्हें शेयर न करें या सारा डेटा मिटाएँ का इस्तेमाल न करें।</string>
+    <string name="ai_badge_desc">AI सुविधा</string>
+    <string name="voice_ai_filled">आपकी बात से AI ने भरा</string>
 </resources>

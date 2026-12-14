@@ -102,6 +102,8 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import ui.components.calm.AiBadge
+import ui.components.calm.AiIconTile
 import ui.components.calm.CalmCard
 import ui.components.calm.CalmChip
 import ui.components.calm.CalmDivider
@@ -741,7 +743,7 @@ private fun AttachmentPickerBottomSheet(
     }
 }
 
-/** Scans a paper receipt and fills the amount, shop and date from it. */
+/** Scans a paper receipt and fills the amount, shop and date from it, wearing the AI look. */
 @Composable
 private fun ScanReceiptCard(onClick: () -> Unit) {
     Surface(
@@ -756,18 +758,22 @@ private fun ScanReceiptCard(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacing12),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.DocumentScanner,
-                contentDescription = null,
-                tint = AppTheme.colors.primary,
-                modifier = Modifier.size(Dimens.icon24),
-            )
-            Column {
-                Text(
-                    text = stringResource(id = R.string.expense_scan_receipt),
-                    style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                    color = AppTheme.colors.primary,
-                )
+            AiIconTile(icon = Icons.Outlined.DocumentScanner)
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8),
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.expense_scan_receipt),
+                        style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        color = AppTheme.colors.primary,
+                    )
+                    AiBadge(
+                        label = stringResource(id = R.string.ai_badge),
+                        contentDescription = stringResource(id = R.string.ai_badge_desc),
+                    )
+                }
                 Text(
                     text = stringResource(id = R.string.expense_scan_receipt_desc),
                     style = AppTheme.typography.bodySmall,

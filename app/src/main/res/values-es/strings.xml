@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">Claridad con tu dinero, cada día</string>
     <string name="onboarding_desc_control">Mira a dónde va tu dinero en segundos y mantén el control sin hojas de cálculo.</string>
-    <string name="onboarding_title_track">Registra menos, entiende más</string>
-    <string name="onboarding_desc_track">Organiza tus gastos en categorías inteligentes y detecta patrones antes de que sean un problema.</string>
+    <string name="onboarding_title_track">Deja que la IA escriba por ti</string>
+    <string name="onboarding_desc_track">Di un gasto, escanea un recibo o convierte las alertas de pago en borradores. MoneyTrack AI completa los detalles y elige la categoría.</string>
     <string name="onboarding_title_plan">Planifica con confianza</string>
     <string name="onboarding_desc_plan">Fija presupuestos mensuales sencillos, recibe alertas a tiempo y alcanza tus metas de ahorro antes.</string>
     <string name="onboarding_prev">Página anterior</string>
@@ -367,7 +367,6 @@
     <string name="statement_page">Página %1$d del extracto</string>
     <string name="profile_action_statements">Extractos mensuales</string>
     <string name="profile_action_statements_desc">Un PDF por mes, con consejos para ahorrar</string>
-    <string name="settings_section_smart">Funciones inteligentes</string>
     <string name="settings_budget_warnings">Avisos de presupuesto</string>
     <string name="settings_budget_warnings_desc">Un aviso antes de que te pases del presupuesto</string>
     <string name="settings_monthly_summary">Resumen mensual</string>
@@ -400,7 +399,7 @@
     <string name="home_draft_dismiss">Descartar</string>
     <string name="home_insight_dismiss">Ocultar</string>
     <string name="expense_scan_receipt">Escanear un recibo</string>
-    <string name="expense_scan_receipt_desc">Rellena el importe, la tienda y la fecha por ti</string>
+    <string name="expense_scan_receipt_desc">La IA lee el importe, la tienda y la fecha por ti</string>
     <string name="receipt_scan_no_total">No encontré el total en este recibo. Escribe el importe.</string>
     <string name="receipt_scan_failed">No se pudo leer este recibo. Inténtalo de nuevo.</string>
     <string name="receipt_scan_unavailable">El escaneo de recibos aún no está disponible en este teléfono.</string>
@@ -408,4 +407,6 @@
     <string name="privacy_crash_body">Si la app falla, MoneyTrack envía un informe a través de Google Firebase Crashlytics para poder arreglar el problema. Incluye el error, la versión de la app y datos básicos del dispositivo, vinculados a un ID de instalación aleatorio. Nunca incluye tus importes, notas, recibos ni nombres.\n\nPuedes desactivar las estadísticas de uso y los informes de fallos cuando quieras en Ajustes, en Privacidad.</string>
     <string name="privacy_smart_title">Recibos, alertas de pago y extractos</string>
     <string name="privacy_smart_body">Escaneo de recibos: el escáner de documentos de Google toma la foto y el texto se lee en tu teléfono. La foto se guarda con el gasto en el almacenamiento privado de la app.\n\nAlertas de pago: solo si lo activas y permites el acceso a notificaciones, MoneyTrack lee las notificaciones de apps de pago, de bancos y de SMS, guarda el importe, a quién pagaste y cómo como borrador en este teléfono, e ignora todo lo demás.\n\nExtractos mensuales: los PDF se crean en tu teléfono al inicio de cada mes y quedan en el almacenamiento privado de la app hasta que los compartas o uses Borrar todos los datos.</string>
+    <string name="ai_badge_desc">Función de IA</string>
+    <string name="voice_ai_filled">Completado por la IA a partir de lo que dijiste</string>
 </resources>
