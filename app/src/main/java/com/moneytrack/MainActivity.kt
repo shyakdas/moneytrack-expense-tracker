@@ -2,6 +2,7 @@
 
 package com.moneytrack
 
+import android.content.Intent
 import android.os.Bundle
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
@@ -26,12 +27,14 @@ import com.moneytrack.appupdate.presentation.AppUpdateViewModel
 import com.moneytrack.appupdate.presentation.ForceUpdateScreen
 import com.moneytrack.appupdate.presentation.SoftUpdateBanner
 import com.moneytrack.common.ui.applySystemBarStyle
+import com.moneytrack.links.WebLinks
 import com.moneytrack.navigation.AppNavHost
 import com.moneytrack.settings.domain.model.AppThemeMode
 import com.moneytrack.settings.presentation.AppThemeViewModel
 import com.moneytrack.startup.AppEntryViewModel
 import ui.theme.MoneyTrackTheme
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
@@ -46,10 +49,14 @@ class MainActivity : FragmentActivity() {
     // Google Play's own "download the update?" prompt reports back here; the banner follows Play's install state.
     private val updatePrompt = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { }
 
+    // The screen an App Link asked for (see WebLinks); AppNavHost opens it once the app is unlocked.
+    private val pendingLinkRoute = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         playInAppUpdates.attach(updatePrompt)
+        if (savedInstanceState == null) pendingLinkRoute.value = intent.linkRoute()
         splashScreen.setKeepOnScreenCondition {
             appEntryViewModel.uiState.value.isLoading
         }
@@ -69,6 +76,7 @@ class MainActivity : FragmentActivity() {
             val appThemeMode = appThemeViewModel.appThemeMode.collectAsStateWithLifecycle().value
             val requiredUpdate = appUpdateViewModel.requiredUpdate.collectAsStateWithLifecycle().value
             val softUpdate = appUpdateViewModel.softUpdate.collectAsStateWithLifecycle().value
+            val pendingLink = pendingLinkRoute.collectAsStateWithLifecycle().value
             val isSystemDarkTheme = isSystemInDarkTheme()
             val darkTheme = when (appThemeMode) {
                 AppThemeMode.DARK -> true
@@ -87,6 +95,8 @@ class MainActivity : FragmentActivity() {
                                 forcePinAuth = appLockUiState.forcePinAuth,
                                 onForcePinAuthHandled = appLockViewModel::onForcePinAuthHandled,
                                 onPinAuthenticated = appLockViewModel::onPinAuthenticated,
+                                linkRoute = pendingLink,
+                                onLinkHandled = { pendingLinkRoute.value = null },
                             )
                         }
                         SoftUpdateBanner(
@@ -102,6 +112,12 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.linkRoute()?.let { pendingLinkRoute.value = it }
+    }
+
     override fun onStart() {
         super.onStart()
         appLockViewModel.onAppForegrounded()
@@ -112,6 +128,9 @@ class MainActivity : FragmentActivity() {
         playInAppUpdates.detach(updatePrompt)
         super.onDestroy()
     }
+
+    private fun Intent.linkRoute(): String? =
+        dataString.takeIf { action == Intent.ACTION_VIEW }?.let(WebLinks::routeFor)
 
     override fun onStop() {
         appLockViewModel.onAppBackgrounded(isChangingConfigurations = isChangingConfigurations)
