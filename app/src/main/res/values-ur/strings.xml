@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">ہر دن پیسوں کی واضح تصویر</string>
     <string name="onboarding_desc_control">سیکنڈوں میں دیکھیں کہ آپ کا پیسہ کہاں جاتا ہے، اور اسپریڈشیٹ کے بغیر کنٹرول میں رہیں۔</string>
-    <string name="onboarding_title_track">کم ٹریک کریں، زیادہ سمجھیں</string>
-    <string name="onboarding_desc_track">اخراجات خود بخود اسمارٹ زمروں میں ترتیب پائیں، اور مسئلہ بننے سے پہلے رجحانات پہچانیں۔</string>
+    <string name="onboarding_title_track">ٹائپنگ AI پر چھوڑ دیں</string>
+    <string name="onboarding_desc_track">خرچ بولیں، رسید اسکین کریں یا پیمنٹ الرٹ کو ڈرافٹ بنائیں۔ MoneyTrack AI باقی تفصیل بھر کر کیٹیگری چن دیتا ہے۔</string>
     <string name="onboarding_title_plan">اعتماد سے آگے کی منصوبہ بندی کریں</string>
     <string name="onboarding_desc_plan">آسان ماہانہ بجٹ بنائیں، بروقت الرٹس پائیں، اور بچت کے اہداف جلد حاصل کریں۔</string>
     <string name="onboarding_prev">پچھلا صفحہ</string>
@@ -364,7 +364,6 @@
     <string name="statement_page">اسٹیٹمنٹ کا صفحہ %1$d</string>
     <string name="profile_action_statements">ماہانہ اسٹیٹمنٹس</string>
     <string name="profile_action_statements_desc">ہر مہینے کا PDF، بچت کے مشوروں کے ساتھ</string>
-    <string name="settings_section_smart">اسمارٹ فیچرز</string>
     <string name="settings_budget_warnings">بجٹ کی وارننگز</string>
     <string name="settings_budget_warnings_desc">بجٹ سے آگے نکلنے سے پہلے ایک اطلاع</string>
     <string name="settings_monthly_summary">ماہانہ خلاصہ</string>
@@ -397,7 +396,7 @@
     <string name="home_draft_dismiss">ہٹائیں</string>
     <string name="home_insight_dismiss">چھپائیں</string>
     <string name="expense_scan_receipt">رسید اسکین کریں</string>
-    <string name="expense_scan_receipt_desc">رقم، دکان اور تاریخ خود بھر دیتا ہے</string>
+    <string name="expense_scan_receipt_desc">AI رقم، دکان اور تاریخ خود پڑھ لیتا ہے</string>
     <string name="receipt_scan_no_total">اس رسید پر کل رقم نہیں ملی۔ براہ کرم رقم لکھیں۔</string>
     <string name="receipt_scan_failed">یہ رسید پڑھی نہیں جا سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="receipt_scan_unavailable">رسید اسکین کرنا ابھی اس فون پر دستیاب نہیں ہے۔</string>
@@ -405,4 +404,6 @@
     <string name="privacy_crash_body">اگر ایپ کریش ہو جائے تو MoneyTrack، Google Firebase Crashlytics کے ذریعے کریش رپورٹ بھیجتا ہے تاکہ مسئلہ ٹھیک کیا جا سکے۔ اس میں خرابی، ایپ کا ورژن اور ڈیوائس کی بنیادی تفصیلات ہوتی ہیں، جو ایک بے ترتیب انسٹالیشن ID سے منسلک ہوتی ہیں۔ اس میں آپ کی رقمیں، نوٹس، رسیدیں یا نام کبھی شامل نہیں ہوتے۔\n\nآپ استعمال کے اعداد و شمار اور کریش رپورٹس کسی بھی وقت ترتیبات میں رازداری کے تحت بند کر سکتے ہیں۔</string>
     <string name="privacy_smart_title">رسیدیں، ادائیگی کے الرٹس اور اسٹیٹمنٹس</string>
     <string name="privacy_smart_body">رسید اسکین: Google کا دستاویز اسکینر تصویر لیتا ہے اور اس پر لکھا متن آپ کے فون پر ہی پڑھا جاتا ہے۔ تصویر خرچ کے ساتھ ایپ کے نجی اسٹوریج میں محفوظ ہوتی ہے۔\n\nادائیگی کے الرٹس: صرف اسی صورت میں جب آپ اسے آن کریں اور اطلاعات تک رسائی دیں، MoneyTrack ادائیگی اور بینک ایپس اور آپ کی SMS ایپ کی اطلاعات پڑھتا ہے، رقم، آپ نے کس کو اور کیسے ادائیگی کی، اس فون پر ڈرافٹ کے طور پر رکھتا ہے اور باقی سب نظر انداز کرتا ہے۔\n\nماہانہ اسٹیٹمنٹس: PDF ہر مہینے کے شروع میں آپ کے فون پر بنتے ہیں اور نجی اسٹوریج میں رہتے ہیں جب تک آپ انہیں شیئر نہ کریں یا تمام ڈیٹا صاف کریں استعمال نہ کریں۔</string>
+    <string name="ai_badge_desc">AI فیچر</string>
+    <string name="voice_ai_filled">آپ کی بات سے AI نے بھرا</string>
 </resources>

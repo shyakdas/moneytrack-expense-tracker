@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">ਹਰ ਦਿਨ ਪੈਸਿਆਂ ਦੀ ਸਾਫ਼ ਤਸਵੀਰ</string>
     <string name="onboarding_desc_control">ਸਕਿੰਟਾਂ ਵਿੱਚ ਦੇਖੋ ਕਿ ਤੁਹਾਡਾ ਪੈਸਾ ਕਿੱਥੇ ਜਾਂਦਾ ਹੈ ਅਤੇ ਸਪ੍ਰੈਡਸ਼ੀਟ ਤੋਂ ਬਿਨਾਂ ਕੰਟਰੋਲ ਵਿੱਚ ਰਹੋ।</string>
-    <string name="onboarding_title_track">ਘੱਟ ਟਰੈਕ ਕਰੋ, ਵੱਧ ਸਮਝੋ</string>
-    <string name="onboarding_desc_track">ਖ਼ਰਚਿਆਂ ਨੂੰ ਸਮਾਰਟ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਆਪੇ ਵਿਵਸਥਿਤ ਕਰੋ ਅਤੇ ਸਮੱਸਿਆ ਬਣਨ ਤੋਂ ਪਹਿਲਾਂ ਰੁਝਾਨ ਪਛਾਣੋ।</string>
+    <string name="onboarding_title_track">ਟਾਈਪਿੰਗ AI ਨੂੰ ਕਰਨ ਦਿਓ</string>
+    <string name="onboarding_desc_track">ਖਰਚਾ ਬੋਲੋ, ਰਸੀਦ ਸਕੈਨ ਕਰੋ ਜਾਂ ਪੇਮੈਂਟ ਅਲਰਟ ਨੂੰ ਡਰਾਫਟ ਬਣਾਓ। MoneyTrack AI ਬਾਕੀ ਜਾਣਕਾਰੀ ਭਰ ਕੇ ਕੈਟੇਗਰੀ ਚੁਣ ਦਿੰਦਾ ਹੈ।</string>
     <string name="onboarding_title_plan">ਭਰੋਸੇ ਨਾਲ ਅੱਗੇ ਦੀ ਯੋਜਨਾ ਬਣਾਓ</string>
     <string name="onboarding_desc_plan">ਸੌਖਾ ਮਹੀਨਾਵਾਰ ਬਜਟ ਸੈੱਟ ਕਰੋ, ਸਮੇਂ ਸਿਰ ਅਲਰਟ ਪਾਓ ਅਤੇ ਬੱਚਤ ਦੇ ਟੀਚੇ ਜਲਦੀ ਹਾਸਲ ਕਰੋ।</string>
     <string name="onboarding_prev">ਪਿਛਲਾ ਪੰਨਾ</string>
@@ -364,7 +364,6 @@
     <string name="statement_page">ਸਟੇਟਮੈਂਟ ਦਾ ਪੰਨਾ %1$d</string>
     <string name="profile_action_statements">ਮਹੀਨਾਵਾਰ ਸਟੇਟਮੈਂਟਾਂ</string>
     <string name="profile_action_statements_desc">ਹਰ ਮਹੀਨੇ ਦੀ PDF, ਬਚਤ ਦੇ ਸੁਝਾਵਾਂ ਨਾਲ</string>
-    <string name="settings_section_smart">ਸਮਾਰਟ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ</string>
     <string name="settings_budget_warnings">ਬਜਟ ਚੇਤਾਵਨੀਆਂ</string>
     <string name="settings_budget_warnings_desc">ਬਜਟ ਤੋਂ ਵੱਧ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਕ ਸੂਚਨਾ</string>
     <string name="settings_monthly_summary">ਮਹੀਨਾਵਾਰ ਸਾਰ</string>
@@ -397,7 +396,7 @@
     <string name="home_draft_dismiss">ਹਟਾਓ</string>
     <string name="home_insight_dismiss">ਲੁਕਾਓ</string>
     <string name="expense_scan_receipt">ਰਸੀਦ ਸਕੈਨ ਕਰੋ</string>
-    <string name="expense_scan_receipt_desc">ਰਕਮ, ਦੁਕਾਨ ਅਤੇ ਤਾਰੀਖ ਆਪੇ ਭਰ ਦਿੰਦਾ ਹੈ</string>
+    <string name="expense_scan_receipt_desc">AI ਰਕਮ, ਦੁਕਾਨ ਅਤੇ ਤਾਰੀਖ ਆਪ ਪੜ੍ਹ ਲੈਂਦਾ ਹੈ</string>
     <string name="receipt_scan_no_total">ਇਸ ਰਸੀਦ ਤੇ ਕੁੱਲ ਰਕਮ ਨਹੀਂ ਮਿਲੀ। ਕਿਰਪਾ ਕਰਕੇ ਰਕਮ ਲਿਖੋ।</string>
     <string name="receipt_scan_failed">ਇਹ ਰਸੀਦ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="receipt_scan_unavailable">ਇਸ ਫ਼ੋਨ ਤੇ ਰਸੀਦ ਸਕੈਨ ਕਰਨਾ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</string>
@@ -405,4 +404,6 @@
     <string name="privacy_crash_body">ਜੇ ਐਪ ਕ੍ਰੈਸ਼ ਹੋ ਜਾਵੇ, ਤਾਂ ਸਮੱਸਿਆ ਠੀਕ ਕਰਨ ਲਈ MoneyTrack, Google Firebase Crashlytics ਰਾਹੀਂ ਕ੍ਰੈਸ਼ ਰਿਪੋਰਟ ਭੇਜਦਾ ਹੈ। ਇਸ ਵਿੱਚ ਗੜਬੜ, ਐਪ ਦਾ ਵਰਜਨ ਅਤੇ ਡਿਵਾਈਸ ਦੀ ਮੁੱਢਲੀ ਜਾਣਕਾਰੀ ਹੁੰਦੀ ਹੈ, ਜੋ ਇੱਕ ਬੇਤਰਤੀਬ ਇੰਸਟਾਲੇਸ਼ਨ ID ਨਾਲ ਜੁੜੀ ਹੁੰਦੀ ਹੈ। ਇਸ ਵਿੱਚ ਤੁਹਾਡੀਆਂ ਰਕਮਾਂ, ਨੋਟ, ਰਸੀਦਾਂ ਜਾਂ ਨਾਮ ਕਦੇ ਸ਼ਾਮਲ ਨਹੀਂ ਹੁੰਦੇ।\n\nਤੁਸੀਂ ਵਰਤੋਂ ਦੇ ਅੰਕੜੇ ਅਤੇ ਕ੍ਰੈਸ਼ ਰਿਪੋਰਟਾਂ ਕਦੇ ਵੀ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਪਰਦੇਦਾਰੀ ਹੇਠ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।</string>
     <string name="privacy_smart_title">ਰਸੀਦਾਂ, ਭੁਗਤਾਨ ਅਲਰਟ ਅਤੇ ਸਟੇਟਮੈਂਟਾਂ</string>
     <string name="privacy_smart_body">ਰਸੀਦ ਸਕੈਨ: Google ਦਾ ਦਸਤਾਵੇਜ਼ ਸਕੈਨਰ ਫ਼ੋਟੋ ਲੈਂਦਾ ਹੈ ਅਤੇ ਉਸ ਉੱਤੇ ਲਿਖਿਆ ਟੈਕਸਟ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਹੀ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। ਫ਼ੋਟੋ ਖਰਚੇ ਨਾਲ ਐਪ ਦੀ ਨਿੱਜੀ ਸਟੋਰੇਜ ਵਿੱਚ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ।\n\nਭੁਗਤਾਨ ਅਲਰਟ: ਸਿਰਫ਼ ਤਾਂ ਹੀ ਜੇ ਤੁਸੀਂ ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ ਅਤੇ ਸੂਚਨਾਵਾਂ ਤੱਕ ਪਹੁੰਚ ਦਿਓ, MoneyTrack ਭੁਗਤਾਨ ਅਤੇ ਬੈਂਕ ਐਪਾਂ ਅਤੇ ਤੁਹਾਡੀ SMS ਐਪ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਪੜ੍ਹਦਾ ਹੈ, ਰਕਮ, ਤੁਸੀਂ ਕਿਸ ਨੂੰ ਅਤੇ ਕਿਵੇਂ ਭੁਗਤਾਨ ਕੀਤਾ ਇਸ ਫ਼ੋਨ ਤੇ ਡਰਾਫ਼ਟ ਵਜੋਂ ਰੱਖਦਾ ਹੈ ਅਤੇ ਬਾਕੀ ਸਭ ਅਣਡਿੱਠਾ ਕਰਦਾ ਹੈ।\n\nਮਹੀਨਾਵਾਰ ਸਟੇਟਮੈਂਟਾਂ: PDF ਹਰ ਮਹੀਨੇ ਦੀ ਸ਼ੁਰੂਆਤ ਵਿੱਚ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਬਣਦੀਆਂ ਹਨ ਅਤੇ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਸਾਂਝੀਆਂ ਨਾ ਕਰੋ ਜਾਂ ਸਾਰਾ ਡਾਟਾ ਮਿਟਾਓ ਨਾ ਵਰਤੋ, ਐਪ ਦੀ ਨਿੱਜੀ ਸਟੋਰੇਜ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ।</string>
+    <string name="ai_badge_desc">AI ਸੁਵਿਧਾ</string>
+    <string name="voice_ai_filled">ਤੁਹਾਡੀ ਗੱਲ ਤੋਂ AI ਨੇ ਭਰਿਆ</string>
 </resources>

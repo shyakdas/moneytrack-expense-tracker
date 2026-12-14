@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">Her gün paranız net</string>
     <string name="onboarding_desc_control">Paranızın nereye gittiğini saniyeler içinde görün, tablolara gerek kalmadan kontrolü elinizde tutun.</string>
-    <string name="onboarding_title_track">Daha az kayıt, daha çok anlayış</string>
-    <string name="onboarding_desc_track">Harcamalar otomatik olarak akıllı kategorilere ayrılır; alışkanlıkları sorun olmadan önce fark edin.</string>
+    <string name="onboarding_title_track">Yazmayı yapay zekâya bırakın</string>
+    <string name="onboarding_desc_track">Bir harcamayı söyleyin, fiş tarayın ya da ödeme bildirimlerini taslağa çevirin. MoneyTrack AI ayrıntıları doldurur ve kategoriyi seçer.</string>
     <string name="onboarding_title_plan">Geleceği güvenle planlayın</string>
     <string name="onboarding_desc_plan">Basit aylık bütçeler belirleyin, zamanında uyarılar alın ve birikim hedeflerinize daha hızlı ulaşın.</string>
     <string name="onboarding_prev">Önceki sayfa</string>
@@ -359,7 +359,6 @@
     <string name="statement_page">Ekstrenin %1$d. sayfası</string>
     <string name="profile_action_statements">Aylık ekstreler</string>
     <string name="profile_action_statements_desc">Her ay için tasarruf ipuçlarıyla bir PDF</string>
-    <string name="settings_section_smart">Akıllı özellikler</string>
     <string name="settings_budget_warnings">Bütçe uyarıları</string>
     <string name="settings_budget_warnings_desc">Bütçeyi aşmadan önce bir uyarı</string>
     <string name="settings_monthly_summary">Aylık özet</string>
@@ -392,7 +391,7 @@
     <string name="home_draft_dismiss">Kapat</string>
     <string name="home_insight_dismiss">Gizle</string>
     <string name="expense_scan_receipt">Fiş tara</string>
-    <string name="expense_scan_receipt_desc">Tutarı, mağazayı ve tarihi senin için doldurur</string>
+    <string name="expense_scan_receipt_desc">Yapay zekâ tutarı, mağazayı ve tarihi sizin için okur</string>
     <string name="receipt_scan_no_total">Bu fişte toplamı bulamadım. Lütfen tutarı yaz.</string>
     <string name="receipt_scan_failed">Bu fiş okunamadı. Lütfen tekrar dene.</string>
     <string name="receipt_scan_unavailable">Fiş tarama bu telefonda henüz kullanılamıyor.</string>
@@ -400,4 +399,6 @@
     <string name="privacy_crash_body">Uygulama kilitlenirse MoneyTrack, sorunun düzeltilebilmesi için Google Firebase Crashlytics üzerinden bir rapor gönderir. Raporda hata, uygulama sürümü ve temel cihaz bilgileri bulunur ve rastgele bir kurulum kimliğine bağlıdır. Tutarlarını, notlarını, fişlerini ya da adlarını asla içermez.\n\nKullanım istatistiklerini ve kilitlenme raporlarını istediğin zaman Ayarlar > Gizlilik bölümünden kapatabilirsin.</string>
     <string name="privacy_smart_title">Fişler, ödeme bildirimleri ve ekstreler</string>
     <string name="privacy_smart_body">Fiş tarama: Fotoğrafı Google\'ın belge tarayıcısı çeker ve üzerindeki yazı telefonunda okunur. Fotoğraf, harcamayla birlikte uygulamanın özel depolama alanına kaydedilir.\n\nÖdeme bildirimleri: Yalnızca bunu açar ve bildirim erişimine izin verirsen MoneyTrack ödeme, banka ve SMS uygulamalarının bildirimlerini okur, tutarı, kime ve nasıl ödediğini bu telefonda taslak olarak tutar ve diğer her şeyi yok sayar.\n\nAylık ekstreler: PDF\'ler her ayın başında telefonunda oluşturulur ve sen paylaşana ya da Tüm verileri sil\'i kullanana kadar uygulamanın özel depolama alanında kalır.</string>
+    <string name="ai_badge_desc">Yapay zekâ özelliği</string>
+    <string name="voice_ai_filled">Söylediklerinizden yapay zekâ doldurdu</string>
 </resources>

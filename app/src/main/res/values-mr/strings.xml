@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">दररोज पैशांचा स्पष्ट हिशोब</string>
     <string name="onboarding_desc_control">पैसे कुठे जातात ते काही सेकंदांत पाहा आणि स्प्रेडशीटशिवाय सगळं तुमच्या नियंत्रणात ठेवा.</string>
-    <string name="onboarding_title_track">कमी नोंद, जास्त समज</string>
-    <string name="onboarding_desc_track">खर्च आपोआप स्मार्ट कॅटेगरीत लावले जातात, त्यामुळे अडचण होण्याआधीच पॅटर्न लक्षात येतात.</string>
+    <string name="onboarding_title_track">टायपिंग AI ला करू द्या</string>
+    <string name="onboarding_desc_track">खर्च बोला, पावती स्कॅन करा किंवा पेमेंट अलर्टचे ड्राफ्ट बनवा. MoneyTrack AI बाकी माहिती भरून कॅटेगरी निवडते.</string>
     <string name="onboarding_title_plan">आत्मविश्वासाने पुढचं नियोजन</string>
     <string name="onboarding_desc_plan">सोपं मासिक बजेट ठरवा, वेळेवर सूचना मिळवा आणि बचतीची उद्दिष्टं लवकर गाठा.</string>
     <string name="onboarding_prev">मागील पान</string>
@@ -359,7 +359,6 @@
     <string name="statement_page">स्टेटमेंटचे पान %1$d</string>
     <string name="profile_action_statements">मासिक स्टेटमेंट्स</string>
     <string name="profile_action_statements_desc">दर महिन्याची PDF, बचतीच्या टिप्ससह</string>
-    <string name="settings_section_smart">स्मार्ट सुविधा</string>
     <string name="settings_budget_warnings">बजेट इशारे</string>
     <string name="settings_budget_warnings_desc">बजेट ओलांडण्यापूर्वी एक सूचना</string>
     <string name="settings_monthly_summary">मासिक सारांश</string>
@@ -392,7 +391,7 @@
     <string name="home_draft_dismiss">काढा</string>
     <string name="home_insight_dismiss">लपवा</string>
     <string name="expense_scan_receipt">पावती स्कॅन करा</string>
-    <string name="expense_scan_receipt_desc">रक्कम, दुकान आणि तारीख आपोआप भरते</string>
+    <string name="expense_scan_receipt_desc">AI रक्कम, दुकान आणि तारीख आपोआप वाचते</string>
     <string name="receipt_scan_no_total">या पावतीवर एकूण रक्कम सापडली नाही. कृपया रक्कम लिहा.</string>
     <string name="receipt_scan_failed">ही पावती वाचता आली नाही. पुन्हा प्रयत्न करा.</string>
     <string name="receipt_scan_unavailable">पावती स्कॅन करणे या फोनवर अजून उपलब्ध नाही.</string>
@@ -400,4 +399,6 @@
     <string name="privacy_crash_body">ॲप क्रॅश झाल्यास, समस्या दुरुस्त करता यावी म्हणून MoneyTrack, Google Firebase Crashlytics मार्फत क्रॅश रिपोर्ट पाठवते. त्यात त्रुटी, ॲपची आवृत्ती आणि डिव्हाइसची मूलभूत माहिती असते, जी एका यादृच्छिक इन्स्टॉलेशन ID शी जोडलेली असते. त्यात तुमच्या रकमा, नोट्स, पावत्या किंवा नावे कधीच नसतात.\n\nतुम्ही वापराची आकडेवारी आणि क्रॅश रिपोर्ट्स कधीही सेटिंग्जमध्ये गोपनीयता अंतर्गत बंद करू शकता.</string>
     <string name="privacy_smart_title">पावत्या, पेमेंट अलर्ट्स आणि स्टेटमेंट्स</string>
     <string name="privacy_smart_body">पावती स्कॅन: Google चा डॉक्युमेंट स्कॅनर फोटो घेतो आणि त्यावरचा मजकूर तुमच्या फोनवरच वाचला जातो. फोटो खर्चासोबत ॲपच्या खासगी स्टोरेजमध्ये सेव्ह होतो.\n\nपेमेंट अलर्ट्स: तुम्ही हे चालू केले आणि सूचनांचा ॲक्सेस दिला तरच MoneyTrack पेमेंट आणि बँक ॲप्स व तुमच्या SMS ॲपच्या सूचना वाचते, रक्कम, तुम्ही कोणाला आणि कसे पेमेंट केले हे या फोनवर ड्राफ्ट म्हणून ठेवते आणि बाकी सर्व दुर्लक्षित करते.\n\nमासिक स्टेटमेंट्स: PDF दर महिन्याच्या सुरुवातीला तुमच्या फोनवर तयार होतात आणि तुम्ही ते शेअर करेपर्यंत किंवा सर्व डेटा साफ करा वापरेपर्यंत ॲपच्या खासगी स्टोरेजमध्ये राहतात.</string>
+    <string name="ai_badge_desc">AI सुविधा</string>
+    <string name="voice_ai_filled">तुम्ही जे बोललात त्यावरून AI ने भरले</string>
 </resources>

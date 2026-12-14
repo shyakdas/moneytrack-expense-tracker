@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">每天都清楚钱花在哪</string>
     <string name="onboarding_desc_control">几秒钟看清钱的去向，无需表格也能掌控自如。</string>
-    <string name="onboarding_title_track">记得更少，懂得更多</string>
-    <string name="onboarding_desc_track">自动把支出归入智能分类，在问题出现前发现消费规律。</string>
+    <string name="onboarding_title_track">输入交给 AI</string>
+    <string name="onboarding_desc_track">说出一笔支出、扫描收据，或把付款通知变成草稿。MoneyTrack AI 会填好细节并选择分类。</string>
     <string name="onboarding_title_plan">从容规划未来</string>
     <string name="onboarding_desc_plan">设置简单的月度预算，及时收到提醒，更快达成储蓄目标。</string>
     <string name="onboarding_prev">上一页</string>
@@ -351,7 +351,6 @@
     <string name="statement_page">账单第 %1$d 页</string>
     <string name="profile_action_statements">每月账单</string>
     <string name="profile_action_statements_desc">每月一份 PDF，附省钱建议</string>
-    <string name="settings_section_smart">智能功能</string>
     <string name="settings_budget_warnings">预算提醒</string>
     <string name="settings_budget_warnings_desc">在超出预算前提醒你</string>
     <string name="settings_monthly_summary">每月总结</string>
@@ -384,7 +383,7 @@
     <string name="home_draft_dismiss">忽略</string>
     <string name="home_insight_dismiss">隐藏</string>
     <string name="expense_scan_receipt">扫描小票</string>
-    <string name="expense_scan_receipt_desc">自动帮你填写金额、商家和日期</string>
+    <string name="expense_scan_receipt_desc">AI 帮你识别金额、商家和日期</string>
     <string name="receipt_scan_no_total">没有在这张小票上找到总金额，请手动输入金额。</string>
     <string name="receipt_scan_failed">无法读取这张小票，请重试。</string>
     <string name="receipt_scan_unavailable">这台手机暂不支持扫描小票。</string>
@@ -392,4 +391,6 @@
     <string name="privacy_crash_body">应用崩溃时，MoneyTrack 会通过 Google Firebase Crashlytics 发送崩溃报告，以便修复问题。报告包含错误信息、应用版本和基本设备信息，并关联到一个随机安装 ID。报告绝不包含你的金额、备注、小票或姓名。\n\n你可以随时在“设置 > 隐私”中关闭使用统计和崩溃报告。</string>
     <string name="privacy_smart_title">小票、付款通知和账单</string>
     <string name="privacy_smart_body">扫描小票：由 Google 文档扫描器拍照，照片上的文字在你的手机上识别。照片和支出一起保存在应用的私有存储中。\n\n付款通知：只有在你开启此功能并允许访问通知后，MoneyTrack 才会读取支付应用、银行应用和短信应用的通知，把金额、收款方和付款方式作为草稿保存在这台手机上，并忽略其他所有内容。\n\n每月账单：PDF 在每月初于你的手机上生成，并保存在应用的私有存储中，直到你分享它们或使用“清除所有数据”。</string>
+    <string name="ai_badge_desc">AI 功能</string>
+    <string name="voice_ai_filled">AI 根据你说的话填写</string>
 </resources>

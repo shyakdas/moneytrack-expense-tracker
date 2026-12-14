@@ -39,11 +39,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.moneytrack.R
 import com.moneytrack.common.ui.FloatingBadge
 import com.moneytrack.common.ui.rememberFloat
 import com.moneytrack.common.ui.rememberReveal
+import ui.components.calm.AiBadge
 import ui.theme.AppTheme
 
 private val CardShape = RoundedCornerShape(20.dp)
@@ -143,7 +146,7 @@ private fun BoxScope.ClarityIllustration(isActive: Boolean) {
     )
 }
 
-// Page 2: category rows slide in one by one over a small growing bar chart.
+// Page 2: category rows slide in one by one over a small growing bar chart, with an AI badge popping in.
 @Composable
 private fun BoxScope.TrackIllustration(isActive: Boolean) {
     val colors = AppTheme.colors
@@ -219,6 +222,20 @@ private fun BoxScope.TrackIllustration(isActive: Boolean) {
             }
         }
     }
+    val badgeReveal = rememberReveal(isActive, delayMs = 700L, durationMs = 500)
+    AiBadge(
+        label = stringResource(id = R.string.ai_badge),
+        contentDescription = stringResource(id = R.string.ai_badge_desc),
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .offset(x = (-32).dp, y = 20.dp)
+            .graphicsLayer {
+                alpha = badgeReveal
+                scaleX = 0.8f + badgeReveal * 0.2f
+                scaleY = 0.8f + badgeReveal * 0.2f
+                translationY = -drift
+            },
+    )
 }
 
 // Page 3: a budget ring fills around a wallet, with a reminder bell and a coin drifting nearby.

@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">എല്ലാ ദിവസവും പണത്തിൽ വ്യക്തത</string>
     <string name="onboarding_desc_control">നിങ്ങളുടെ പണം എവിടെ പോകുന്നു എന്ന് നിമിഷങ്ങൾക്കുള്ളിൽ കാണൂ, സ്പ്രെഡ്‌ഷീറ്റില്ലാതെ നിയന്ത്രണത്തിൽ നിൽക്കൂ.</string>
-    <string name="onboarding_title_track">കുറച്ച് ട്രാക്ക് ചെയ്യൂ, കൂടുതൽ മനസ്സിലാക്കൂ</string>
-    <string name="onboarding_desc_track">ചെലവുകൾ സ്മാർട്ട് വിഭാഗങ്ങളിലേക്ക് സ്വയം ക്രമീകരിക്കൂ, പ്രശ്നമാകും മുമ്പേ രീതികൾ തിരിച്ചറിയൂ.</string>
+    <string name="onboarding_title_track">ടൈപ്പിംഗ് AI ചെയ്യട്ടെ</string>
+    <string name="onboarding_desc_track">ചെലവ് പറയൂ, രസീത് സ്കാൻ ചെയ്യൂ, അല്ലെങ്കിൽ പേമെന്റ് അലേർട്ടുകൾ ഡ്രാഫ്റ്റാക്കൂ. MoneyTrack AI ബാക്കി വിവരങ്ങൾ പൂരിപ്പിച്ച് വിഭാഗം തിരഞ്ഞെടുക്കും.</string>
     <string name="onboarding_title_plan">ആത്മവിശ്വാസത്തോടെ മുന്നോട്ട് ആസൂത്രണം ചെയ്യൂ</string>
     <string name="onboarding_desc_plan">ലളിതമായ പ്രതിമാസ ബജറ്റ് സജ്ജീകരിക്കൂ, സമയത്ത് അലേർട്ടുകൾ നേടൂ, സമ്പാദ്യ ലക്ഷ്യങ്ങൾ വേഗത്തിൽ എത്തൂ.</string>
     <string name="onboarding_prev">മുമ്പത്തെ പേജ്</string>
@@ -364,7 +364,6 @@
     <string name="statement_page">സ്റ്റേറ്റ്‌മെന്റിന്റെ പേജ് %1$d</string>
     <string name="profile_action_statements">പ്രതിമാസ സ്റ്റേറ്റ്‌മെന്റുകൾ</string>
     <string name="profile_action_statements_desc">ഓരോ മാസത്തിനും ഒരു PDF, ലാഭിക്കാനുള്ള നുറുങ്ങുകളോടെ</string>
-    <string name="settings_section_smart">സ്മാർട്ട് ഫീച്ചറുകൾ</string>
     <string name="settings_budget_warnings">ബജറ്റ് മുന്നറിയിപ്പുകൾ</string>
     <string name="settings_budget_warnings_desc">ബജറ്റ് കടക്കുന്നതിന് മുമ്പ് ഒരു മുന്നറിയിപ്പ്</string>
     <string name="settings_monthly_summary">പ്രതിമാസ സംഗ്രഹം</string>
@@ -397,7 +396,7 @@
     <string name="home_draft_dismiss">നീക്കുക</string>
     <string name="home_insight_dismiss">മറയ്ക്കുക</string>
     <string name="expense_scan_receipt">രസീത് സ്കാൻ ചെയ്യുക</string>
-    <string name="expense_scan_receipt_desc">തുക, കട, തീയതി എന്നിവ സ്വയം പൂരിപ്പിക്കും</string>
+    <string name="expense_scan_receipt_desc">തുക, കട, തീയതി എന്നിവ AI തനിയെ വായിക്കും</string>
     <string name="receipt_scan_no_total">ഈ രസീതിൽ ആകെ തുക കണ്ടെത്താനായില്ല. ദയവായി തുക ടൈപ്പ് ചെയ്യുക.</string>
     <string name="receipt_scan_failed">ഈ രസീത് വായിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="receipt_scan_unavailable">ഈ ഫോണിൽ രസീത് സ്കാൻ ഇതുവരെ ലഭ്യമല്ല.</string>
@@ -405,4 +404,6 @@
     <string name="privacy_crash_body">ആപ്പ് ക്രാഷ് ആയാൽ, പ്രശ്നം പരിഹരിക്കാൻ MoneyTrack, Google Firebase Crashlytics വഴി ഒരു ക്രാഷ് റിപ്പോർട്ട് അയയ്ക്കും. അതിൽ പിശക്, ആപ്പ് പതിപ്പ്, ഉപകരണത്തിന്റെ അടിസ്ഥാന വിവരങ്ങൾ എന്നിവ ഉണ്ടാകും, ഇവ ഒരു ക്രമരഹിത ഇൻസ്റ്റാളേഷൻ ID-യുമായി ബന്ധിപ്പിക്കും. നിങ്ങളുടെ തുകകൾ, കുറിപ്പുകൾ, രസീതുകൾ, പേരുകൾ എന്നിവ ഒരിക്കലും ഉണ്ടാകില്ല.\n\nഉപയോഗ സ്ഥിതിവിവരക്കണക്കുകളും ക്രാഷ് റിപ്പോർട്ടുകളും എപ്പോൾ വേണമെങ്കിലും ക്രമീകരണങ്ങളിൽ സ്വകാര്യത എന്നതിന് കീഴിൽ ഓഫാക്കാം.</string>
     <string name="privacy_smart_title">രസീതുകൾ, പേയ്‌മെന്റ് അലേർട്ടുകൾ, സ്റ്റേറ്റ്‌മെന്റുകൾ</string>
     <string name="privacy_smart_body">രസീത് സ്കാൻ: Google-ന്റെ ഡോക്യുമെന്റ് സ്കാനർ ഫോട്ടോ എടുക്കും, അതിലെ എഴുത്ത് നിങ്ങളുടെ ഫോണിൽ തന്നെ വായിക്കും. ഫോട്ടോ ചെലവിനൊപ്പം ആപ്പിന്റെ സ്വകാര്യ സ്റ്റോറേജിൽ സേവ് ചെയ്യും.\n\nപേയ്‌മെന്റ് അലേർട്ടുകൾ: നിങ്ങൾ ഇത് ഓണാക്കി അറിയിപ്പ് ആക്‌സസ് നൽകിയാൽ മാത്രം, MoneyTrack പേയ്‌മെന്റ്, ബാങ്ക് ആപ്പുകളുടെയും നിങ്ങളുടെ SMS ആപ്പിന്റെയും അറിയിപ്പുകൾ വായിച്ച്, തുക, ആർക്ക്, എങ്ങനെ പണമടച്ചു എന്നിവ ഈ ഫോണിൽ ഡ്രാഫ്റ്റായി സൂക്ഷിക്കും, മറ്റെല്ലാം അവഗണിക്കും.\n\nപ്രതിമാസ സ്റ്റേറ്റ്‌മെന്റുകൾ: ഓരോ മാസത്തിന്റെ തുടക്കത്തിലും PDF-കൾ നിങ്ങളുടെ ഫോണിൽ തയ്യാറാകും, നിങ്ങൾ പങ്കിടുന്നതുവരെയോ എല്ലാ ഡാറ്റയും മായ്ക്കുക ഉപയോഗിക്കുന്നതുവരെയോ ആപ്പിന്റെ സ്വകാര്യ സ്റ്റോറേജിൽ തുടരും.</string>
+    <string name="ai_badge_desc">AI ഫീച്ചർ</string>
+    <string name="voice_ai_filled">നിങ്ങൾ പറഞ്ഞതിൽ നിന്ന് AI പൂരിപ്പിച്ചു</string>
 </resources>
