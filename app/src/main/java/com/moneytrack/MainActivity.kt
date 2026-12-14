@@ -8,11 +8,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,8 +22,12 @@ import androidx.fragment.app.FragmentActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import com.moneytrack.announcement.domain.Announcement
+import com.moneytrack.announcement.presentation.AnnouncementBanner
+import com.moneytrack.announcement.presentation.AnnouncementViewModel
 import com.moneytrack.applock.AppLockViewModel
 import com.moneytrack.appupdate.data.PlayInAppUpdateController
+import com.moneytrack.appupdate.domain.SoftUpdateState
 import com.moneytrack.appupdate.presentation.AppUpdateViewModel
 import com.moneytrack.appupdate.presentation.ForceUpdateScreen
 import com.moneytrack.appupdate.presentation.SoftUpdateBanner
@@ -39,6 +45,7 @@ class MainActivity : FragmentActivity() {
     private val appLockViewModel: AppLockViewModel by viewModels()
     private val appThemeViewModel: AppThemeViewModel by viewModels()
     private val appUpdateViewModel: AppUpdateViewModel by viewModels()
+    private val announcementViewModel: AnnouncementViewModel by viewModels()
 
     @Inject
     lateinit var playInAppUpdates: PlayInAppUpdateController
@@ -69,6 +76,7 @@ class MainActivity : FragmentActivity() {
             val appThemeMode = appThemeViewModel.appThemeMode.collectAsStateWithLifecycle().value
             val requiredUpdate = appUpdateViewModel.requiredUpdate.collectAsStateWithLifecycle().value
             val softUpdate = appUpdateViewModel.softUpdate.collectAsStateWithLifecycle().value
+            val announcement = announcementViewModel.announcement.collectAsStateWithLifecycle().value
             val isSystemDarkTheme = isSystemInDarkTheme()
             val darkTheme = when (appThemeMode) {
                 AppThemeMode.DARK -> true
@@ -89,16 +97,32 @@ class MainActivity : FragmentActivity() {
                                 onPinAuthenticated = appLockViewModel::onPinAuthenticated,
                             )
                         }
-                        SoftUpdateBanner(
-                            state = softUpdate,
-                            onUpdate = appUpdateViewModel::onUpdate,
-                            onRestart = appUpdateViewModel::onRestart,
-                            onLater = appUpdateViewModel::onLater,
+                        BottomBanners(
+                            announcement = announcement,
+                            softUpdate = softUpdate,
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
                 }
             }
+        }
+    }
+
+    /** The announcement card, stacked above the "new version" card when both show. */
+    @Composable
+    private fun BottomBanners(announcement: Announcement?, softUpdate: SoftUpdateState, modifier: Modifier) {
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            AnnouncementBanner(
+                announcement = announcement,
+                onDismiss = announcementViewModel::onDismiss,
+                aboveTabBar = softUpdate == SoftUpdateState.None,
+            )
+            SoftUpdateBanner(
+                state = softUpdate,
+                onUpdate = appUpdateViewModel::onUpdate,
+                onRestart = appUpdateViewModel::onRestart,
+                onLater = appUpdateViewModel::onLater,
+            )
         }
     }
 
