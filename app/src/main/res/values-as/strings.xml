@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">প্ৰতিদিনে টকাৰ স্পষ্ট হিচাপ</string>
     <string name="onboarding_desc_control">আপোনাৰ টকা ক\'ত যায় চেকেণ্ডতে চাওক আৰু স্প্ৰেডশ্বীট অবিহনে নিয়ন্ত্ৰণত থাকক।</string>
-    <string name="onboarding_title_track">কম ট্ৰেক কৰক, বেছি বুজক</string>
-    <string name="onboarding_desc_track">খৰচবোৰ স্মাৰ্ট শ্ৰেণীত স্বয়ংক্ৰিয়ভাৱে সজাওক আৰু সমস্যা হোৱাৰ আগতেই ধৰণবোৰ চিনি পাওক।</string>
+    <string name="onboarding_title_track">টাইপিং AI-ক কৰিবলৈ দিয়ক</string>
+    <string name="onboarding_desc_track">খৰচ কওক, ৰচিদ স্কেন কৰক বা পেমেণ্ট এলাৰ্টক ড্ৰাফ্ট বনাওক। MoneyTrack AI-এ বাকী তথ্য পূৰণ কৰি শ্ৰেণী বাছি দিয়ে।</string>
     <string name="onboarding_title_plan">আত্মবিশ্বাসেৰে আগলৈ পৰিকল্পনা কৰক</string>
     <string name="onboarding_desc_plan">সহজ মাহেকীয়া বাজেট ছেট কৰক, সময়মতে সতৰ্কবাণী পাওক আৰু সঞ্চয়ৰ লক্ষ্য সোনকালে পূৰণ কৰক।</string>
     <string name="onboarding_prev">আগৰ পৃষ্ঠা</string>
@@ -364,7 +364,6 @@
     <string name="statement_page">ষ্টেটমেণ্টৰ %1$d নম্বৰ পৃষ্ঠা</string>
     <string name="profile_action_statements">মাহেকীয়া ষ্টেটমেণ্ট</string>
     <string name="profile_action_statements_desc">প্ৰতি মাহৰ এটা PDF, সঞ্চয়ৰ পৰামৰ্শৰ সৈতে</string>
-    <string name="settings_section_smart">স্মাৰ্ট সুবিধা</string>
     <string name="settings_budget_warnings">বাজেট সতৰ্কবাণী</string>
     <string name="settings_budget_warnings_desc">বাজেট পাৰ হোৱাৰ আগতে এটা সতৰ্কবাণী</string>
     <string name="settings_monthly_summary">মাহেকীয়া সাৰাংশ</string>
@@ -397,7 +396,7 @@
     <string name="home_draft_dismiss">আঁতৰাওক</string>
     <string name="home_insight_dismiss">লুকুৱাওক</string>
     <string name="expense_scan_receipt">ৰচিদ স্কেন কৰক</string>
-    <string name="expense_scan_receipt_desc">ধনৰ পৰিমাণ, দোকান আৰু তাৰিখ নিজে পূৰণ কৰে</string>
+    <string name="expense_scan_receipt_desc">AI-এ নিজেই ধন, দোকান আৰু তাৰিখ পঢ়ি লয়</string>
     <string name="receipt_scan_no_total">এই ৰচিদত মুঠ পৰিমাণ বিচাৰি নাপালোঁ। অনুগ্ৰহ কৰি পৰিমাণটো লিখক।</string>
     <string name="receipt_scan_failed">এই ৰচিদ পঢ়িব পৰা নগ\'ল। আকৌ চেষ্টা কৰক।</string>
     <string name="receipt_scan_unavailable">এই ফোনত ৰচিদ স্কেন এতিয়াও উপলব্ধ নহয়।</string>
@@ -405,4 +404,6 @@
     <string name="privacy_crash_body">এপ্ ক্ৰেশ্ব হ\'লে সমস্যাটো ঠিক কৰিবলৈ MoneyTrack-এ Google Firebase Crashlytics-ৰ জৰিয়তে এটা ক্ৰেশ্ব ৰিপ\'ৰ্ট পঠিয়ায়। ইয়াত ত্ৰুটি, এপৰ সংস্কৰণ আৰু ডিভাইচৰ মৌলিক তথ্য থাকে, যি এটা যাদৃচ্ছিক ইনষ্টলেশ্বন ID-ৰ সৈতে সংযুক্ত। ইয়াত আপোনাৰ ধনৰ পৰিমাণ, টোকা, ৰচিদ বা নাম কেতিয়াও নাথাকে।\n\nআপুনি যিকোনো সময়তে ছেটিংছত গোপনীয়তাৰ অধীনত ব্যৱহাৰৰ পৰিসংখ্যা আৰু ক্ৰেশ্ব ৰিপ\'ৰ্ট বন্ধ কৰিব পাৰে।</string>
     <string name="privacy_smart_title">ৰচিদ, পেমেণ্ট এলাৰ্ট আৰু ষ্টেটমেণ্ট</string>
     <string name="privacy_smart_body">ৰচিদ স্কেন: Google-ৰ ডকুমেণ্ট স্কেনাৰে ফটো তোলে, আৰু তাত লিখা আখৰ আপোনাৰ ফোনতে পঢ়া হয়। ফটোখন খৰচৰ সৈতে এপৰ ব্যক্তিগত ষ্ট\'ৰেজত ছেভ হয়।\n\nপেমেণ্ট এলাৰ্ট: আপুনি এইটো অন কৰিলে আৰু জাননীৰ এক্সেছ দিলেহে MoneyTrack-এ পেমেণ্ট আৰু বেংক এপ্ আৰু আপোনাৰ SMS এপৰ জাননী পঢ়ে, ধনৰ পৰিমাণ, কাক আৰু কেনেকৈ পেমেণ্ট কৰিলে সেয়া এই ফোনত খচৰা হিচাপে ৰাখে আৰু বাকী সকলো উপেক্ষা কৰে।\n\nমাহেকীয়া ষ্টেটমেণ্ট: প্ৰতি মাহৰ আৰম্ভণিতে আপোনাৰ ফোনত PDF তৈয়াৰ হয় আৰু আপুনি শ্বেয়াৰ নকৰালৈকে বা সকলো ডেটা মচক ব্যৱহাৰ নকৰালৈকে এপৰ ব্যক্তিগত ষ্ট\'ৰেজত থাকে।</string>
+    <string name="ai_badge_desc">AI সুবিধা</string>
+    <string name="voice_ai_filled">আপোনাৰ কথাৰ পৰা AI-এ পূৰণ কৰিছে</string>
 </resources>

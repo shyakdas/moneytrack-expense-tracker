@@ -140,7 +140,7 @@ fun SettingsScreen(
                     onClick = actions.onThemeClick,
                 )
             }
-            SectionLabel(text = stringResource(R.string.settings_section_smart), modifier = Modifier.enterUp(2))
+            SectionLabel(text = stringResource(R.string.ai_brand_name), modifier = Modifier.enterUp(2))
             CalmCard(modifier = Modifier.enterUp(2)) {
                 SwitchRow(
                     title = stringResource(id = R.string.settings_budget_warnings),

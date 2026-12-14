@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">وضوح مالي كل يوم</string>
     <string name="onboarding_desc_control">اعرف أين تذهب أموالك في ثوانٍ وابقَ مسيطرًا دون جداول بيانات.</string>
-    <string name="onboarding_title_track">تسجيل أقل، فهم أكثر</string>
-    <string name="onboarding_desc_track">نظّم مصروفاتك تلقائيًا في فئات ذكية واكتشف الأنماط قبل أن تصبح مشكلة.</string>
+    <string name="onboarding_title_track">دع الذكاء الاصطناعي يكتب عنك</string>
+    <string name="onboarding_desc_track">قل المصروف، أو امسح إيصالًا ضوئيًا، أو حوّل تنبيهات الدفع إلى مسودات. يملأ MoneyTrack AI التفاصيل ويختار الفئة.</string>
     <string name="onboarding_title_plan">خطّط بثقة</string>
     <string name="onboarding_desc_plan">ضع ميزانيات شهرية بسيطة، وتلقَّ تنبيهات في وقتها، وحقّق أهداف الادخار أسرع.</string>
     <string name="onboarding_prev">الصفحة السابقة</string>
@@ -391,7 +391,6 @@
     <string name="statement_page">الصفحة %1$d من كشف الحساب</string>
     <string name="profile_action_statements">كشوف الحساب الشهرية</string>
     <string name="profile_action_statements_desc">ملف PDF لكل شهر مع نصائح للتوفير</string>
-    <string name="settings_section_smart">ميزات ذكية</string>
     <string name="settings_budget_warnings">تنبيهات الميزانية</string>
     <string name="settings_budget_warnings_desc">تنبيه قبل أن تتجاوز ميزانيتك</string>
     <string name="settings_monthly_summary">الملخص الشهري</string>
@@ -424,7 +423,7 @@
     <string name="home_draft_dismiss">تجاهل</string>
     <string name="home_insight_dismiss">إخفاء</string>
     <string name="expense_scan_receipt">مسح إيصال ضوئيًا</string>
-    <string name="expense_scan_receipt_desc">يملأ المبلغ والمتجر والتاريخ نيابةً عنك</string>
+    <string name="expense_scan_receipt_desc">يقرأ الذكاء الاصطناعي المبلغ والمتجر والتاريخ نيابةً عنك</string>
     <string name="receipt_scan_no_total">لم أجد الإجمالي في هذا الإيصال. اكتب المبلغ من فضلك.</string>
     <string name="receipt_scan_failed">تعذّرت قراءة هذا الإيصال. حاول مرة أخرى.</string>
     <string name="receipt_scan_unavailable">مسح الإيصالات غير متاح على هذا الهاتف بعد.</string>
@@ -432,4 +431,6 @@
     <string name="privacy_crash_body">إذا تعطل التطبيق، يرسل MoneyTrack تقرير عطل عبر Google Firebase Crashlytics حتى يمكن إصلاح المشكلة. يتضمن التقرير الخطأ وإصدار التطبيق وتفاصيل أساسية عن الجهاز، مرتبطة بمعرّف تثبيت عشوائي. ولا يتضمن أبدًا مبالغك أو ملاحظاتك أو إيصالاتك أو أسماءك.\n\nيمكنك إيقاف إحصاءات الاستخدام وتقارير الأعطال في أي وقت من الإعدادات، ضمن الخصوصية.</string>
     <string name="privacy_smart_title">الإيصالات وإشعارات الدفع وكشوف الحساب</string>
     <string name="privacy_smart_body">مسح الإيصالات: يلتقط ماسح المستندات من Google الصورة، ويُقرأ النص الموجود عليها على هاتفك. تُحفظ الصورة مع المصروف في مساحة التخزين الخاصة بالتطبيق.\n\nإشعارات الدفع: فقط إذا شغّلت هذه الميزة وسمحت بالوصول إلى الإشعارات، يقرأ MoneyTrack إشعارات تطبيقات الدفع والبنوك وتطبيق الرسائل القصيرة، ويحتفظ بالمبلغ ولمن دفعت وكيف كمسودة على هذا الهاتف، ويتجاهل كل ما عدا ذلك.\n\nكشوف الحساب الشهرية: تُنشأ ملفات PDF على هاتفك في بداية كل شهر وتبقى في مساحة التخزين الخاصة بالتطبيق حتى تشاركها أو تستخدم مسح كل البيانات.</string>
+    <string name="ai_badge_desc">ميزة ذكاء اصطناعي</string>
+    <string name="voice_ai_filled">ملأه الذكاء الاصطناعي مما قلته</string>
 </resources>

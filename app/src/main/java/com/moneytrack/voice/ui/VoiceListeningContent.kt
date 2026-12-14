@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +43,7 @@ import com.moneytrack.R
 import com.moneytrack.voice.parser.VoiceLanguage
 import com.moneytrack.voice.speech.VoiceFailure
 import com.moneytrack.voice.speech.VoiceListenState
+import ui.components.calm.AiBadge
 import ui.components.calm.CalmChip
 import ui.components.navigation.button.ButtonVariant
 import ui.components.navigation.button.LargeButton
@@ -76,13 +78,22 @@ fun VoiceListeningContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         MicBadge(isListening = state is VoiceListenState.Listening)
-        Text(
-            text = titleFor(state),
-            style = AppTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = AppTheme.colors.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = titleFor(state),
+                style = AppTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = AppTheme.colors.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            AiBadge(
+                label = stringResource(id = R.string.ai_badge),
+                contentDescription = stringResource(id = R.string.ai_badge_desc),
+            )
+        }
         val heardText = when (state) {
             is VoiceListenState.Listening -> state.partialText
             is VoiceListenState.Processing -> state.partialText

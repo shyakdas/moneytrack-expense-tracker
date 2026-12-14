@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">Vos finances claires, chaque jour</string>
     <string name="onboarding_desc_control">Voyez où va votre argent en quelques secondes et gardez le contrôle sans tableur.</string>
-    <string name="onboarding_title_track">Saisissez moins, comprenez mieux</string>
-    <string name="onboarding_desc_track">Classez vos dépenses dans des catégories intelligentes et repérez les tendances avant qu\'elles ne posent problème.</string>
+    <string name="onboarding_title_track">Laissez l\'IA écrire pour vous</string>
+    <string name="onboarding_desc_track">Dites une dépense, scannez un reçu ou transformez les alertes de paiement en brouillons. MoneyTrack AI remplit les détails et choisit la catégorie.</string>
     <string name="onboarding_title_plan">Anticipez en toute confiance</string>
     <string name="onboarding_desc_plan">Fixez des budgets mensuels simples, recevez des alertes au bon moment et atteignez plus vite vos objectifs d\'épargne.</string>
     <string name="onboarding_prev">Page précédente</string>
@@ -367,7 +367,6 @@
     <string name="statement_page">Page %1$d du relevé</string>
     <string name="profile_action_statements">Relevés mensuels</string>
     <string name="profile_action_statements_desc">Un PDF par mois, avec des conseils pour économiser</string>
-    <string name="settings_section_smart">Fonctions intelligentes</string>
     <string name="settings_budget_warnings">Alertes de budget</string>
     <string name="settings_budget_warnings_desc">Un avertissement avant de dépasser votre budget</string>
     <string name="settings_monthly_summary">Récapitulatif mensuel</string>
@@ -400,7 +399,7 @@
     <string name="home_draft_dismiss">Ignorer</string>
     <string name="home_insight_dismiss">Masquer</string>
     <string name="expense_scan_receipt">Scanner un ticket</string>
-    <string name="expense_scan_receipt_desc">Remplit le montant, le magasin et la date pour vous</string>
+    <string name="expense_scan_receipt_desc">L\'IA lit le montant, le magasin et la date pour vous</string>
     <string name="receipt_scan_no_total">Le total n\'a pas été trouvé sur ce ticket. Saisissez le montant.</string>
     <string name="receipt_scan_failed">Ce ticket n\'a pas pu être lu. Réessayez.</string>
     <string name="receipt_scan_unavailable">Le scan de tickets n\'est pas encore disponible sur ce téléphone.</string>
@@ -408,4 +407,6 @@
     <string name="privacy_crash_body">Si l\'app plante, MoneyTrack envoie un rapport via Google Firebase Crashlytics pour que le problème puisse être corrigé. Il contient l\'erreur, la version de l\'app et des informations de base sur l\'appareil, liées à un identifiant d\'installation aléatoire. Il ne contient jamais vos montants, notes, tickets ou noms.\n\nVous pouvez désactiver les statistiques d\'utilisation et les rapports de plantage à tout moment dans Paramètres, rubrique Confidentialité.</string>
     <string name="privacy_smart_title">Tickets, alertes de paiement et relevés</string>
     <string name="privacy_smart_body">Scan de tickets : le scanner de documents de Google prend la photo, et le texte est lu sur votre téléphone. La photo est enregistrée avec la dépense dans le stockage privé de l\'app.\n\nAlertes de paiement : uniquement si vous l\'activez et autorisez l\'accès aux notifications, MoneyTrack lit les notifications des apps de paiement, des banques et de votre app SMS, garde le montant, le bénéficiaire et le moyen de paiement comme brouillon sur ce téléphone, et ignore tout le reste.\n\nRelevés mensuels : les PDF sont créés sur votre téléphone au début de chaque mois et restent dans le stockage privé de l\'app jusqu\'à ce que vous les partagiez ou utilisiez Effacer toutes les données.</string>
+    <string name="ai_badge_desc">Fonction d\'IA</string>
+    <string name="voice_ai_filled">Rempli par l\'IA d\'après ce que vous avez dit</string>
 </resources>

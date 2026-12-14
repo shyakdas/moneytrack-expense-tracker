@@ -51,6 +51,7 @@ import com.moneytrack.expense.presentation.SmallInfoChip
 import com.moneytrack.expense.presentation.showExpenseDatePicker
 import java.text.DateFormat
 import kotlinx.coroutines.delay
+import ui.components.calm.AiCaption
 import ui.components.navigation.button.ButtonVariant
 import ui.components.navigation.button.LargeButton
 import ui.components.surface.MoneyTrackBottomSheet
@@ -140,6 +141,9 @@ internal fun VoiceConfirmContent(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            AiCaption(text = stringResource(id = R.string.voice_ai_filled))
+        }
         AmountInputField(
             amountInput = uiState.amountInput,
             amountText = uiState.amountText,
