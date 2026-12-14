@@ -4,11 +4,11 @@ name: Regression
 
 # The full check before a release: lint, unit and snapshot tests, shared (voice) tests, and every
 # Compose UI test and Maestro flow on an Android 14 emulator. It runs:
-#  - on a pull request into main or release/* that has the "regression" label (Cut Release adds it),
+#  - on a pull request into main or release/* that has the "regression" label,
 #    and again on every push to it while the label is on;
 #  - from Actions > Regression > Run workflow, on any branch;
-#  - when Cut Release starts it on a new release branch.
-# The "Regression report" job is the one result Cut Release checks before it tags a release.
+#  - when Deploy starts it on a new release branch.
+# The "Regression report" job is the one result Deploy checks before it ships a release.
 on:
   pull_request:
     types: [opened, labeled, synchronize, reopened]
@@ -155,7 +155,7 @@ jobs:
             ~/.maestro/tests
 
   report:
-    # Cut Release looks for this job by name. Keep the name as it is.
+    # Deploy looks for this job by name. Keep the name as it is.
     name: Regression report
     needs: [gate, checks, shared, emulator]
     if: always() && needs.gate.outputs.run == 'true'
