@@ -7,6 +7,7 @@ import com.moneytrack.expense.scheduler.RecurringExpenseRescheduler
 import com.moneytrack.insights.InsightsStarter
 import com.moneytrack.reminder.notification.ExpenseReminderNotification
 import com.moneytrack.reminder.notification.ExpenseReminderScheduler
+import com.moneytrack.review.data.PlayReviewPrompter
 import com.moneytrack.voice.VoiceShortcuts
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -20,6 +21,9 @@ class MoneyTrackApp : Application() {
     @Inject
     lateinit var insightsStarter: InsightsStarter
 
+    @Inject
+    lateinit var playReviewPrompter: PlayReviewPrompter
+
     override fun onCreate() {
         super.onCreate()
         ExpenseReminderNotification.ensureChannel(this)
@@ -27,5 +31,7 @@ class MoneyTrackApp : Application() {
         recurringExpenseRescheduler.rescheduleAll(this)
         VoiceShortcuts.publish(this)
         insightsStarter.start()
+        // The review sheet needs the Activity on screen, so the prompter follows whichever one is resumed.
+        registerActivityLifecycleCallbacks(playReviewPrompter)
     }
 }

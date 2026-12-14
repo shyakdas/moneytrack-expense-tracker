@@ -244,6 +244,9 @@ dependencies {
     // Splash
     implementation(libs.androidx.core.splashscreen)
 
+    // Google Play in-app review
+    implementation(libs.play.review)
+
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)
