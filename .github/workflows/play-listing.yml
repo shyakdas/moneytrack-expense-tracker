@@ -1,0 +1,34 @@
+# Copyright (c) 2026 shyakdas
+
+name: Update Play listing
+run-name: Update Play listing (apply=${{ inputs.apply }}) by @${{ github.triggering_actor }}
+
+# Puts store-listing/ (short and full description, phone screenshots, feature graphic) on Google
+# Play for the default language. The app name is left as it is. Run it first with apply off to see
+# what is on Play now and what would change, then with apply on to save it and send it for review.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Save the listing on Play (off = only show what would change)
+        type: boolean
+        default: false
+
+concurrency:
+  group: play-listing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Update the Play listing
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: scripts/play_listing.sh io.github.shyakdas.moneytrack "${{ inputs.apply }}"
