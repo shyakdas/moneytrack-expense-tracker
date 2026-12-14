@@ -1,1 +1,2 @@
-Bug fixes and improvements.
+• Use 16 KB safe native libraries for DataStore and graphics path.
+• Give MoneyTrack's AI features one clear AI look (2.0).
