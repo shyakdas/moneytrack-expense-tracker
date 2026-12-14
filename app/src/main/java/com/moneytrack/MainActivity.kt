@@ -8,6 +8,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.activity.viewModels
@@ -21,6 +22,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import com.moneytrack.announcement.domain.Announcement
 import com.moneytrack.announcement.presentation.AnnouncementBanner
 import com.moneytrack.announcement.presentation.AnnouncementViewModel
 import com.moneytrack.applock.AppLockViewModel
@@ -95,25 +97,32 @@ class MainActivity : FragmentActivity() {
                                 onPinAuthenticated = appLockViewModel::onPinAuthenticated,
                             )
                         }
-                        Column(
+                        BottomBanners(
+                            announcement = announcement,
+                            softUpdate = softUpdate,
                             modifier = Modifier.align(Alignment.BottomCenter),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            AnnouncementBanner(
-                                announcement = announcement,
-                                onDismiss = announcementViewModel::onDismiss,
-                                aboveTabBar = softUpdate == SoftUpdateState.None,
-                            )
-                            SoftUpdateBanner(
-                                state = softUpdate,
-                                onUpdate = appUpdateViewModel::onUpdate,
-                                onRestart = appUpdateViewModel::onRestart,
-                                onLater = appUpdateViewModel::onLater,
-                            )
-                        }
+                        )
                     }
                 }
             }
+        }
+    }
+
+    /** The announcement card, stacked above the "new version" card when both show. */
+    @Composable
+    private fun BottomBanners(announcement: Announcement?, softUpdate: SoftUpdateState, modifier: Modifier) {
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            AnnouncementBanner(
+                announcement = announcement,
+                onDismiss = announcementViewModel::onDismiss,
+                aboveTabBar = softUpdate == SoftUpdateState.None,
+            )
+            SoftUpdateBanner(
+                state = softUpdate,
+                onUpdate = appUpdateViewModel::onUpdate,
+                onRestart = appUpdateViewModel::onRestart,
+                onLater = appUpdateViewModel::onLater,
+            )
         }
     }
 
