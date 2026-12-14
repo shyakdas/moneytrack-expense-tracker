@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">يلزم التحديث</string>
+    <string name="app_update_required_body">لم يعد هذا الإصدار من MoneyTrack مدعومًا. حدّثه من Google Play للمتابعة. تبقى مصروفاتك آمنة على هذا الهاتف.</string>
+    <string name="app_update_required_button">التحديث على Google Play</string>
+    <string name="app_update_available">يتوفر إصدار جديد من MoneyTrack.</string>
+    <string name="app_update_downloaded">تم تنزيل التحديث. أعد تشغيل MoneyTrack لإكماله.</string>
+    <string name="app_update_update">تحديث</string>
+    <string name="app_update_restart">إعادة التشغيل</string>
+    <string name="app_update_later">لاحقًا</string>
+</resources>

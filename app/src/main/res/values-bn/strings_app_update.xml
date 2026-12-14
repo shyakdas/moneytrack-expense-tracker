@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">আপডেট দরকার</string>
+    <string name="app_update_required_body">MoneyTrack-এর এই সংস্করণ আর সমর্থিত নয়। চালিয়ে যেতে Google Play থেকে আপডেট করুন। আপনার খরচের হিসাব এই ফোনেই নিরাপদ থাকে।</string>
+    <string name="app_update_required_button">Google Play-তে আপডেট করুন</string>
+    <string name="app_update_available">MoneyTrack-এর নতুন সংস্করণ এসেছে।</string>
+    <string name="app_update_downloaded">আপডেট ডাউনলোড হয়েছে। শেষ করতে MoneyTrack আবার চালু করুন।</string>
+    <string name="app_update_update">আপডেট করুন</string>
+    <string name="app_update_restart">আবার চালু করুন</string>
+    <string name="app_update_later">পরে</string>
+</resources>

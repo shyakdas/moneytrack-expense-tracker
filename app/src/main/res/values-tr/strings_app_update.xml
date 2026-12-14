@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">Güncelleme gerekli</string>
+    <string name="app_update_required_body">MoneyTrack\'in bu sürümü artık desteklenmiyor. Devam etmek için Google Play\'den güncelleyin. Harcamalarınız bu telefonda güvende kalır.</string>
+    <string name="app_update_required_button">Google Play\'de güncelle</string>
+    <string name="app_update_available">MoneyTrack\'in yeni bir sürümü var.</string>
+    <string name="app_update_downloaded">Güncelleme indirildi. Bitirmek için MoneyTrack\'i yeniden başlatın.</string>
+    <string name="app_update_update">Güncelle</string>
+    <string name="app_update_restart">Yeniden başlat</string>
+    <string name="app_update_later">Daha sonra</string>
+</resources>

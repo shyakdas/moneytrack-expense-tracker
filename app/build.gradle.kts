@@ -255,6 +255,9 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.text.recognition.devanagari)
 
+    // Google Play in-app updates: the "new version" banner
+    implementation(libs.play.app.update)
+
     // Hilt DI
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

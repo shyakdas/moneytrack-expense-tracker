@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">アップデートが必要です</string>
+    <string name="app_update_required_body">このバージョンの MoneyTrack はサポートが終了しました。引き続き使うには Google Play でアップデートしてください。支出データはこのスマートフォンに安全に保存されたままです。</string>
+    <string name="app_update_required_button">Google Play でアップデート</string>
+    <string name="app_update_available">MoneyTrack の新しいバージョンがあります。</string>
+    <string name="app_update_downloaded">アップデートをダウンロードしました。MoneyTrack を再起動すると完了します。</string>
+    <string name="app_update_update">アップデート</string>
+    <string name="app_update_restart">再起動</string>
+    <string name="app_update_later">後で</string>
+</resources>

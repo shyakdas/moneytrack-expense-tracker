@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">Actualización necesaria</string>
+    <string name="app_update_required_body">Esta versión de MoneyTrack ya no es compatible. Actualiza desde Google Play para seguir. Tus gastos siguen seguros en este teléfono.</string>
+    <string name="app_update_required_button">Actualizar en Google Play</string>
+    <string name="app_update_available">Hay una nueva versión de MoneyTrack disponible.</string>
+    <string name="app_update_downloaded">Actualización descargada. Reinicia MoneyTrack para terminar.</string>
+    <string name="app_update_update">Actualizar</string>
+    <string name="app_update_restart">Reiniciar</string>
+    <string name="app_update_later">Más tarde</string>
+</resources>

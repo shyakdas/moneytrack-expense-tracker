@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">புதுப்பிப்பு தேவை</string>
+    <string name="app_update_required_body">MoneyTrack இன் இந்தப் பதிப்பு இனி ஆதரிக்கப்படாது. தொடர Google Play இல் புதுப்பிக்கவும். உங்கள் செலவுகள் இந்த ஃபோனிலேயே பாதுகாப்பாக இருக்கும்.</string>
+    <string name="app_update_required_button">Google Play இல் புதுப்பி</string>
+    <string name="app_update_available">MoneyTrack இன் புதிய பதிப்பு கிடைக்கிறது.</string>
+    <string name="app_update_downloaded">புதுப்பிப்பு பதிவிறக்கப்பட்டது. முடிக்க MoneyTrack-ஐ மீண்டும் தொடங்கவும்.</string>
+    <string name="app_update_update">புதுப்பி</string>
+    <string name="app_update_restart">மீண்டும் தொடங்கு</string>
+    <string name="app_update_later">பின்னர்</string>
+</resources>

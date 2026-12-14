@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">Нужно обновление</string>
+    <string name="app_update_required_body">Эта версия MoneyTrack больше не поддерживается. Обновите приложение в Google Play, чтобы продолжить. Ваши расходы останутся в сохранности на этом телефоне.</string>
+    <string name="app_update_required_button">Обновить в Google Play</string>
+    <string name="app_update_available">Доступна новая версия MoneyTrack.</string>
+    <string name="app_update_downloaded">Обновление загружено. Перезапустите MoneyTrack, чтобы завершить.</string>
+    <string name="app_update_update">Обновить</string>
+    <string name="app_update_restart">Перезапустить</string>
+    <string name="app_update_later">Позже</string>
+</resources>
