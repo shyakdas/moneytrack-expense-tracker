@@ -1,1 +1,1 @@
-Bug fixes and improvements.
+• Add v2 smart features for statements, budgets, receipts and payment alerts.
