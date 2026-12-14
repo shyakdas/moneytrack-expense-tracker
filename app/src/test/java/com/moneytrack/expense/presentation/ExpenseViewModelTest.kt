@@ -23,6 +23,7 @@ import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.payment.PaymentAlert
 import com.moneytrack.payment.PaymentDraft
 import com.moneytrack.receipt.ReceiptScan
+import com.moneytrack.review.domain.ReviewMoments
 import com.moneytrack.settings.domain.repository.CurrencyPreferenceRepository
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.settings.domain.usecase.ObserveSelectedCurrencyCodeUseCase
@@ -497,6 +498,39 @@ class ExpenseViewModelTest {
         assertFalse(viewModel.uiState.value.isSubmitEnabled)
     }
 
+    @Test
+    fun submitExpense_newExpense_reportsAReviewMoment() = runTest {
+        var moments = 0
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            reviewMoments = ReviewMoments { moments++ },
+        )
+
+        viewModel.onAmountChanged("120")
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        assertEquals(1, moments)
+    }
+
+    @Test
+    fun submitExpense_editingAnExpense_doesNotReportAReviewMoment() = runTest {
+        var moments = 0
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            transactionRepository = FakeTransactionRepository(saved = listOf(savedExpense())),
+            reviewMoments = ReviewMoments { moments++ },
+        )
+        advanceUntilIdle()
+
+        viewModel.initializeEdit(expenseId = 11L)
+        advanceUntilIdle()
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        assertEquals(0, moments)
+    }
+
     private fun savedExpense() = TransactionRecord(
         id = 11L,
         title = "Food",
@@ -516,6 +550,7 @@ class ExpenseViewModelTest {
         categoryRepository: FakeCategoryRepository = FakeCategoryRepository(),
         transactionRepository: FakeTransactionRepository = FakeTransactionRepository(),
         paymentDraftRepository: FakePaymentDraftRepository = FakePaymentDraftRepository(),
+        reviewMoments: ReviewMoments = ReviewMoments {},
     ): ExpenseViewModel {
         val countryProvider = FakeCountryProvider()
         val currencyCatalog = CurrencyCatalog()
@@ -542,6 +577,7 @@ class ExpenseViewModelTest {
             ),
             transactionRepository = transactionRepository,
             paymentDraftRepository = paymentDraftRepository,
+            reviewMoments = reviewMoments,
         )
     }
 

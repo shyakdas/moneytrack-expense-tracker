@@ -17,6 +17,8 @@ import com.moneytrack.expense.domain.usecase.SubmitExpenseUseCase
 import com.moneytrack.insights.data.PaymentDraftRepository
 import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.receipt.ReceiptScan
+import com.moneytrack.review.domain.NoReviewMoments
+import com.moneytrack.review.domain.ReviewMoments
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.model.TransactionRecordType
@@ -45,6 +47,7 @@ class ExpenseViewModel @Inject constructor(
     private val currencyFormatter: CurrencyFormatter,
     private val transactionRepository: TransactionRepository,
     private val paymentDraftRepository: PaymentDraftRepository,
+    private val reviewMoments: ReviewMoments = NoReviewMoments,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -349,6 +352,7 @@ class ExpenseViewModel @Inject constructor(
             val result = submitExpenseUseCase(request)
             draftId?.let { paymentDraftRepository.remove(it) }
             _events.send(ExpenseEvent.Saved(result))
+            reviewMoments.onExpenseSaved()
         }
     }
 
