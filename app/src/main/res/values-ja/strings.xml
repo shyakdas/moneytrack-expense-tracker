@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">毎日、お金をすっきり把握</string>
     <string name="onboarding_desc_control">お金の行き先が数秒でわかり、表計算なしでしっかり管理できます。</string>
-    <string name="onboarding_title_track">記録は少なく、理解は深く</string>
-    <string name="onboarding_desc_track">支出を賢いカテゴリに自動で整理し、問題になる前に傾向に気づけます。</string>
+    <string name="onboarding_title_track">入力はAIにおまかせ</string>
+    <string name="onboarding_desc_track">支出を話す、レシートをスキャンする、支払い通知を下書きにする。MoneyTrack AIが詳細を入力し、カテゴリを選びます。</string>
     <string name="onboarding_title_plan">自信を持って先を計画</string>
     <string name="onboarding_desc_plan">シンプルな月の予算を設定し、タイムリーな通知で貯金目標を早く達成しましょう。</string>
     <string name="onboarding_prev">前のページ</string>
@@ -351,7 +351,6 @@
     <string name="statement_page">明細の%1$dページ目</string>
     <string name="profile_action_statements">毎月の明細</string>
     <string name="profile_action_statements_desc">毎月のPDFと節約のヒント</string>
-    <string name="settings_section_smart">スマート機能</string>
     <string name="settings_budget_warnings">予算の警告</string>
     <string name="settings_budget_warnings_desc">予算を超える前にお知らせ</string>
     <string name="settings_monthly_summary">毎月のまとめ</string>
@@ -384,7 +383,7 @@
     <string name="home_draft_dismiss">削除</string>
     <string name="home_insight_dismiss">閉じる</string>
     <string name="expense_scan_receipt">レシートをスキャン</string>
-    <string name="expense_scan_receipt_desc">金額、お店、日付を自動で入力します</string>
+    <string name="expense_scan_receipt_desc">金額・店名・日付をAIが読み取ります</string>
     <string name="receipt_scan_no_total">このレシートで合計金額が見つかりませんでした。金額を入力してください。</string>
     <string name="receipt_scan_failed">このレシートを読み取れませんでした。もう一度お試しください。</string>
     <string name="receipt_scan_unavailable">このスマホではまだレシートのスキャンを利用できません。</string>
@@ -392,4 +391,6 @@
     <string name="privacy_crash_body">アプリがクラッシュすると、問題を修正するためにMoneyTrackはGoogle Firebase Crashlyticsでクラッシュレポートを送信します。レポートにはエラー、アプリのバージョン、基本的な端末情報が含まれ、ランダムなインストールIDに関連付けられます。金額、メモ、レシート、名前は一切含まれません。\n\n使用統計とクラッシュレポートは「設定」の「プライバシー」からいつでもオフにできます。</string>
     <string name="privacy_smart_title">レシート、支払い通知、明細</string>
     <string name="privacy_smart_body">レシートのスキャン：Googleのドキュメントスキャナーが写真を撮影し、文字はスマホ上で読み取られます。写真は支出と一緒にアプリの非公開ストレージに保存されます。\n\n支払い通知：この機能をオンにして通知へのアクセスを許可した場合のみ、MoneyTrackは決済アプリ、銀行アプリ、SMSアプリの通知を読み取り、金額、支払い先、支払い方法を下書きとしてこのスマホに保存し、それ以外はすべて無視します。\n\n毎月の明細：PDFは毎月初めにスマホ上で作成され、共有するか「すべてのデータを消去」を使うまでアプリの非公開ストレージに保存されます。</string>
+    <string name="ai_badge_desc">AI機能</string>
+    <string name="voice_ai_filled">話した内容からAIが入力しました</string>
 </resources>

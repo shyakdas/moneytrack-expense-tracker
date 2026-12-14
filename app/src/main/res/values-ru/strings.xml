@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">Ясность в финансах каждый день</string>
     <string name="onboarding_desc_control">Смотрите, куда уходят деньги, за секунды и держите всё под контролем без таблиц.</string>
-    <string name="onboarding_title_track">Меньше учёта, больше понимания</string>
-    <string name="onboarding_desc_track">Расходы сами распределяются по умным категориям, а вы замечаете закономерности до того, как они станут проблемой.</string>
+    <string name="onboarding_title_track">Пусть ИИ печатает за вас</string>
+    <string name="onboarding_desc_track">Назовите расход, отсканируйте чек или превратите уведомления об оплате в черновики. MoneyTrack AI заполнит детали и выберет категорию.</string>
     <string name="onboarding_title_plan">Планируйте уверенно</string>
     <string name="onboarding_desc_plan">Задавайте простые бюджеты на месяц, получайте своевременные напоминания и быстрее достигайте целей по накоплениям.</string>
     <string name="onboarding_prev">Предыдущая страница</string>
@@ -375,7 +375,6 @@
     <string name="statement_page">Страница %1$d выписки</string>
     <string name="profile_action_statements">Ежемесячные выписки</string>
     <string name="profile_action_statements_desc">PDF за каждый месяц с советами, где сэкономить</string>
-    <string name="settings_section_smart">Умные функции</string>
     <string name="settings_budget_warnings">Предупреждения о бюджете</string>
     <string name="settings_budget_warnings_desc">Напоминание до того, как вы превысите бюджет</string>
     <string name="settings_monthly_summary">Итоги месяца</string>
@@ -408,7 +407,7 @@
     <string name="home_draft_dismiss">Отклонить</string>
     <string name="home_insight_dismiss">Скрыть</string>
     <string name="expense_scan_receipt">Сканировать чек</string>
-    <string name="expense_scan_receipt_desc">Заполнит сумму, магазин и дату за вас</string>
+    <string name="expense_scan_receipt_desc">ИИ сам читает сумму, магазин и дату</string>
     <string name="receipt_scan_no_total">Не удалось найти итоговую сумму на чеке. Введите сумму вручную.</string>
     <string name="receipt_scan_failed">Не удалось прочитать чек. Попробуйте ещё раз.</string>
     <string name="receipt_scan_unavailable">Сканирование чеков пока недоступно на этом телефоне.</string>
@@ -416,4 +415,6 @@
     <string name="privacy_crash_body">Если приложение даёт сбой, MoneyTrack отправляет отчёт через Google Firebase Crashlytics, чтобы проблему можно было исправить. В нём есть ошибка, версия приложения и основные данные об устройстве, связанные со случайным идентификатором установки. В нём никогда нет ваших сумм, заметок, чеков или имён.\n\nСтатистику использования и отчёты о сбоях можно отключить в любой момент в разделе «Настройки» > «Конфиденциальность».</string>
     <string name="privacy_smart_title">Чеки, уведомления о платежах и выписки</string>
     <string name="privacy_smart_body">Сканирование чеков: фото делает сканер документов Google, а текст распознаётся на телефоне. Фото сохраняется вместе с расходом в закрытом хранилище приложения.\n\nУведомления о платежах: только если вы включите функцию и разрешите доступ к уведомлениям, MoneyTrack читает уведомления платёжных и банковских приложений и приложения SMS, сохраняет сумму, получателя и способ оплаты как черновик на этом телефоне и игнорирует всё остальное.\n\nЕжемесячные выписки: PDF создаются на телефоне в начале каждого месяца и хранятся в закрытом хранилище приложения, пока вы не поделитесь ими или не нажмёте «Удалить все данные».</string>
+    <string name="ai_badge_desc">Функция ИИ</string>
+    <string name="voice_ai_filled">Заполнено ИИ по вашим словам</string>
 </resources>

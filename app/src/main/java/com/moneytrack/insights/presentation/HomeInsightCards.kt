@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.moneytrack.R
+import ui.components.calm.AiCaption
 import ui.components.calm.CalmCard
 import ui.components.calm.CalmDivider
 import ui.components.calm.IconTile
@@ -38,7 +39,10 @@ import ui.components.calm.TileTone
 import ui.motion.tactileClickable
 import ui.theme.AppTheme
 
-/** The smart cards shown on Home under the week chart. Shows nothing when there's nothing to say. */
+/**
+ * The MoneyTrack AI cards shown on Home under the week chart, under a small sparkle header.
+ * Shows nothing when there's nothing to say.
+ */
 @Composable
 fun HomeInsightCards(
     onOpenStatement: (monthKey: String) -> Unit,
@@ -48,6 +52,10 @@ fun HomeInsightCards(
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     if (state.warning == null && state.summary == null && state.drafts.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AiCaption(
+            text = stringResource(id = R.string.ai_brand_name),
+            modifier = Modifier.padding(start = 4.dp),
+        )
         state.warning?.let { warning ->
             WarningCard(banner = warning, onDismiss = { viewModel.dismissWarning(warning.key) })
         }

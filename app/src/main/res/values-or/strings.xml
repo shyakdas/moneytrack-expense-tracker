@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">ପ୍ରତିଦିନ ଟଙ୍କାର ସ୍ପଷ୍ଟ ହିସାବ</string>
     <string name="onboarding_desc_control">ଆପଣଙ୍କ ଟଙ୍କା କେଉଁଠି ଯାଉଛି ସେକେଣ୍ଡରେ ଦେଖନ୍ତୁ, ସ୍ପ୍ରେଡସିଟ୍ ବିନା ନିୟନ୍ତ୍ରଣରେ ରୁହନ୍ତୁ।</string>
-    <string name="onboarding_title_track">କମ୍ ଟ୍ରାକ୍ କରନ୍ତୁ, ଅଧିକ ବୁଝନ୍ତୁ</string>
-    <string name="onboarding_desc_track">ଖର୍ଚ୍ଚକୁ ସ୍ମାର୍ଟ ବର୍ଗରେ ସ୍ୱତଃ ସଜାନ୍ତୁ ଏବଂ ସମସ୍ୟା ହେବା ପୂର୍ବରୁ ଢାଞ୍ଚା ଚିହ୍ନନ୍ତୁ।</string>
+    <string name="onboarding_title_track">ଟାଇପିଂ AI କୁ କରିବାକୁ ଦିଅନ୍ତୁ</string>
+    <string name="onboarding_desc_track">ଖର୍ଚ୍ଚ କୁହନ୍ତୁ, ରସିଦ ସ୍କାନ କରନ୍ତୁ କିମ୍ବା ପେମେଣ୍ଟ ଆଲର୍ଟକୁ ଡ୍ରାଫ୍ଟ କରନ୍ତୁ। MoneyTrack AI ବାକି ବିବରଣୀ ପୂରଣ କରି ବର୍ଗ ବାଛିଦିଏ।</string>
     <string name="onboarding_title_plan">ଆତ୍ମବିଶ୍ୱାସର ସହ ଆଗୁଆ ଯୋଜନା କରନ୍ତୁ</string>
     <string name="onboarding_desc_plan">ସରଳ ମାସିକ ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ, ସମୟରେ ଆଲର୍ଟ ପାଆନ୍ତୁ ଏବଂ ସଞ୍ଚୟ ଲକ୍ଷ୍ୟ ଶୀଘ୍ର ହାସଲ କରନ୍ତୁ।</string>
     <string name="onboarding_prev">ପୂର୍ବ ପୃଷ୍ଠା</string>
@@ -364,7 +364,6 @@
     <string name="statement_page">ଷ୍ଟେଟମେଣ୍ଟର ପୃଷ୍ଠା %1$d</string>
     <string name="profile_action_statements">ମାସିକ ଷ୍ଟେଟମେଣ୍ଟ</string>
     <string name="profile_action_statements_desc">ପ୍ରତି ମାସର ଏକ PDF, ସଞ୍ଚୟ ପରାମର୍ଶ ସହିତ</string>
-    <string name="settings_section_smart">ସ୍ମାର୍ଟ ସୁବିଧା</string>
     <string name="settings_budget_warnings">ବଜେଟ ଚେତାବନୀ</string>
     <string name="settings_budget_warnings_desc">ବଜେଟ ପାର ହେବା ପୂର୍ବରୁ ଏକ ଚେତାବନୀ</string>
     <string name="settings_monthly_summary">ମାସିକ ସାରାଂଶ</string>
@@ -397,7 +396,7 @@
     <string name="home_draft_dismiss">ହଟାନ୍ତୁ</string>
     <string name="home_insight_dismiss">ଲୁଚାନ୍ତୁ</string>
     <string name="expense_scan_receipt">ରସିଦ ସ୍କାନ କରନ୍ତୁ</string>
-    <string name="expense_scan_receipt_desc">ରାଶି, ଦୋକାନ ଓ ତାରିଖ ନିଜେ ଭରିଦିଏ</string>
+    <string name="expense_scan_receipt_desc">AI ନିଜେ ରାଶି, ଦୋକାନ ଓ ତାରିଖ ପଢ଼ିନିଏ</string>
     <string name="receipt_scan_no_total">ଏହି ରସିଦରେ ମୋଟ ରାଶି ମିଳିଲା ନାହିଁ। ଦୟାକରି ରାଶି ଲେଖନ୍ତୁ।</string>
     <string name="receipt_scan_failed">ଏହି ରସିଦ ପଢ଼ିହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</string>
     <string name="receipt_scan_unavailable">ଏହି ଫୋନରେ ରସିଦ ସ୍କାନ ଏପର୍ଯ୍ୟନ୍ତ ଉପଲବ୍ଧ ନାହିଁ।</string>
@@ -405,4 +404,6 @@
     <string name="privacy_crash_body">ଆପ କ୍ରାସ ହେଲେ, ସମସ୍ୟା ଠିକ କରିବା ପାଇଁ MoneyTrack, Google Firebase Crashlytics ମାଧ୍ୟମରେ ଏକ କ୍ରାସ ରିପୋର୍ଟ ପଠାଏ। ଏଥିରେ ତ୍ରୁଟି, ଆପ ସଂସ୍କରଣ ଓ ଡିଭାଇସର ମୌଳିକ ତଥ୍ୟ ଥାଏ, ଯାହା ଏକ ଅନିୟମିତ ଇନଷ୍ଟଲେସନ IDରେ ଯୋଡ଼ା ହୋଇଥାଏ। ଏଥିରେ ଆପଣଙ୍କ ରାଶି, ନୋଟ, ରସିଦ କିମ୍ବା ନାମ କେବେ ନଥାଏ।\n\nଆପଣ ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ ଓ କ୍ରାସ ରିପୋର୍ଟ ଯେକୌଣସି ସମୟରେ ସେଟିଂସରେ ଗୋପନୀୟତା ଅଧୀନରେ ବନ୍ଦ କରିପାରିବେ।</string>
     <string name="privacy_smart_title">ରସିଦ, ପେମେଣ୍ଟ ଆଲର୍ଟ ଓ ଷ୍ଟେଟମେଣ୍ଟ</string>
     <string name="privacy_smart_body">ରସିଦ ସ୍କାନ: Googleର ଡକ୍ୟୁମେଣ୍ଟ ସ୍କାନର ଫଟୋ ଉଠାଏ, ଏବଂ ଏଥିରେ ଥିବା ଲେଖା ଆପଣଙ୍କ ଫୋନରେ ହିଁ ପଢ଼ାଯାଏ। ଫଟୋଟି ଖର୍ଚ୍ଚ ସହିତ ଆପର ବ୍ୟକ୍ତିଗତ ଷ୍ଟୋରେଜରେ ସେଭ ହୁଏ।\n\nପେମେଣ୍ଟ ଆଲର୍ଟ: ଆପଣ ଏହାକୁ ଚାଲୁ କରି ବିଜ୍ଞପ୍ତି ଆକ୍ସେସ ଦେଲେ ହିଁ MoneyTrack ପେମେଣ୍ଟ ଓ ବ୍ୟାଙ୍କ ଆପ ଏବଂ ଆପଣଙ୍କ SMS ଆପର ବିଜ୍ଞପ୍ତି ପଢ଼େ, ରାଶି, କାହାକୁ ଓ କିପରି ପେମେଣ୍ଟ କଲେ ତାହା ଏହି ଫୋନରେ ଡ୍ରାଫ୍ଟ ଭାବେ ରଖେ ଏବଂ ବାକି ସବୁ ଅଣଦେଖା କରେ।\n\nମାସିକ ଷ୍ଟେଟମେଣ୍ଟ: ପ୍ରତି ମାସ ଆରମ୍ଭରେ PDF ଆପଣଙ୍କ ଫୋନରେ ତିଆରି ହୁଏ ଏବଂ ଆପଣ ସେୟାର ନକରିବା କିମ୍ବା ସମସ୍ତ ଡାଟା ସଫା କରନ୍ତୁ ବ୍ୟବହାର ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଆପର ବ୍ୟକ୍ତିଗତ ଷ୍ଟୋରେଜରେ ରହେ।</string>
+    <string name="ai_badge_desc">AI ସୁବିଧା</string>
+    <string name="voice_ai_filled">ଆପଣଙ୍କ କଥାରୁ AI ପୂରଣ କରିଛି</string>
 </resources>

@@ -4,8 +4,8 @@
     <string name="app_name" translatable="false">MoneyTrack</string>
     <string name="onboarding_title_control">Money clarity, every day</string>
     <string name="onboarding_desc_control">See where your money goes in seconds and stay in control without spreadsheets.</string>
-    <string name="onboarding_title_track">Track less, understand more</string>
-    <string name="onboarding_desc_track">Auto-organize spending into smart categories and spot patterns before they become problems.</string>
+    <string name="onboarding_title_track">Let AI do the typing</string>
+    <string name="onboarding_desc_track">Say an expense, scan a receipt or turn payment alerts into drafts. MoneyTrack AI fills in the details and picks the category.</string>
     <string name="onboarding_title_plan">Plan ahead with confidence</string>
     <string name="onboarding_desc_plan">Set simple monthly budgets, get timely alerts, and hit your savings goals faster.</string>
     <string name="onboarding_prev">Previous page</string>
@@ -379,7 +379,6 @@
     <string name="profile_action_statements_desc">A PDF for each month, with tips on where to save</string>
 
     <!-- Smart features and privacy settings -->
-    <string name="settings_section_smart">Smart features</string>
     <string name="settings_budget_warnings">Budget warnings</string>
     <string name="settings_budget_warnings_desc">A heads-up before you go over budget</string>
     <string name="settings_monthly_summary">Monthly summary</string>
@@ -416,7 +415,7 @@
     <string name="home_draft_dismiss">Dismiss</string>
     <string name="home_insight_dismiss">Dismiss</string>
     <string name="expense_scan_receipt">Scan a receipt</string>
-    <string name="expense_scan_receipt_desc">Fills in the amount, shop and date for you</string>
+    <string name="expense_scan_receipt_desc">AI reads the amount, shop and date for you</string>
     <string name="receipt_scan_no_total">I couldn\'t find the total on this receipt. Please type the amount.</string>
     <string name="receipt_scan_failed">Couldn\'t read this receipt. Please try again.</string>
     <string name="receipt_scan_unavailable">Receipt scanning isn\'t available on this phone yet.</string>
@@ -424,4 +423,8 @@
     <string name="privacy_crash_body">If the app crashes, MoneyTrack sends a crash report through Google Firebase Crashlytics so the problem can be fixed. It holds the error, the app version and basic device details, linked to a random installation ID. It never includes your amounts, notes, receipts or names.\n\nYou can turn off usage statistics and crash reports at any time in Settings, under Privacy.</string>
     <string name="privacy_smart_title">Receipts, payment alerts and statements</string>
     <string name="privacy_smart_body">Receipt scan: Google\'s document scanner takes the photo, and the text on it is read on your phone. The photo is saved with the expense in private app storage.\n\nPayment alerts: only if you turn this on and allow notification access, MoneyTrack reads notifications from payment and bank apps and your SMS app, keeps the amount, who you paid and how as a draft on this phone, and ignores everything else.\n\nMonthly statements: PDFs are made on your phone at the start of each month and stay in private app storage until you share them or use Clear all data.</string>
+    <string name="ai_badge" translatable="false">AI</string>
+    <string name="ai_brand_name" translatable="false">MoneyTrack AI</string>
+    <string name="ai_badge_desc">AI feature</string>
+    <string name="voice_ai_filled">Filled in by AI from what you said</string>
 </resources>

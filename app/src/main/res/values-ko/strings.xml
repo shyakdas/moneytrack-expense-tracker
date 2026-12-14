@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">매일 한눈에 보이는 내 돈</string>
     <string name="onboarding_desc_control">돈이 어디로 가는지 몇 초 만에 확인하고, 스프레드시트 없이도 관리하세요.</string>
-    <string name="onboarding_title_track">기록은 간단하게, 이해는 깊게</string>
-    <string name="onboarding_desc_track">지출을 스마트 카테고리로 자동 정리하고, 문제가 되기 전에 패턴을 파악하세요.</string>
+    <string name="onboarding_title_track">입력은 AI에게 맡기세요</string>
+    <string name="onboarding_desc_track">지출을 말하거나, 영수증을 스캔하거나, 결제 알림을 초안으로 바꾸세요. MoneyTrack AI가 세부 정보를 채우고 카테고리를 골라요.</string>
     <string name="onboarding_title_plan">자신 있게 미리 계획하세요</string>
     <string name="onboarding_desc_plan">간단한 월 예산을 정하고, 제때 알림을 받아 저축 목표를 더 빨리 달성하세요.</string>
     <string name="onboarding_prev">이전 페이지</string>
@@ -351,7 +351,6 @@
     <string name="statement_page">명세서 %1$d페이지</string>
     <string name="profile_action_statements">월간 명세서</string>
     <string name="profile_action_statements_desc">매달 PDF와 절약 팁</string>
-    <string name="settings_section_smart">스마트 기능</string>
     <string name="settings_budget_warnings">예산 알림</string>
     <string name="settings_budget_warnings_desc">예산을 넘기 전에 알려드려요</string>
     <string name="settings_monthly_summary">월간 요약</string>
@@ -384,7 +383,7 @@
     <string name="home_draft_dismiss">삭제</string>
     <string name="home_insight_dismiss">닫기</string>
     <string name="expense_scan_receipt">영수증 스캔</string>
-    <string name="expense_scan_receipt_desc">금액, 상점, 날짜를 대신 채워 드려요</string>
+    <string name="expense_scan_receipt_desc">AI가 금액, 상점, 날짜를 읽어 드려요</string>
     <string name="receipt_scan_no_total">이 영수증에서 합계를 찾지 못했어요. 금액을 입력해 주세요.</string>
     <string name="receipt_scan_failed">이 영수증을 읽지 못했어요. 다시 시도해 주세요.</string>
     <string name="receipt_scan_unavailable">이 휴대폰에서는 아직 영수증 스캔을 사용할 수 없어요.</string>
@@ -392,4 +391,6 @@
     <string name="privacy_crash_body">앱이 멈추면 MoneyTrack은 문제를 고칠 수 있도록 Google Firebase Crashlytics를 통해 오류 보고서를 보내요. 보고서에는 오류, 앱 버전, 기본 기기 정보가 담기며 무작위 설치 ID와 연결돼요. 금액, 메모, 영수증, 이름은 절대 포함되지 않아요.\n\n사용 통계와 오류 보고서는 설정의 개인정보 보호에서 언제든지 끌 수 있어요.</string>
     <string name="privacy_smart_title">영수증, 결제 알림, 명세서</string>
     <string name="privacy_smart_body">영수증 스캔: Google 문서 스캐너가 사진을 찍고, 사진 속 글자는 휴대폰에서 읽어요. 사진은 지출과 함께 앱의 비공개 저장공간에 저장돼요.\n\n결제 알림: 이 기능을 켜고 알림 접근을 허용한 경우에만 MoneyTrack이 결제 앱, 은행 앱, 문자 앱의 알림을 읽고 금액, 받는 사람, 결제 방법을 이 휴대폰에 초안으로 저장하며 나머지는 모두 무시해요.\n\n월간 명세서: PDF는 매달 초 휴대폰에서 만들어지며, 공유하거나 모든 데이터 삭제를 사용할 때까지 앱의 비공개 저장공간에 남아 있어요.</string>
+    <string name="ai_badge_desc">AI 기능</string>
+    <string name="voice_ai_filled">말씀하신 내용으로 AI가 입력했어요</string>
 </resources>

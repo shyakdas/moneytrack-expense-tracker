@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">ప్రతిరోజూ డబ్బుపై స్పష్టత</string>
     <string name="onboarding_desc_control">మీ డబ్బు ఎక్కడికి వెళ్తుందో క్షణాల్లో చూడండి, స్ప్రెడ్‌షీట్‌లు లేకుండానే అంతా మీ అదుపులో ఉంచుకోండి.</string>
-    <string name="onboarding_title_track">తక్కువ రాయండి, ఎక్కువ అర్థం చేసుకోండి</string>
-    <string name="onboarding_desc_track">ఖర్చులు ఆటోమేటిక్‌గా స్మార్ట్ కేటగిరీల్లోకి సర్దుకుంటాయి, సమస్యలు రాకముందే ధోరణులను గుర్తించండి.</string>
+    <string name="onboarding_title_track">టైపింగ్ AI కి వదిలేయండి</string>
+    <string name="onboarding_desc_track">ఖర్చు చెప్పండి, రసీదు స్కాన్ చేయండి లేదా పేమెంట్ అలర్ట్‌లను డ్రాఫ్ట్‌లుగా మార్చండి. MoneyTrack AI మిగతా వివరాలు నింపి కేటగిరీ ఎంచుకుంటుంది.</string>
     <string name="onboarding_title_plan">నమ్మకంతో ముందుగా ప్లాన్ చేయండి</string>
     <string name="onboarding_desc_plan">సులభమైన నెలవారీ బడ్జెట్ సెట్ చేయండి, సమయానికి అలర్ట్‌లు పొందండి, పొదుపు లక్ష్యాలను త్వరగా చేరుకోండి.</string>
     <string name="onboarding_prev">మునుపటి పేజీ</string>
@@ -359,7 +359,6 @@
     <string name="statement_page">స్టేట్‌మెంట్ పేజీ %1$d</string>
     <string name="profile_action_statements">నెలవారీ స్టేట్‌మెంట్‌లు</string>
     <string name="profile_action_statements_desc">ప్రతి నెలకు ఒక PDF, పొదుపు చిట్కాలతో</string>
-    <string name="settings_section_smart">స్మార్ట్ ఫీచర్‌లు</string>
     <string name="settings_budget_warnings">బడ్జెట్ హెచ్చరికలు</string>
     <string name="settings_budget_warnings_desc">బడ్జెట్ దాటే ముందు ఒక హెచ్చరిక</string>
     <string name="settings_monthly_summary">నెలవారీ సారాంశం</string>
@@ -392,7 +391,7 @@
     <string name="home_draft_dismiss">తీసివేయి</string>
     <string name="home_insight_dismiss">దాచు</string>
     <string name="expense_scan_receipt">రసీదును స్కాన్ చేయి</string>
-    <string name="expense_scan_receipt_desc">మొత్తం, దుకాణం, తేదీని మీ కోసం నింపుతుంది</string>
+    <string name="expense_scan_receipt_desc">మొత్తం, షాపు, తేదీని AI స్వయంగా చదువుతుంది</string>
     <string name="receipt_scan_no_total">ఈ రసీదులో మొత్తం కనిపించలేదు. దయచేసి మొత్తాన్ని టైప్ చేయండి.</string>
     <string name="receipt_scan_failed">ఈ రసీదును చదవడం కుదరలేదు. మళ్లీ ప్రయత్నించండి.</string>
     <string name="receipt_scan_unavailable">ఈ ఫోన్‌లో రసీదు స్కాన్ ఇంకా అందుబాటులో లేదు.</string>
@@ -400,4 +399,6 @@
     <string name="privacy_crash_body">యాప్ క్రాష్ అయితే, సమస్యను సరిచేయడానికి MoneyTrack, Google Firebase Crashlytics ద్వారా క్రాష్ రిపోర్ట్ పంపుతుంది. అందులో లోపం, యాప్ వెర్షన్, పరికరం ప్రాథమిక వివరాలు ఉంటాయి, ఇవి ఒక యాదృచ్ఛిక ఇన్‌స్టలేషన్ IDకి లింక్ అవుతాయి. మీ మొత్తాలు, నోట్‌లు, రసీదులు లేదా పేర్లు ఎప్పుడూ ఉండవు.\n\nవినియోగ గణాంకాలను, క్రాష్ రిపోర్ట్‌లను ఎప్పుడైనా సెట్టింగ్‌లలో గోప్యత కింద ఆఫ్ చేయవచ్చు.</string>
     <string name="privacy_smart_title">రసీదులు, చెల్లింపు అలర్ట్‌లు, స్టేట్‌మెంట్‌లు</string>
     <string name="privacy_smart_body">రసీదు స్కాన్: Google డాక్యుమెంట్ స్కానర్ ఫోటో తీస్తుంది, దానిపై ఉన్న టెక్స్ట్ మీ ఫోన్‌లోనే చదవబడుతుంది. ఫోటో ఖర్చుతో పాటు యాప్ ప్రైవేట్ స్టోరేజ్‌లో సేవ్ అవుతుంది.\n\nచెల్లింపు అలర్ట్‌లు: మీరు దీన్ని ఆన్ చేసి నోటిఫికేషన్ యాక్సెస్ ఇస్తేనే, MoneyTrack చెల్లింపు, బ్యాంక్ యాప్‌లు, మీ SMS యాప్ నోటిఫికేషన్‌లను చదివి, మొత్తం, ఎవరికి, ఎలా చెల్లించారో ఈ ఫోన్‌లో డ్రాఫ్ట్‌గా ఉంచి, మిగిలినవన్నీ పట్టించుకోదు.\n\nనెలవారీ స్టేట్‌మెంట్‌లు: ప్రతి నెల ప్రారంభంలో PDFలు మీ ఫోన్‌లో తయారవుతాయి, మీరు షేర్ చేసే వరకు లేదా మొత్తం డేటాను క్లియర్ చేయి వాడే వరకు యాప్ ప్రైవేట్ స్టోరేజ్‌లో ఉంటాయి.</string>
+    <string name="ai_badge_desc">AI ఫీచర్</string>
+    <string name="voice_ai_filled">మీరు చెప్పినదాని నుండి AI నింపింది</string>
 </resources>

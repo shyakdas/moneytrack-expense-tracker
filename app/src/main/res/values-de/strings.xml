@@ -3,8 +3,8 @@
 <resources>
     <string name="onboarding_title_control">Klarheit über dein Geld, jeden Tag</string>
     <string name="onboarding_desc_control">Sieh in Sekunden, wohin dein Geld fließt, und behalte die Kontrolle – ganz ohne Tabellen.</string>
-    <string name="onboarding_title_track">Weniger erfassen, mehr verstehen</string>
-    <string name="onboarding_desc_track">Ausgaben automatisch in smarte Kategorien sortieren und Muster erkennen, bevor sie zum Problem werden.</string>
+    <string name="onboarding_title_track">Lass die KI tippen</string>
+    <string name="onboarding_desc_track">Sag eine Ausgabe, scanne einen Beleg oder mach aus Zahlungsbenachrichtigungen Entwürfe. MoneyTrack AI füllt die Details aus und wählt die Kategorie.</string>
     <string name="onboarding_title_plan">Mit Zuversicht vorausplanen</string>
     <string name="onboarding_desc_plan">Lege einfache Monatsbudgets fest, erhalte rechtzeitig Hinweise und erreiche deine Sparziele schneller.</string>
     <string name="onboarding_prev">Vorherige Seite</string>
@@ -359,7 +359,6 @@
     <string name="statement_page">Seite %1$d des Auszugs</string>
     <string name="profile_action_statements">Monatsauszüge</string>
     <string name="profile_action_statements_desc">Ein PDF für jeden Monat, mit Tipps zum Sparen</string>
-    <string name="settings_section_smart">Intelligente Funktionen</string>
     <string name="settings_budget_warnings">Budgetwarnungen</string>
     <string name="settings_budget_warnings_desc">Ein Hinweis, bevor du dein Budget überschreitest</string>
     <string name="settings_monthly_summary">Monatsübersicht</string>
@@ -392,7 +391,7 @@
     <string name="home_draft_dismiss">Verwerfen</string>
     <string name="home_insight_dismiss">Ausblenden</string>
     <string name="expense_scan_receipt">Beleg scannen</string>
-    <string name="expense_scan_receipt_desc">Füllt Betrag, Geschäft und Datum für dich aus</string>
+    <string name="expense_scan_receipt_desc">Die KI liest Betrag, Geschäft und Datum für dich</string>
     <string name="receipt_scan_no_total">Auf diesem Beleg wurde keine Gesamtsumme gefunden. Bitte gib den Betrag ein.</string>
     <string name="receipt_scan_failed">Dieser Beleg konnte nicht gelesen werden. Bitte versuche es noch einmal.</string>
     <string name="receipt_scan_unavailable">Belege scannen ist auf diesem Handy noch nicht verfügbar.</string>
@@ -400,4 +399,6 @@
     <string name="privacy_crash_body">Wenn die App abstürzt, sendet MoneyTrack einen Absturzbericht über Google Firebase Crashlytics, damit der Fehler behoben werden kann. Er enthält den Fehler, die App-Version und grundlegende Gerätedaten, verknüpft mit einer zufälligen Installations-ID. Er enthält nie deine Beträge, Notizen, Belege oder Namen.\n\nDu kannst Nutzungsstatistiken und Absturzberichte jederzeit unter Einstellungen > Datenschutz ausschalten.</string>
     <string name="privacy_smart_title">Belege, Zahlungsbenachrichtigungen und Auszüge</string>
     <string name="privacy_smart_body">Beleg scannen: Googles Dokumentenscanner nimmt das Foto auf, und der Text darauf wird auf deinem Handy gelesen. Das Foto wird mit der Ausgabe im privaten App-Speicher gespeichert.\n\nZahlungsbenachrichtigungen: Nur wenn du das einschaltest und den Zugriff auf Benachrichtigungen erlaubst, liest MoneyTrack Benachrichtigungen von Zahlungs- und Bank-Apps und deiner SMS-App, behält den Betrag, wen du bezahlt hast und wie als Entwurf auf diesem Handy und ignoriert alles andere.\n\nMonatsauszüge: PDFs werden zu Beginn jedes Monats auf deinem Handy erstellt und bleiben im privaten App-Speicher, bis du sie teilst oder Alle Daten löschen nutzt.</string>
+    <string name="ai_badge_desc">KI-Funktion</string>
+    <string name="voice_ai_filled">Von der KI aus deinen Worten ausgefüllt</string>
 </resources>
