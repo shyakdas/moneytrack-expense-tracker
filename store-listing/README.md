@@ -1,6 +1,6 @@
 # Play Store listing (2.0, AI first)
 
-Draft listing for MoneyTrack 2.0 that leads with the AI features. Nothing here is uploaded by CI; copy it into Play Console by hand.
+Draft listing for MoneyTrack 2.0 that leads with the AI features. Run the "Update Play listing" workflow on main to put it on Play (apply off first to see what would change).
 
 | File | Play Console field |
 | --- | --- |
