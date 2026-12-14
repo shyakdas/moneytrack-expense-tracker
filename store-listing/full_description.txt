@@ -1,0 +1,25 @@
+MoneyTrack is a simple expense tracker with AI built in. Snap a receipt or just say what you spent, and MoneyTrack AI fills in the details for you. You always see what's left to spend this month.
+
+✨ MONEYTRACK AI
+• Scan a receipt: point your camera at a bill and AI reads the amount, shop and date. The reading happens right on your phone.
+• Add by voice: say "Spent 250 on lunch with GPay yesterday" and AI fills in the amount, category, payment method and date. Works in 23 languages, including Hindi, Bengali, Tamil, Telugu, Marathi and Gujarati.
+• Payment alerts into drafts: turn UPI and card payment notifications from Google Pay, PhonePe, Paytm, CRED and your bank into draft expenses you add in one tap.
+• Smart budget alerts: get a heads-up before you overspend, not after.
+• Monthly review: on the 1st, see how last month went and where your money went.
+
+💰 KNOW WHAT'S LEFT
+• Set a monthly budget and see what's left to spend, every day.
+• A daily amount that keeps you on track.
+• Spending by category and the last 7 days at a glance.
+
+📄 YOUR DATA, YOUR WAY
+• Export a PDF statement or a CSV file any time.
+• Lock the app with a PIN or your fingerprint.
+• Gentle reminders, from once to five times a day, so you never forget a spend.
+
+🔒 PRIVATE BY DESIGN
+• No account and no sign-up.
+• No ads.
+• No MoneyTrack servers: your expenses are kept on your phone. Receipt scanning runs on your phone too. Voice entry may use Google's online speech service when your phone can't do it offline.
+
+Light and dark themes, 23 languages and your own currency. Start tracking in seconds.
