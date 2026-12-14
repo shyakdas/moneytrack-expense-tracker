@@ -45,7 +45,7 @@ import com.moneytrack.transaction.presentation.TransactionRoute
 import ui.theme.MotionTokens
 
 @Composable
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 fun AppNavHost(
     startDestination: String,
     forcePinAuth: Boolean,
