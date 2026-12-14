@@ -28,6 +28,9 @@ if [ "$status" -ne 0 ]; then
   adb shell uiautomator dump /sdcard/window.xml || true
   adb shell cat /sdcard/window.xml | grep -o 'text="[^"]*"\|content-desc="[^"]*"' | grep -v '=""' || true
   echo "::endgroup::"
+  # The check above cleared the app's data. The Hindi flow expects Home, so walk through
+  # first-run again; otherwise one failed flow above also fails the Hindi flow.
+  maestro test .maestro/subflows/start_fresh.yaml || true
 fi
 
 adb shell cmd locale set-app-locales "$APP_ID" --locales hi
