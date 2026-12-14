@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">ಅಪ್‌ಡೇಟ್‌ಗಳು ಮತ್ತು ಸುದ್ದಿ</string>
+    <string name="push_channel_description">MoneyTrack ನ ಹೊಸ ವೈಶಿಷ್ಟ್ಯಗಳು ಮತ್ತು ಸಲಹೆಗಳು. ಇದನ್ನು ಆಫ್ ಮಾಡಿದರೂ ಖರ್ಚಿನ ರಿಮೈಂಡರ್‌ಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.</string>
+</resources>

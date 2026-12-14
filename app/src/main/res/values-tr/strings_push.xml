@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">Güncellemeler ve haberler</string>
+    <string name="push_channel_description">MoneyTrack\'ten yeni özellikler ve ipuçları. Kapatsanız da harcama hatırlatıcıları gelmeye devam eder.</string>
+</resources>

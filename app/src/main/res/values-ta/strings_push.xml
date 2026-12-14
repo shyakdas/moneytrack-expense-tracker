@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">புதுப்பிப்புகள், செய்திகள்</string>
+    <string name="push_channel_description">MoneyTrack இன் புதிய அம்சங்களும் குறிப்புகளும். இதை அணைத்தாலும் செலவு நினைவூட்டல்கள் தொடரும்.</string>
+</resources>

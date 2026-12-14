@@ -249,6 +249,7 @@ dependencies {
     implementation(libs.firebase.config)
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.messaging)
 
     // Receipt scan: Google's document scanner and on-device text recognition (Latin and Devanagari)
     implementation(libs.mlkit.document.scanner)

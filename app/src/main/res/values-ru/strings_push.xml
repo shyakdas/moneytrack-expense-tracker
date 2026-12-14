@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">Обновления и новости</string>
+    <string name="push_channel_description">Новые функции и советы от MoneyTrack. Если отключить, напоминания о расходах останутся.</string>
+</resources>
