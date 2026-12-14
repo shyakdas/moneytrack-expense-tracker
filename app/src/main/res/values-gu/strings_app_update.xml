@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">અપડેટ જરૂરી છે</string>
+    <string name="app_update_required_body">MoneyTrack ના આ વર્ઝનને હવે સપોર્ટ નથી. આગળ વાપરવા Google Play પરથી અપડેટ કરો. તમારા ખર્ચ આ જ ફોનમાં સુરક્ષિત રહે છે.</string>
+    <string name="app_update_required_button">Google Play પર અપડેટ કરો</string>
+    <string name="app_update_available">MoneyTrack નું નવું વર્ઝન ઉપલબ્ધ છે.</string>
+    <string name="app_update_downloaded">અપડેટ ડાઉનલોડ થયું. પૂર્ણ કરવા MoneyTrack ફરી શરૂ કરો.</string>
+    <string name="app_update_update">અપડેટ કરો</string>
+    <string name="app_update_restart">ફરી શરૂ કરો</string>
+    <string name="app_update_later">પછી</string>
+</resources>

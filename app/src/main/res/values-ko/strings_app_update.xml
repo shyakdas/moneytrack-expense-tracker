@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">업데이트가 필요합니다</string>
+    <string name="app_update_required_body">이 버전의 MoneyTrack은 더 이상 지원되지 않습니다. 계속 사용하려면 Google Play에서 업데이트하세요. 지출 기록은 이 휴대전화에 안전하게 남아 있습니다.</string>
+    <string name="app_update_required_button">Google Play에서 업데이트</string>
+    <string name="app_update_available">MoneyTrack 새 버전을 사용할 수 있습니다.</string>
+    <string name="app_update_downloaded">업데이트를 다운로드했습니다. 완료하려면 MoneyTrack을 다시 시작하세요.</string>
+    <string name="app_update_update">업데이트</string>
+    <string name="app_update_restart">다시 시작</string>
+    <string name="app_update_later">나중에</string>
+</resources>

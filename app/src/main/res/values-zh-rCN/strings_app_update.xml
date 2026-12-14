@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">需要更新</string>
+    <string name="app_update_required_body">此版本的 MoneyTrack 已不再受支持。请在 Google Play 更新后继续使用。你的支出记录会安全地保存在这部手机上。</string>
+    <string name="app_update_required_button">前往 Google Play 更新</string>
+    <string name="app_update_available">MoneyTrack 有新版本可用。</string>
+    <string name="app_update_downloaded">更新已下载。重启 MoneyTrack 即可完成。</string>
+    <string name="app_update_update">更新</string>
+    <string name="app_update_restart">重启</string>
+    <string name="app_update_later">稍后</string>
+</resources>

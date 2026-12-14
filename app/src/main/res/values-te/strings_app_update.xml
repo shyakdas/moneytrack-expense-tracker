@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="app_update_required_title">అప్‌డేట్ అవసరం</string>
+    <string name="app_update_required_body">MoneyTrack యొక్క ఈ వెర్షన్‌కు ఇకపై మద్దతు లేదు. కొనసాగించడానికి Google Play నుండి అప్‌డేట్ చేయండి. మీ ఖర్చులు ఈ ఫోన్‌లోనే సురక్షితంగా ఉంటాయి.</string>
+    <string name="app_update_required_button">Google Playలో అప్‌డేట్ చేయండి</string>
+    <string name="app_update_available">MoneyTrack కొత్త వెర్షన్ అందుబాటులో ఉంది.</string>
+    <string name="app_update_downloaded">అప్‌డేట్ డౌన్‌లోడ్ అయింది. పూర్తి చేయడానికి MoneyTrackను రీస్టార్ట్ చేయండి.</string>
+    <string name="app_update_update">అప్‌డేట్ చేయండి</string>
+    <string name="app_update_restart">రీస్టార్ట్ చేయండి</string>
+    <string name="app_update_later">తర్వాత</string>
+</resources>
