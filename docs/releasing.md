@@ -11,9 +11,7 @@ current release's progress: branch cut, Regression, closed testing, release PR m
   sets the version, drafts the notes, opens the release PR and runs **Regression**, then stops.
   Nothing is built, uploaded or tagged. Push any fixes to the branch, then run **closed-testing**
   with the same version (or blank) to ship it; it reuses the branch and skips Regression if it
-  already passed on the same commit. The dashboard's Cut release button uses this, not the older
-  Cut Release workflow. Use one flow per version: Cut Release tags `vX.Y.Z`, and Deploy refuses a
-  version whose tag already exists.
+  already passed on the same commit. Deploy refuses a version whose tag already exists.
 
 - **closed-testing** cuts `release/X.Y` from `main` (leave the version blank for the next minor
   version, or type one like `1.1.1` to patch an existing release branch), sets the iOS
@@ -58,29 +56,4 @@ The **Regression** workflow (`.github/workflows/regression.yml`) runs everything
 Its last job, **Regression report**, passes only when all of these pass.
 
 It runs on a pull request into `main` or `release/*` that has the `regression` label (and on every
-push while the label is on), from Actions > Regression > Run workflow, and when Cut Release starts it.
-
-## Cut Release (tags only, no upload)
-
-Cut Release is the older flow: it tags a release after Regression but never builds or uploads. Use
-Deploy to ship.
-
-
-1. Actions > **Cut Release** > Run workflow on `main`, with a version like `1.1.0`.
-2. It creates `release/1.1` from `main` (a patch like `1.1.1` reuses the branch), opens the release PR
-   with the `regression` label and starts Regression on the branch.
-3. Set `versionCode` and `versionName` in `app/build.gradle.kts` on the branch if they need to change.
-   Each push to the release PR runs Regression again.
-4. When Regression is green, open the Cut Release run and approve the **Tag the release** job. It
-   checks that Regression passed for the branch's latest commit, then tags it `v1.1.0`.
-5. Build and upload the release the way you do today, then merge the release PR into `main`.
-
-Cut Release never builds, signs or uploads anything.
-
-## One-time setup
-
-- Settings > Environments > New environment named `release`, with yourself as a required reviewer.
-  Without it, the tag job runs without waiting for approval (it still refuses to tag unless
-  Regression passed).
-- Settings > Actions > General > Workflow permissions: tick
-  "Allow GitHub Actions to create and approve pull requests", so Cut Release can open the release PR.
+push while the label is on), from Actions > Regression > Run workflow, and when Deploy starts it.
