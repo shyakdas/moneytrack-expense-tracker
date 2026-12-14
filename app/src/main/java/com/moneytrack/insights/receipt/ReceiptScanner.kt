@@ -12,6 +12,11 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.moneytrack.performance.FirebasePerformanceMonitor
+import com.moneytrack.performance.PerformanceMonitor
+import com.moneytrack.performance.TraceKey
+import com.moneytrack.performance.TraceName
+import com.moneytrack.performance.measure
 import com.moneytrack.receipt.ReceiptScan
 import com.moneytrack.receipt.ReceiptTextParser
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +50,12 @@ object ReceiptScanner {
     )
 
     /** Copies the scanned page into app storage, reads its text and parses it. */
-    suspend fun read(context: Context, scannedPage: Uri, now: Long = System.currentTimeMillis()): ScannedReceipt =
+    suspend fun read(
+        context: Context,
+        scannedPage: Uri,
+        now: Long = System.currentTimeMillis(),
+        performance: PerformanceMonitor = FirebasePerformanceMonitor,
+    ): ScannedReceipt = performance.createTrace(TraceName.RECEIPT_READ).measure { trace ->
         withContext(Dispatchers.IO) {
             val directory = File(context.filesDir, RECEIPTS_DIR).apply { mkdirs() }
             val name = "receipt-$now.jpg"
@@ -58,12 +68,15 @@ object ReceiptScanner {
             val parser = ReceiptTextParser()
             var scan = parser.parse(recognize(image, devanagari = false), now)
             if (scan.amount == null) {
+                trace.putMetric(TraceKey.DEVANAGARI_PASS, 1)
                 val hindi = parser.parse(recognize(image, devanagari = true), now)
                 if (hindi.amount != null) scan = hindi
             }
+            trace.putMetric(TraceKey.AMOUNT_FOUND, if (scan.amount != null) 1 else 0)
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             ScannedReceipt(scan = scan, imageUri = uri, imageName = name)
         }
+    }
 
     private suspend fun recognize(image: InputImage, devanagari: Boolean): String {
         val client = if (devanagari) {

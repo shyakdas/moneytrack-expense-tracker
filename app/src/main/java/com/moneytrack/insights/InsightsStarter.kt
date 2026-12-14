@@ -10,6 +10,7 @@ import com.moneytrack.insights.data.InsightsSettingsRepository
 import com.moneytrack.insights.monthly.MonthEndScheduler
 import com.moneytrack.insights.monthly.MonthlyStatementGenerator
 import com.moneytrack.insights.notification.InsightNotifications
+import com.moneytrack.performance.PerformanceMonitor
 import com.moneytrack.transaction.domain.repository.TransactionRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,7 @@ class InsightsStarter @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val budgetWarningChecker: BudgetWarningChecker,
     private val statementGenerator: MonthlyStatementGenerator,
+    private val performance: PerformanceMonitor,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -61,6 +63,8 @@ class InsightsStarter @Inject constructor(
             .collect { (usageData, crashReports) ->
                 runCatching { FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(usageData) }
                 runCatching { FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = crashReports }
+                // Performance traces are usage data too, so they follow the same switch.
+                performance.setCollectionEnabled(usageData)
             }
     }
 
