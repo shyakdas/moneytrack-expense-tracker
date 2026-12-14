@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">التحديثات والأخبار</string>
+    <string name="push_channel_description">ميزات جديدة ونصائح من MoneyTrack. إيقافها لا يوقف تذكيرات المصروفات.</string>
+</resources>

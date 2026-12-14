@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">업데이트 및 소식</string>
+    <string name="push_channel_description">MoneyTrack의 새 기능과 팁. 꺼도 지출 알림은 계속 받습니다.</string>
+</resources>

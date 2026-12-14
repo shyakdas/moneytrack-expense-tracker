@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">Novedades y actualizaciones</string>
+    <string name="push_channel_description">Funciones nuevas y consejos de MoneyTrack. Si lo desactivas, seguirás recibiendo los recordatorios de gastos.</string>
+</resources>

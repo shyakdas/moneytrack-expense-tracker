@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">అప్‌డేట్‌లు, వార్తలు</string>
+    <string name="push_channel_description">MoneyTrack నుండి కొత్త ఫీచర్లు, చిట్కాలు. దీన్ని ఆఫ్ చేసినా ఖర్చు రిమైండర్‌లు వస్తూనే ఉంటాయి.</string>
+</resources>

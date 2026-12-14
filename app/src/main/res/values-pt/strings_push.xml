@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">Atualizações e novidades</string>
+    <string name="push_channel_description">Novos recursos e dicas do MoneyTrack. Se desativar, você continua recebendo os lembretes de despesas.</string>
+</resources>

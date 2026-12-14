@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">Updates and news</string>
+    <string name="push_channel_description">New features and tips from MoneyTrack. Turning this off keeps your expense reminders.</string>
+</resources>

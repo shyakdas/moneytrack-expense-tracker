@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="push_channel_name">اپ ڈیٹس اور خبریں</string>
+    <string name="push_channel_description">MoneyTrack کی نئی خصوصیات اور تجاویز۔ اسے بند کرنے پر بھی اخراجات کی یاد دہانیاں ملتی رہیں گی۔</string>
+</resources>
