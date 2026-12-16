@@ -4,8 +4,11 @@ package com.moneytrack.transaction.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.moneytrack.locale.CurrencyFormatter
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.expense.domain.usecase.ObserveCategoriesUseCase
+import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.usecase.DeleteTransactionUseCase
@@ -25,6 +28,7 @@ class TransactionViewModel @Inject constructor(
     observeCategoriesUseCase: ObserveCategoriesUseCase,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val currencyFormatter: CurrencyFormatter,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _transactions = MutableStateFlow<List<TransactionRecord>>(emptyList())
@@ -97,6 +101,7 @@ class TransactionViewModel @Inject constructor(
 
     fun onMonthSelected(month: TransactionMonthOption) {
         _selectedMonth.update { month }
+        analytics.logEvent(Events.monthChanged(screen = "transaction"))
         updateUiState()
     }
 
@@ -112,17 +117,20 @@ class TransactionViewModel @Inject constructor(
 
     fun onSortOptionSelected(option: TransactionSortOption) {
         _selectedSortOption.update { option }
+        analytics.logEvent(Events.transactionSorted(option))
         updateUiState()
     }
 
     fun onCategorySelected(category: String) {
         _selectedCategory.update { category }
+        analytics.logEvent(Events.transactionFiltered(filtered = category != ALL_CATEGORIES_FILTER))
         updateUiState()
     }
 
     fun deleteTransaction(transactionId: Long) {
         viewModelScope.launch {
             deleteTransactionUseCase(transactionId)
+            analytics.logEvent(Events.transactionDeleted(source = "transaction"))
         }
     }
 }

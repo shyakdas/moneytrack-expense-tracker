@@ -4,6 +4,9 @@ package com.moneytrack.pinauth.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.security.domain.model.PinSetupStatus
 import com.moneytrack.security.domain.usecase.GetPinSetupStatusUseCase
 import com.moneytrack.security.domain.usecase.VerifyPinUseCase
@@ -24,6 +27,7 @@ private const val PIN_LENGTH = 4
 class PinAuthViewModel @Inject constructor(
     private val getPinSetupStatusUseCase: GetPinSetupStatusUseCase,
     private val verifyPinUseCase: VerifyPinUseCase,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PinAuthUiState())
@@ -101,8 +105,10 @@ class PinAuthViewModel @Inject constructor(
         viewModelScope.launch {
             val isValid = verifyPinUseCase(state.enteredPin)
             if (isValid) {
+                analytics.logEvent(Events.appUnlocked(method = "pin"))
                 _events.send(PinAuthEvent.Authenticated)
             } else {
+                analytics.logEvent(Events.appUnlockFailed(method = "pin"))
                 _uiState.update {
                     it.copy(
                         enteredPin = "",
@@ -124,9 +130,11 @@ class PinAuthViewModel @Inject constructor(
 
     private fun handleBiometricResult(success: Boolean) {
         if (success) {
+            analytics.logEvent(Events.appUnlocked(method = "biometric"))
             // The prompt stays marked as open, so the unlock buttons don't flash on the way out.
             viewModelScope.launch { _events.send(PinAuthEvent.Authenticated) }
         } else {
+            analytics.logEvent(Events.appUnlockFailed(method = "biometric"))
             _uiState.update { it.copy(showBiometricError = true, isBiometricPromptShowing = false) }
         }
     }

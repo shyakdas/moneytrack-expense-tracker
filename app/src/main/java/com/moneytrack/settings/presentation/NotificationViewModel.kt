@@ -4,6 +4,9 @@ package com.moneytrack.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.reminder.domain.usecase.ObserveReminderNotificationSettingsUseCase
 import com.moneytrack.reminder.domain.usecase.UpdateReminderNotificationSettingsUseCase
 import com.moneytrack.reminder.notification.ReminderSchedule
@@ -22,6 +25,7 @@ import kotlinx.coroutines.launch
 class NotificationViewModel @Inject constructor(
     observeReminderNotificationSettingsUseCase: ObserveReminderNotificationSettingsUseCase,
     private val updateReminderNotificationSettingsUseCase: UpdateReminderNotificationSettingsUseCase,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _events = MutableSharedFlow<NotificationEvent>(
@@ -52,6 +56,7 @@ class NotificationViewModel @Inject constructor(
                 notificationsPerDay = notificationsPerDay,
                 reminderMessage = uiState.value.reminderMessage,
             )
+            analytics.logEvent(Events.remindersPerDayChanged(notificationsPerDay))
             _events.emit(NotificationEvent.Completed)
         }
     }

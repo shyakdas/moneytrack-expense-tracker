@@ -4,6 +4,9 @@ package com.moneytrack.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.profile.domain.model.ExportDataType
 import com.moneytrack.profile.domain.model.ExportDateRange
@@ -25,6 +28,7 @@ import kotlinx.coroutines.launch
 class ExportDataViewModel @Inject constructor(
     private val buildTransactionExportUseCase: BuildTransactionExportUseCase,
     private val currencyFormatter: CurrencyFormatter,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ExportDataUiState())
@@ -50,6 +54,10 @@ class ExportDataViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isExporting = true) }
+            val started = _uiState.value
+            analytics.logEvent(
+                Events.exportStarted(started.selectedDataType, started.selectedDateRange, started.selectedFormat),
+            )
             val dateRange = _uiState.value.selectedDateRange
             runCatching {
                 when (_uiState.value.selectedFormat) {
@@ -59,6 +67,7 @@ class ExportDataViewModel @Inject constructor(
             }.onSuccess { payload ->
                 _events.emit(ExportDataEvent.RequestDocumentCreation(payload))
             }.onFailure {
+                analytics.logEvent(Events.exportFinished(_uiState.value.selectedFormat, success = false))
                 _uiState.update { it.copy(isExporting = false) }
             }
         }
@@ -70,6 +79,7 @@ class ExportDataViewModel @Inject constructor(
     fun onExportDocumentCreated(success: Boolean) {
         viewModelScope.launch {
             _uiState.update { it.copy(isExporting = false) }
+            analytics.logEvent(Events.exportFinished(_uiState.value.selectedFormat, success))
             if (success) {
                 _events.emit(ExportDataEvent.Completed)
             }

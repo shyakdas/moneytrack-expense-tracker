@@ -86,7 +86,7 @@ private fun HomeRouteContent(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
         hasNotificationPermission = granted || context.hasNotificationPermission()
-        notificationPermissionViewModel.markPermissionPromptHandled()
+        notificationPermissionViewModel.onPermissionResult(granted)
         notificationPermissionViewModel.hidePermissionPrompt()
     }
 

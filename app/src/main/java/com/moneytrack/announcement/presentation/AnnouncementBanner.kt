@@ -36,6 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.moneytrack.R
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.rememberAnalyticsTracker
 import com.moneytrack.announcement.domain.Announcement
 import com.moneytrack.announcement.domain.AnnouncementLevel
 import com.moneytrack.announcement.domain.AnnouncementLink
@@ -89,6 +91,7 @@ private fun AnnouncementCard(
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
+    val analytics = rememberAnalyticsTracker()
     val warning = announcement.level == AnnouncementLevel.WARNING
     val container = if (warning) AppTheme.colors.errorContainer else AppTheme.colors.surface
     val content = if (warning) AppTheme.colors.error else AppTheme.colors.onSurface
@@ -131,7 +134,10 @@ private fun AnnouncementCard(
                 SmallButton(
                     text = link.label ?: stringResource(R.string.announcement_learn_more),
                     // No browser to open it is not worth a crash; the message itself still shows.
-                    onClick = { runCatching { uriHandler.openUri(link.url) } },
+                    onClick = {
+                        analytics.logEvent(Events.announcementLinkOpened(announcement.id))
+                        runCatching { uriHandler.openUri(link.url) }
+                    },
                     variant = ButtonVariant.GHOST
                 )
             }

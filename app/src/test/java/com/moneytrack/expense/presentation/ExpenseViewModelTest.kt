@@ -2,6 +2,7 @@
 
 package com.moneytrack.expense.presentation
 
+import com.moneytrack.analytics.FakeAnalyticsTracker
 import com.moneytrack.expense.domain.model.ExpenseCategory
 import com.moneytrack.expense.domain.model.ExpenseSubmissionResult
 import com.moneytrack.expense.domain.model.PaymentMethod
@@ -531,6 +532,44 @@ class ExpenseViewModelTest {
         assertEquals(0, moments)
     }
 
+    @Test
+    fun submitExpense_logsExpenseSavedWithoutTheUsersText() = runTest {
+        val analytics = FakeAnalyticsTracker()
+        val viewModel = createViewModel(expenseRepository = FakeExpenseRepository(), analytics = analytics)
+
+        viewModel.onAmountChanged("120")
+        viewModel.onDescriptionChanged("Dinner with Asha")
+        viewModel.onPaymentMethodSelected(PaymentMethod.CARD)
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        val saved = analytics.events.single { it.name == "expense_saved" }
+        assertEquals("new", saved.params["source"])
+        assertEquals("card", saved.params["payment_method"])
+        assertEquals("false", saved.params["has_attachment"])
+        assertFalse(saved.params.values.any { it.contains("Dinner") || it.contains("120") })
+    }
+
+    @Test
+    fun submitExpense_editingAnExpense_logsAnEdit() = runTest {
+        val analytics = FakeAnalyticsTracker()
+        val viewModel = createViewModel(
+            expenseRepository = FakeExpenseRepository(),
+            transactionRepository = FakeTransactionRepository(saved = listOf(savedExpense())),
+            analytics = analytics,
+        )
+        advanceUntilIdle()
+
+        viewModel.initializeEdit(expenseId = 11L)
+        advanceUntilIdle()
+        viewModel.submitExpense()
+        advanceUntilIdle()
+
+        val saved = analytics.events.single { it.name == "expense_saved" }
+        assertEquals("edit", saved.params["source"])
+        assertEquals("true", saved.params["has_attachment"])
+    }
+
     private fun savedExpense() = TransactionRecord(
         id = 11L,
         title = "Food",
@@ -551,6 +590,7 @@ class ExpenseViewModelTest {
         transactionRepository: FakeTransactionRepository = FakeTransactionRepository(),
         paymentDraftRepository: FakePaymentDraftRepository = FakePaymentDraftRepository(),
         reviewMoments: ReviewMoments = ReviewMoments {},
+        analytics: FakeAnalyticsTracker = FakeAnalyticsTracker(),
     ): ExpenseViewModel {
         val countryProvider = FakeCountryProvider()
         val currencyCatalog = CurrencyCatalog()
@@ -578,6 +618,7 @@ class ExpenseViewModelTest {
             transactionRepository = transactionRepository,
             paymentDraftRepository = paymentDraftRepository,
             reviewMoments = reviewMoments,
+            analytics = analytics,
         )
     }
 

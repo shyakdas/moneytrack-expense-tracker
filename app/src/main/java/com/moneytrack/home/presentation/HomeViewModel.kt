@@ -4,32 +4,36 @@ package com.moneytrack.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.home.domain.model.Budget
 import com.moneytrack.home.domain.usecase.ObserveBudgetUseCase
 import com.moneytrack.home.domain.usecase.UpsertBudgetUseCase
 import com.moneytrack.locale.CurrencyFormatter
+import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
 import com.moneytrack.transaction.domain.model.TransactionRecord
 import com.moneytrack.transaction.domain.model.TransactionRecordType
-import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
-import com.moneytrack.transaction.domain.usecase.ObserveTransactionsUseCase
 import com.moneytrack.transaction.domain.usecase.DeleteTransactionUseCase
+import com.moneytrack.transaction.domain.usecase.ObserveTransactionsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Calendar
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
+@Suppress("LongParameterList")
 class HomeViewModel @Inject constructor(
     observeBudgetUseCase: ObserveBudgetUseCase,
     observeTransactionsUseCase: ObserveTransactionsUseCase,
@@ -37,6 +41,7 @@ class HomeViewModel @Inject constructor(
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val upsertBudgetUseCase: UpsertBudgetUseCase,
     private val currencyFormatter: CurrencyFormatter,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _budget = MutableStateFlow<Budget?>(null)
@@ -173,6 +178,7 @@ class HomeViewModel @Inject constructor(
                 amount = amount,
                 description = description?.takeIf { it.isNotBlank() },
             )
+            analytics.logEvent(Events.budgetSaved)
         }
     }
 
@@ -182,10 +188,12 @@ class HomeViewModel @Inject constructor(
 
     fun onTimeRangeSelected(range: String) {
         _selectedRange.update { range }
+        analytics.logEvent(Events.timeRangeChanged(range))
     }
 
     fun onMonthSelected(month: HomeMonthOption) {
         _selectedMonth.update { month }
+        analytics.logEvent(Events.monthChanged(screen = "home"))
     }
 
     fun onYearSelected(year: Int) {
@@ -197,6 +205,7 @@ class HomeViewModel @Inject constructor(
     fun deleteTransaction(transactionId: Long) {
         viewModelScope.launch {
             deleteTransactionUseCase(transactionId)
+            analytics.logEvent(Events.transactionDeleted(source = "home"))
         }
     }
 

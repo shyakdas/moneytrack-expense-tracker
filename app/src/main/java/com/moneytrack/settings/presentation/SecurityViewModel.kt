@@ -4,6 +4,9 @@ package com.moneytrack.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.security.domain.model.PinSetupStatus
 import com.moneytrack.security.domain.usecase.ClearAppLockUseCase
 import com.moneytrack.security.domain.usecase.CompletePinSetupWithBiometricUseCase
@@ -23,6 +26,7 @@ class SecurityViewModel @Inject constructor(
     getPinSetupStatusUseCase: GetPinSetupStatusUseCase,
     private val completePinSetupWithBiometricUseCase: CompletePinSetupWithBiometricUseCase,
     private val clearAppLockUseCase: ClearAppLockUseCase,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _events = Channel<SecurityEvent>(capacity = Channel.BUFFERED)
@@ -53,9 +57,11 @@ class SecurityViewModel @Inject constructor(
     }
 
     fun onBiometricSelectionResult(success: Boolean) {
+        analytics.logEvent(Events.biometricResult(success, source = "settings"))
         if (!success) return
         viewModelScope.launch {
             completePinSetupWithBiometricUseCase()
+            analytics.logEvent(Events.appLockChanged(method = "biometric", source = "settings"))
             _events.send(SecurityEvent.Completed)
         }
     }
@@ -63,6 +69,7 @@ class SecurityViewModel @Inject constructor(
     private fun disableSecurity() {
         viewModelScope.launch {
             clearAppLockUseCase()
+            analytics.logEvent(Events.appLockChanged(method = "none", source = "settings"))
             _events.send(SecurityEvent.Completed)
         }
     }

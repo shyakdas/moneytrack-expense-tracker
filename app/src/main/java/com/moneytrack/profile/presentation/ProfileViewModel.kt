@@ -4,6 +4,9 @@ package com.moneytrack.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.profile.domain.repository.ProfilePhoto
 import com.moneytrack.profile.domain.repository.ProfilePhotoRepository
 import com.moneytrack.profile.domain.usecase.ClearLocalDataUseCase
@@ -26,6 +29,7 @@ class ProfileViewModel @Inject constructor(
     private val saveProfileDisplayNameUseCase: SaveProfileDisplayNameUseCase,
     private val clearLocalDataUseCase: ClearLocalDataUseCase,
     private val profilePhotoRepository: ProfilePhotoRepository,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _draftName = MutableStateFlow("")
@@ -78,6 +82,7 @@ class ProfileViewModel @Inject constructor(
     )
 
     fun showEditSheet() {
+        analytics.logEvent(Events.sheetOpened("edit_profile"))
         _draftName.update { uiState.value.name }
         _isEditSheetVisible.update { true }
     }
@@ -92,6 +97,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun showClearDataSheet() {
+        analytics.logEvent(Events.sheetOpened("clear_data"))
         _isClearDataSheetVisible.update { true }
     }
 
@@ -102,6 +108,7 @@ class ProfileViewModel @Inject constructor(
     fun clearLocalData() {
         viewModelScope.launch {
             clearLocalDataUseCase()
+            analytics.logEvent(Events.localDataCleared)
             _isClearDataSheetVisible.update { false }
             _clearDataCompleted.update { true }
         }
@@ -112,6 +119,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun showPhotoSheet() {
+        analytics.logEvent(Events.sheetOpened("profile_photo"))
         _photoState.update { it.copy(isSheetVisible = true) }
     }
 
@@ -126,6 +134,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _photoState.update { it.copy(isSaving = true, failed = false) }
             val saved = profilePhotoRepository.savePhoto(uri)
+            if (saved) analytics.logEvent(Events.profilePhotoChanged)
             _photoState.update { it.copy(isSaving = false, failed = !saved) }
         }
     }
@@ -133,6 +142,7 @@ class ProfileViewModel @Inject constructor(
     fun removePhoto() {
         _photoState.update { it.copy(isSheetVisible = false) }
         viewModelScope.launch { profilePhotoRepository.removePhoto() }
+        analytics.logEvent(Events.profilePhotoRemoved)
     }
 
     fun onPhotoFailureShown() {
@@ -145,6 +155,7 @@ class ProfileViewModel @Inject constructor(
 
         viewModelScope.launch {
             saveProfileDisplayNameUseCase(displayName = trimmedName)
+            analytics.logEvent(Events.profileNameSaved)
             _isEditSheetVisible.update { false }
             _draftName.update { "" }
         }

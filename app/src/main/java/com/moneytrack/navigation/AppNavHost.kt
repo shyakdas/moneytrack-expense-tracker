@@ -14,32 +14,35 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.rememberAnalyticsTracker
+import com.moneytrack.analytics.screenNameFor
 import com.moneytrack.expense.presentation.ExpenseRoute
 import com.moneytrack.home.presentation.HomeRoute
-import com.moneytrack.onboarding.presentation.OnboardingRoute
-import com.moneytrack.pinauth.presentation.PinAuthRoute
-import com.moneytrack.profile.presentation.ExportDataRoute
-import com.moneytrack.pinsetup.presentation.PinSetupRoute
 import com.moneytrack.insights.payments.PaymentAlertsRoute
 import com.moneytrack.insights.presentation.StatementViewerRoute
 import com.moneytrack.insights.presentation.StatementsRoute
+import com.moneytrack.onboarding.presentation.OnboardingRoute
+import com.moneytrack.pinauth.presentation.PinAuthRoute
+import com.moneytrack.pinsetup.presentation.PinSetupRoute
+import com.moneytrack.profile.presentation.ExportDataRoute
 import com.moneytrack.profile.presentation.ProfileRoute
 import com.moneytrack.settings.presentation.AboutRoute
-import com.moneytrack.settings.presentation.PrivacyPolicyScreen
 import com.moneytrack.settings.presentation.CurrencyRoute
 import com.moneytrack.settings.presentation.NotificationRoute
+import com.moneytrack.settings.presentation.PrivacyPolicyScreen
 import com.moneytrack.settings.presentation.SecurityRoute
-import com.moneytrack.settings.presentation.SettingsScreenActions
 import com.moneytrack.settings.presentation.SettingsRoute
+import com.moneytrack.settings.presentation.SettingsScreenActions
 import com.moneytrack.settings.presentation.ThemeRoute
 import com.moneytrack.transaction.presentation.TransactionRoute
 import ui.theme.MotionTokens
@@ -56,6 +59,7 @@ fun AppNavHost(
     val navController = rememberNavController()
     val currentBackStackEntry = navController.currentBackStackEntryAsState().value
     val currentRoute = currentBackStackEntry?.destination?.route
+    TrackScreenViews(currentRoute)
 
     LaunchedEffect(forcePinAuth, currentRoute) {
         if (forcePinAuth) {
@@ -382,6 +386,17 @@ private const val MONTH_KEY_ARG = "monthKey"
 private const val NO_EXPENSE_ID = -1L
 private val EXPENSE_ROUTE_WITH_OPTIONAL_ID =
     "${AppDestination.Expense.route}?$EXPENSE_ID_ARG={$EXPENSE_ID_ARG}&$DRAFT_ID_ARG={$DRAFT_ID_ARG}"
+
+/** One screen_view each time a screen opens, plus the by-name events Picmorrow also sends for shared screens. */
+@Composable
+private fun TrackScreenViews(currentRoute: String?) {
+    val analytics = rememberAnalyticsTracker()
+    LaunchedEffect(currentRoute) {
+        val screenName = currentRoute?.let(::screenNameFor) ?: return@LaunchedEffect
+        analytics.logScreen(screenName)
+        Events.forScreen(screenName)?.let(analytics::logEvent)
+    }
+}
 
 private val topLevelRoutes = setOf(
     AppDestination.Home.route,

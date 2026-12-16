@@ -4,6 +4,9 @@ package com.moneytrack.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.insights.data.InsightsSettings
 import com.moneytrack.insights.data.InsightsSettingsRepository
 import com.moneytrack.locale.CurrencyCatalog
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
+@Suppress("LongParameterList")
 class SettingsViewModel @Inject constructor(
     observeReminderNotificationSettingsUseCase: ObserveReminderNotificationSettingsUseCase,
     getPinSetupStatusUseCase: GetPinSetupStatusUseCase,
@@ -30,6 +34,7 @@ class SettingsViewModel @Inject constructor(
     observeAppThemeModeUseCase: ObserveAppThemeModeUseCase,
     private val currencyCatalog: CurrencyCatalog,
     private val insightsSettingsRepository: InsightsSettingsRepository,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val baseState = SettingsUiState(
@@ -61,12 +66,15 @@ class SettingsViewModel @Inject constructor(
 
     fun setBudgetWarnings(enabled: Boolean) {
         viewModelScope.launch { insightsSettingsRepository.setBudgetWarnings(enabled) }
+        analytics.logEvent(Events.budgetWarningsToggled(enabled))
     }
 
     fun setMonthlySummary(enabled: Boolean) {
         viewModelScope.launch { insightsSettingsRepository.setMonthlySummary(enabled) }
+        analytics.logEvent(Events.monthlySummaryToggled(enabled))
     }
 
+    // The two privacy switches are never logged, so turning tracking off sends nothing.
     fun setUsageData(enabled: Boolean) {
         viewModelScope.launch { insightsSettingsRepository.setUsageData(enabled) }
     }

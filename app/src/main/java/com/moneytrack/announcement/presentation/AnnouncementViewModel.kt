@@ -5,6 +5,9 @@ package com.moneytrack.announcement.presentation
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.announcement.domain.Announcement
 import com.moneytrack.announcement.domain.AnnouncementConfig
 import com.moneytrack.announcement.domain.DismissedAnnouncementRepository
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -27,14 +31,19 @@ import kotlinx.coroutines.launch
 class AnnouncementViewModel @Inject constructor(
     private val readAnnouncement: ReadAnnouncementUseCase,
     private val config: AnnouncementConfig,
-    private val repository: DismissedAnnouncementRepository
+    private val repository: DismissedAnnouncementRepository,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val current = MutableStateFlow(readAnnouncement())
+    private val loggedIds = mutableSetOf<String>()
 
     val announcement: StateFlow<Announcement?> =
         combine(current, repository.dismissedId) { announcement, dismissedId ->
             announcement?.takeIf { it.id != dismissedId }
+        }.onEach { shown ->
+            // Once per announcement while the app is open, not on every recomposition or resubscribe.
+            if (shown != null && loggedIds.add(shown.id)) analytics.logEvent(Events.announcementShown(shown.id))
         }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
     init {
@@ -46,6 +55,7 @@ class AnnouncementViewModel @Inject constructor(
 
     @Suppress("TooGenericExceptionCaught")
     fun onDismiss(announcement: Announcement) {
+        analytics.logEvent(Events.announcementDismissed(announcement.id))
         viewModelScope.launch {
             try {
                 repository.dismiss(announcement.id)

@@ -4,19 +4,22 @@ package com.moneytrack.pinsetup.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
+import com.moneytrack.security.domain.usecase.CompletePinSetupWithBiometricUseCase
+import com.moneytrack.security.domain.usecase.CompletePinSetupWithPinUseCase
+import com.moneytrack.security.domain.usecase.SkipPinSetupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.moneytrack.security.domain.usecase.CompletePinSetupWithBiometricUseCase
-import com.moneytrack.security.domain.usecase.CompletePinSetupWithPinUseCase
-import com.moneytrack.security.domain.usecase.SkipPinSetupUseCase
-import javax.inject.Inject
 
 private const val PIN_LENGTH = 4
 private const val MAX_CONFIRM_ATTEMPTS = 3
@@ -27,6 +30,7 @@ class PinSetupViewModel @Inject constructor(
     private val completePinSetupWithPinUseCase: CompletePinSetupWithPinUseCase,
     private val completePinSetupWithBiometricUseCase: CompletePinSetupWithBiometricUseCase,
     private val skipPinSetupUseCase: SkipPinSetupUseCase,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PinSetupUiState())
@@ -65,6 +69,7 @@ class PinSetupViewModel @Inject constructor(
     private fun completeWithBiometric() {
         viewModelScope.launch {
             completePinSetupWithBiometricUseCase()
+            analytics.logEvent(Events.appLockChanged(method = "biometric", source = SOURCE))
             showSuccessThenComplete()
         }
     }
@@ -72,6 +77,7 @@ class PinSetupViewModel @Inject constructor(
     private fun skipSetup() {
         viewModelScope.launch {
             skipPinSetupUseCase()
+            analytics.logEvent(Events.appLockChanged(method = "none", source = SOURCE))
             _events.send(PinSetupEvent.Completed)
         }
     }
@@ -135,6 +141,7 @@ class PinSetupViewModel @Inject constructor(
                 if (state.enteredPin == state.firstPin) {
                     viewModelScope.launch {
                         completePinSetupWithPinUseCase(state.enteredPin)
+                        analytics.logEvent(Events.appLockChanged(method = "pin", source = SOURCE))
                         showSuccessThenComplete()
                     }
                 } else {
@@ -188,5 +195,10 @@ class PinSetupViewModel @Inject constructor(
         }
         delay(SUCCESS_DELAY_MS)
         _events.send(PinSetupEvent.Completed)
+    }
+
+    private companion object {
+        /** The lock set up when the app is first opened, or from Settings > Security. */
+        const val SOURCE = "pin_setup"
     }
 }
