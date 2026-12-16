@@ -2,9 +2,10 @@
 
 package com.moneytrack.review.domain
 
+import android.util.Log
 import com.moneytrack.analytics.AnalyticsTracker
 import com.moneytrack.analytics.Events
-import android.util.Log
+import com.moneytrack.crash.FirebaseCrashReporter
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
@@ -36,7 +37,10 @@ class AskForReviewUseCase(
         config = config,
         currentTimeMillis = System::currentTimeMillis,
         promptDelayMillis = DEFAULT_PROMPT_DELAY_MILLIS,
-        logError = { error -> Log.w(LOG_TAG, "Could not decide on a review prompt", error) },
+        logError = { error ->
+            Log.w(LOG_TAG, "Could not decide on a review prompt", error)
+            FirebaseCrashReporter.recordNonFatal(error, where = "review_prompt")
+        },
         onAsked = { savedExpenses -> analytics.logEvent(Events.reviewPromptRequested(savedExpenses)) }
     )
 

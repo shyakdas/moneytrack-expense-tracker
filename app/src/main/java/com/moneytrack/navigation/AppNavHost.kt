@@ -48,13 +48,15 @@ import com.moneytrack.transaction.presentation.TransactionRoute
 import ui.theme.MotionTokens
 
 @Composable
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 fun AppNavHost(
     startDestination: String,
     forcePinAuth: Boolean,
     onForcePinAuthHandled: () -> Unit,
     onPinAuthenticated: () -> Unit,
     modifier: Modifier = Modifier,
+    linkRoute: String? = null,
+    onLinkHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val currentBackStackEntry = navController.currentBackStackEntryAsState().value
@@ -69,6 +71,20 @@ fun AppNavHost(
                 }
             }
             onForcePinAuthHandled()
+        }
+    }
+
+    // An App Link (see WebLinks) waits until onboarding and the PIN are done, then opens its screen.
+    LaunchedEffect(linkRoute, currentRoute, forcePinAuth) {
+        if (linkRoute != null && !forcePinAuth && currentRoute in topLevelRoutes) {
+            if (linkRoute in topLevelRoutes) {
+                navController.navigateToTopLevel(linkRoute)
+            } else {
+                navController.navigate(linkRoute) {
+                    launchSingleTop = true
+                }
+            }
+            onLinkHandled()
         }
     }
 
