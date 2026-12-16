@@ -11,6 +11,10 @@ import com.moneytrack.insights.Spend
 import com.moneytrack.insights.data.InsightsSettingsRepository
 import com.moneytrack.insights.notification.InsightNotifications
 import com.moneytrack.locale.CurrencyFormatter
+import com.moneytrack.performance.PerformanceMonitor
+import com.moneytrack.performance.TraceKey
+import com.moneytrack.performance.TraceName
+import com.moneytrack.performance.measure
 import com.moneytrack.profile.domain.model.ExportCategoryTotal
 import com.moneytrack.profile.domain.model.ExportReport
 import com.moneytrack.profile.presentation.StatementPdfContent
@@ -45,6 +49,7 @@ class MonthlyStatementGenerator @Inject constructor(
     private val budgetRepository: BudgetRepository,
     private val settingsRepository: InsightsSettingsRepository,
     private val currencyFormatter: CurrencyFormatter,
+    private val performance: PerformanceMonitor,
 ) {
     private val mutex = Mutex()
 
@@ -65,12 +70,18 @@ class MonthlyStatementGenerator @Inject constructor(
         withContext(Dispatchers.IO) {
             val lastMonth = StatementMonth.of(nowEpochMillis).previous()
             val months = generateSequence(lastMonth) { it.previous() }.take(MONTHS_BACK).toList()
-            val records = transactionRepository.getTransactionsFrom(months.last().previous().startEpochMillis)
-            months.forEach { month ->
-                if (fileFor(month).exists()) return@forEach
-                val review = review(month, records) ?: return@forEach
-                val written = write(month, records.filter { it.occurredAtEpochMillis in month }, review)
-                if (written && month == lastMonth) announce(month, review)
+            val missing = months.filterNot { fileFor(it).exists() }
+            if (missing.isEmpty()) return@withContext
+            performance.createTrace(TraceName.STATEMENTS_CATCH_UP).measure { trace ->
+                val records = transactionRepository.getTransactionsFrom(months.last().previous().startEpochMillis)
+                var writtenCount = 0L
+                missing.forEach { month ->
+                    val review = review(month, records) ?: return@forEach
+                    val written = write(month, records.filter { it.occurredAtEpochMillis in month }, review)
+                    if (written) writtenCount++
+                    if (written && month == lastMonth) announce(month, review)
+                }
+                trace.putMetric(TraceKey.STATEMENTS_WRITTEN, writtenCount)
             }
         }
     }
