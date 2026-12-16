@@ -9,6 +9,11 @@ import com.moneytrack.analytics.Events
 import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.crash.FirebaseCrashReporter
 import com.moneytrack.locale.CurrencyFormatter
+import com.moneytrack.performance.NoOpPerformanceMonitor
+import com.moneytrack.performance.PerformanceMonitor
+import com.moneytrack.performance.TraceKey
+import com.moneytrack.performance.TraceName
+import com.moneytrack.performance.measure
 import com.moneytrack.profile.domain.model.ExportDataType
 import com.moneytrack.profile.domain.model.ExportDateRange
 import com.moneytrack.profile.domain.model.ExportFormat
@@ -29,6 +34,7 @@ import kotlinx.coroutines.launch
 class ExportDataViewModel @Inject constructor(
     private val buildTransactionExportUseCase: BuildTransactionExportUseCase,
     private val currencyFormatter: CurrencyFormatter,
+    private val performance: PerformanceMonitor = NoOpPerformanceMonitor,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
@@ -60,10 +66,14 @@ class ExportDataViewModel @Inject constructor(
                 Events.exportStarted(started.selectedDataType, started.selectedDateRange, started.selectedFormat),
             )
             val dateRange = _uiState.value.selectedDateRange
+            val format = _uiState.value.selectedFormat
             runCatching {
-                when (_uiState.value.selectedFormat) {
-                    ExportFormat.PDF -> buildTransactionExportUseCase.report(dateRange = dateRange)
-                    ExportFormat.CSV -> buildTransactionExportUseCase(dateRange = dateRange)
+                performance.createTrace(TraceName.EXPORT_BUILD).measure { trace ->
+                    trace.putAttribute(TraceKey.FORMAT, format.name.lowercase())
+                    when (format) {
+                        ExportFormat.PDF -> buildTransactionExportUseCase.report(dateRange = dateRange)
+                        ExportFormat.CSV -> buildTransactionExportUseCase(dateRange = dateRange)
+                    }
                 }
             }.onSuccess { payload ->
                 _events.emit(ExportDataEvent.RequestDocumentCreation(payload))
