@@ -3,6 +3,7 @@
 package com.moneytrack
 
 import android.app.Application
+import com.moneytrack.crash.FirebaseCrashReporter
 import com.moneytrack.expense.scheduler.RecurringExpenseRescheduler
 import com.moneytrack.insights.InsightsStarter
 import com.moneytrack.reminder.notification.ExpenseReminderNotification
@@ -26,6 +27,12 @@ class MoneyTrackApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        FirebaseCrashReporter.setBuildKeys(
+            versionName = BuildConfig.VERSION_NAME,
+            versionCode = BuildConfig.VERSION_CODE,
+            buildType = BuildConfig.BUILD_TYPE,
+            environment = BuildConfig.ENVIRONMENT,
+        )
         ExpenseReminderNotification.ensureChannel(this)
         ExpenseReminderScheduler.scheduleAll(this)
         recurringExpenseRescheduler.rescheduleAll(this)

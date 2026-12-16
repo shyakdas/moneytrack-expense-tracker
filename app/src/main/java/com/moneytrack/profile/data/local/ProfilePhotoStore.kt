@@ -14,6 +14,7 @@ import android.media.ExifInterface
 import android.net.Uri
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
+import com.moneytrack.crash.FirebaseCrashReporter
 import com.moneytrack.profile.domain.repository.ProfilePhoto
 import com.moneytrack.profile.domain.repository.ProfilePhotoRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -53,7 +54,7 @@ class ProfilePhotoStore @Inject constructor(
                 temporary.delete()
             }
             photo.value = currentPhoto()
-        }.isSuccess
+        }.onFailure { FirebaseCrashReporter.recordNonFatal(it, where = "profile_photo_save") }.isSuccess
     }
 
     override suspend fun removePhoto() {
