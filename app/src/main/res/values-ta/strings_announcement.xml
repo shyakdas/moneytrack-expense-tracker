@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="announcement_close">அறிவிப்பை மூடு</string>
+    <string name="announcement_learn_more">மேலும் அறிக</string>
+</resources>

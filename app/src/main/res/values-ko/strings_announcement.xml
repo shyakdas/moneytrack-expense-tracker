@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 shyakdas -->
+
+<resources>
+    <string name="announcement_close">공지 닫기</string>
+    <string name="announcement_learn_more">자세히 알아보기</string>
+</resources>
