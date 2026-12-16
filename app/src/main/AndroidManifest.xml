@@ -28,6 +28,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MoneyTrack">
 
+        <!-- Off for a flavor whose Firebase config has a placeholder API key (see app/build.gradle.kts). -->
+        <meta-data
+            android:name="firebase_performance_collection_deactivated"
+            android:value="${firebasePerformanceDeactivated}" />
         <!-- Push messages from the Firebase console land on their own channel, apart from expense reminders. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

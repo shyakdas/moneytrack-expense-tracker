@@ -15,6 +15,14 @@ plugins {
     jacoco
 }
 
+// A flavor whose google-services.json still holds a placeholder API key (the dev file in a fresh clone,
+// a fork or the CI emulator) can't reach Firebase. Performance Monitoring crashes on start with such a
+// key, so the manifest switches its collection off for that flavor.
+fun hasRealFirebaseKey(flavor: String): Boolean {
+    val config = file("src/$flavor/google-services.json")
+    return config.exists() && Regex("\"current_key\"\\s*:\\s*\"AIza").containsMatchIn(config.readText())
+}
+
 android {
     namespace = "com.moneytrack"
     compileSdk = 37
@@ -91,11 +99,13 @@ android {
             applicationId = "com.moneytrack.dev"
             versionNameSuffix = "-dev"
             buildConfigField("String", "ENVIRONMENT", "\"DEV\"")
+            manifestPlaceholders["firebasePerformanceDeactivated"] = !hasRealFirebaseKey("dev")
         }
 
         create("prod") {
             dimension = "environment"
             buildConfigField("String", "ENVIRONMENT", "\"PROD\"")
+            manifestPlaceholders["firebasePerformanceDeactivated"] = !hasRealFirebaseKey("prod")
         }
     }
 }
