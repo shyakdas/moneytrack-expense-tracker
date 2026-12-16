@@ -4,6 +4,9 @@ package com.moneytrack.reminder.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.locale.AppCurrencyManager
 import com.moneytrack.locale.CurrencyCatalog
 import com.moneytrack.reminder.domain.model.ReminderNotificationSettings
@@ -27,6 +30,7 @@ class NotificationPermissionViewModel @Inject constructor(
     private val setNotificationPermissionPromptHandledUseCase: SetNotificationPermissionPromptHandledUseCase,
     appCurrencyManager: AppCurrencyManager,
     currencyCatalog: CurrencyCatalog,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _isPermissionPromptVisible = MutableStateFlow(false)
@@ -61,6 +65,12 @@ class NotificationPermissionViewModel @Inject constructor(
 
     fun hidePermissionPrompt() {
         _isPermissionPromptVisible.update { false }
+    }
+
+    /** Android's answer to the notification permission prompt; the prompt then counts as handled. */
+    fun onPermissionResult(granted: Boolean) {
+        analytics.logEvent(Events.notificationPermissionResult(granted))
+        markPermissionPromptHandled()
     }
 
     fun markPermissionPromptHandled() {

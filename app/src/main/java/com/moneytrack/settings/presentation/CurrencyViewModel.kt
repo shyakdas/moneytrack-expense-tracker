@@ -4,6 +4,9 @@ package com.moneytrack.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.locale.CurrencyCatalog
 import com.moneytrack.settings.domain.model.CurrencyOption
 import com.moneytrack.settings.domain.usecase.ObserveAppCurrencyCodeUseCase
@@ -24,6 +27,7 @@ class CurrencyViewModel @Inject constructor(
     observeAppCurrencyCodeUseCase: ObserveAppCurrencyCodeUseCase,
     private val saveSelectedCurrencyCodeUseCase: SaveSelectedCurrencyCodeUseCase,
     currencyCatalog: CurrencyCatalog,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val allCurrencies = currencyCatalog.all()
@@ -62,6 +66,7 @@ class CurrencyViewModel @Inject constructor(
     fun onCurrencySelected(currencyCode: String) {
         viewModelScope.launch {
             saveSelectedCurrencyCodeUseCase(currencyCode = currencyCode)
+            analytics.logEvent(Events.currencyChanged(currencyCode))
         }
     }
 

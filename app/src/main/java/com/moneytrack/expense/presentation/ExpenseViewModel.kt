@@ -4,8 +4,11 @@ package com.moneytrack.expense.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.moneytrack.expense.domain.model.ExpenseSubmissionResult
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.expense.domain.model.ExpenseCategory
+import com.moneytrack.expense.domain.model.ExpenseSubmissionResult
 import com.moneytrack.expense.domain.model.PaymentMethod
 import com.moneytrack.expense.domain.model.RepeatFrequency
 import com.moneytrack.expense.domain.model.RepeatSchedule
@@ -48,6 +51,7 @@ class ExpenseViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val paymentDraftRepository: PaymentDraftRepository,
     private val reviewMoments: ReviewMoments = NoReviewMoments,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -153,6 +157,7 @@ class ExpenseViewModel @Inject constructor(
             state.copy(selectedCategoryId = null, selectedCategory = null, pendingCategoryName = trimmed)
         }
         viewModelScope.launch { addCategoryUseCase(trimmed) }
+        analytics.logEvent(Events.categoryCreated(source = "manual"))
     }
 
     /** Fills the form from a spoken sentence. Fields the sentence doesn't mention keep what was already there. */
@@ -163,6 +168,7 @@ class ExpenseViewModel @Inject constructor(
             nowEpochMillis = System.currentTimeMillis(),
         )
         if (draft.note.isBlank()) return
+        analytics.logEvent(Events.voiceEntryUsed(filledAmount = draft.amount != null))
         draft.amount?.let { amount -> onAmountChanged(amount.roundToLong().toString()) }
         val newCategoryName = draft.newCategoryName
             ?.takeIf { name -> _uiState.value.categories.none { it.name.equals(name, ignoreCase = true) } }
@@ -190,6 +196,7 @@ class ExpenseViewModel @Inject constructor(
         // The new category is selected once it shows up in the observed list, through pendingCategoryName.
         if (newCategoryName != null) {
             viewModelScope.launch { addCategoryUseCase(newCategoryName) }
+            analytics.logEvent(Events.categoryCreated(source = "voice"))
         }
     }
 
@@ -219,6 +226,7 @@ class ExpenseViewModel @Inject constructor(
         imageUriString: String,
         imageName: String,
     ) {
+        analytics.logEvent(Events.receiptScanned(foundAmount = scan.amount != null))
         scan.amount?.let { amount -> onAmountChanged(amount.roundToLong().toString()) }
         _uiState.update { state ->
             state.copy(
@@ -286,6 +294,7 @@ class ExpenseViewModel @Inject constructor(
         name: String,
         type: ExpenseAttachmentType,
     ) {
+        analytics.logEvent(Events.attachmentAdded(type))
         _uiState.update { state ->
             state.copy(
                 attachment = ExpenseAttachmentUiState(
@@ -298,6 +307,7 @@ class ExpenseViewModel @Inject constructor(
     }
 
     fun onAttachmentRemoved() {
+        analytics.logEvent(Events.attachmentRemoved)
         _uiState.update { state ->
             state.copy(attachment = null)
         }
@@ -307,6 +317,7 @@ class ExpenseViewModel @Inject constructor(
         frequency: RepeatFrequency,
         endAtEpochMillis: Long,
     ) {
+        analytics.logEvent(Events.repeatSet(frequency))
         _uiState.update { state ->
             state.copy(
                 repeatSchedule = ExpenseRepeatUiState(
@@ -318,6 +329,7 @@ class ExpenseViewModel @Inject constructor(
     }
 
     fun onRepeatRemoved() {
+        analytics.logEvent(Events.repeatRemoved)
         _uiState.update { state ->
             state.copy(repeatSchedule = null)
         }
@@ -348,9 +360,11 @@ class ExpenseViewModel @Inject constructor(
         val request = _uiState.value.toSubmitExpenseRequest() ?: return
 
         val draftId = _uiState.value.draftId
+        val savedEvent = _uiState.value.savedEvent(isEdit = false)
         viewModelScope.launch {
             val result = submitExpenseUseCase(request)
             draftId?.let { paymentDraftRepository.remove(it) }
+            analytics.logEvent(savedEvent)
             _events.send(ExpenseEvent.Saved(result))
             reviewMoments.onExpenseSaved()
         }
@@ -375,6 +389,7 @@ class ExpenseViewModel @Inject constructor(
                 repeatSchedule = state.repeatSchedule?.toDomain(),
                 paymentMethod = state.paymentMethod,
             )
+            analytics.logEvent(state.savedEvent(isEdit = true))
             _events.send(ExpenseEvent.Saved(result))
         }
     }
@@ -479,6 +494,14 @@ private fun RepeatSchedule.toUi(): ExpenseRepeatUiState = ExpenseRepeatUiState(
  * The chosen category, or one that voice named and is still being added (like "Cigarette" from "cigarette 50"),
  * so a quick Save doesn't file the expense under the default category.
  */
+private fun ExpenseUiState.savedEvent(isEdit: Boolean) = Events.expenseSaved(
+    isEdit = isEdit,
+    paymentMethod = paymentMethod,
+    hasAttachment = attachment != null,
+    repeats = repeatSchedule != null,
+    fromPaymentAlert = draftId != null,
+)
+
 private fun ExpenseUiState.resolvedCategoryName(): String =
     selectedCategory?.name ?: pendingCategoryName?.takeIf(String::isNotBlank) ?: DEFAULT_EXPENSE_CATEGORY
 

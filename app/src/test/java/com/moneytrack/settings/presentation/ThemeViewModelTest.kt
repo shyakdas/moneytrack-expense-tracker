@@ -2,6 +2,8 @@
 
 package com.moneytrack.settings.presentation
 
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.FakeAnalyticsTracker
 import com.moneytrack.settings.domain.model.AppThemeMode
 import com.moneytrack.settings.domain.repository.ThemePreferenceRepository
 import com.moneytrack.settings.domain.usecase.ObserveAppThemeModeUseCase
@@ -65,12 +67,26 @@ class ThemeViewModelTest {
         collectJob.cancel()
     }
 
+    @Test
+    fun onThemeModeSelected_logsThemeChanged() = runTest {
+        val analytics = FakeAnalyticsTracker()
+        val viewModel = createViewModel(FakeThemePreferenceRepository(AppThemeMode.SYSTEM), analytics)
+
+        viewModel.onThemeModeSelected(AppThemeMode.DARK)
+        advanceUntilIdle()
+
+        assertEquals(listOf(Events.themeChanged(AppThemeMode.DARK)), analytics.events)
+        assertEquals("dark", analytics.events.single().params["mode"])
+    }
+
     private fun createViewModel(
         repository: FakeThemePreferenceRepository,
+        analytics: FakeAnalyticsTracker = FakeAnalyticsTracker(),
     ): ThemeViewModel {
         return ThemeViewModel(
             observeAppThemeModeUseCase = ObserveAppThemeModeUseCase(repository),
             saveAppThemeModeUseCase = SaveAppThemeModeUseCase(repository),
+            analytics = analytics,
         )
     }
 

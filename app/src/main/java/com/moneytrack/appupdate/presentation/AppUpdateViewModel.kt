@@ -4,6 +4,9 @@ package com.moneytrack.appupdate.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.appupdate.domain.AppUpdateConfig
 import com.moneytrack.appupdate.domain.CheckForceUpdateUseCase
 import com.moneytrack.appupdate.domain.RequiredUpdate
@@ -14,6 +17,10 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /**
@@ -25,7 +32,8 @@ import kotlinx.coroutines.launch
 class AppUpdateViewModel @Inject constructor(
     private val checkForceUpdate: CheckForceUpdateUseCase,
     private val config: AppUpdateConfig,
-    private val softUpdates: SoftUpdateController
+    private val softUpdates: SoftUpdateController,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val _requiredUpdate = MutableStateFlow(checkForceUpdate())
@@ -34,6 +42,13 @@ class AppUpdateViewModel @Inject constructor(
     val softUpdate: StateFlow<SoftUpdateState> = softUpdates.state
 
     init {
+        if (_requiredUpdate.value != null) analytics.logEvent(Events.forceUpdateShown)
+        // One soft_update_shown each time the "new version" card appears.
+        softUpdates.state
+            .map { it == SoftUpdateState.Available }
+            .distinctUntilChanged()
+            .onEach { shown -> if (shown) analytics.logEvent(Events.softUpdateShown) }
+            .launchIn(viewModelScope)
         viewModelScope.launch {
             config.refresh()
             recheck()
@@ -45,14 +60,25 @@ class AppUpdateViewModel @Inject constructor(
         recheck()
     }
 
-    fun onUpdate() = softUpdates.startUpdate()
+    fun onUpdate() {
+        analytics.logEvent(Events.softUpdateAccepted)
+        softUpdates.startUpdate()
+    }
 
-    fun onRestart() = softUpdates.completeUpdate()
+    fun onRestart() {
+        analytics.logEvent(Events.softUpdateRestarted)
+        softUpdates.completeUpdate()
+    }
 
-    fun onLater() = softUpdates.dismiss()
+    fun onLater() {
+        analytics.logEvent(Events.softUpdateLater)
+        softUpdates.dismiss()
+    }
 
     private fun recheck() {
-        _requiredUpdate.value = checkForceUpdate()
-        if (_requiredUpdate.value == null) softUpdates.check()
+        val required = checkForceUpdate()
+        if (required != null && _requiredUpdate.value == null) analytics.logEvent(Events.forceUpdateShown)
+        _requiredUpdate.value = required
+        if (required == null) softUpdates.check()
     }
 }

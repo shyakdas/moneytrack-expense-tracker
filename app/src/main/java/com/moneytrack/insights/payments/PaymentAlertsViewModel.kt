@@ -4,18 +4,22 @@ package com.moneytrack.insights.payments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.insights.data.InsightsSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class PaymentAlertsViewModel @Inject constructor(
     private val settingsRepository: InsightsSettingsRepository,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     val isEnabled: StateFlow<Boolean> = settingsRepository.settings
@@ -24,6 +28,7 @@ class PaymentAlertsViewModel @Inject constructor(
 
     fun setEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setPaymentAlerts(enabled) }
+        analytics.logEvent(Events.paymentAlertsToggled(enabled))
     }
 
     private companion object {

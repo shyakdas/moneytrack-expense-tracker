@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.moneytrack.R
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.rememberAnalyticsTracker
 import ui.components.calm.HeroIcon
 import ui.components.navigation.button.LargeButton
 import ui.theme.AppTheme
@@ -39,6 +41,7 @@ import ui.theme.MoneyTrackTheme
 @Composable
 fun ForceUpdateScreen(storeUrl: String, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
+    val analytics = rememberAnalyticsTracker()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -72,7 +75,10 @@ fun ForceUpdateScreen(storeUrl: String, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(32.dp))
             LargeButton(
                 text = stringResource(R.string.app_update_required_button),
-                onClick = { runCatching { uriHandler.openUri(storeUrl) } },
+                onClick = {
+                    analytics.logEvent(Events.forceUpdateTapped)
+                    runCatching { uriHandler.openUri(storeUrl) }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
         }

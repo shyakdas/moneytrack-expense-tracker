@@ -3,6 +3,8 @@
 package com.moneytrack.review.domain
 
 import android.util.Log
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
 import com.moneytrack.crash.FirebaseCrashReporter
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -13,19 +15,22 @@ import kotlinx.coroutines.delay
  * user sees the expense on the list first. Remote Config can turn it off (`review_prompt_enabled`) or change how many
  * saves come first (`review_prompt_min_saved_expenses`).
  */
+@Suppress("LongParameterList")
 class AskForReviewUseCase(
     private val history: ReviewHistoryRepository,
     private val prompter: ReviewPrompter,
     private val config: ReviewConfig,
     private val currentTimeMillis: () -> Long,
     private val promptDelayMillis: Long,
-    private val logError: (Throwable) -> Unit
+    private val logError: (Throwable) -> Unit,
+    private val onAsked: (savedExpenses: Int) -> Unit = {}
 ) {
     @Inject
     constructor(
         history: ReviewHistoryRepository,
         prompter: ReviewPrompter,
-        config: ReviewConfig
+        config: ReviewConfig,
+        analytics: AnalyticsTracker
     ) : this(
         history = history,
         prompter = prompter,
@@ -35,7 +40,8 @@ class AskForReviewUseCase(
         logError = { error ->
             Log.w(LOG_TAG, "Could not decide on a review prompt", error)
             FirebaseCrashReporter.recordNonFatal(error, where = "review_prompt")
-        }
+        },
+        onAsked = { savedExpenses -> analytics.logEvent(Events.reviewPromptRequested(savedExpenses)) }
     )
 
     @Suppress("TooGenericExceptionCaught")
@@ -48,6 +54,7 @@ class AskForReviewUseCase(
                 delay(promptDelayMillis)
                 history.markPrompted(currentTimeMillis())
                 prompter.requestReview()
+                onAsked(updated.savedExpenses)
             }
         } catch (exception: CancellationException) {
             throw exception

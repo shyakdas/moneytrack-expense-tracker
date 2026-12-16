@@ -4,6 +4,9 @@ package com.moneytrack.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.settings.domain.model.AppThemeMode
 import com.moneytrack.settings.domain.usecase.ObserveAppThemeModeUseCase
 import com.moneytrack.settings.domain.usecase.SaveAppThemeModeUseCase
@@ -19,6 +22,7 @@ import kotlinx.coroutines.launch
 class ThemeViewModel @Inject constructor(
     observeAppThemeModeUseCase: ObserveAppThemeModeUseCase,
     private val saveAppThemeModeUseCase: SaveAppThemeModeUseCase,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     val uiState: StateFlow<ThemeUiState> = observeAppThemeModeUseCase()
@@ -34,6 +38,7 @@ class ThemeViewModel @Inject constructor(
     fun onThemeModeSelected(appThemeMode: AppThemeMode) {
         viewModelScope.launch {
             saveAppThemeModeUseCase(appThemeMode)
+            analytics.logEvent(Events.themeChanged(appThemeMode))
         }
     }
 

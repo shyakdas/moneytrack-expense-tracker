@@ -7,6 +7,9 @@ import android.text.format.DateUtils
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.moneytrack.R
+import com.moneytrack.analytics.AnalyticsTracker
+import com.moneytrack.analytics.Events
+import com.moneytrack.analytics.NoOpAnalyticsTracker
 import com.moneytrack.home.domain.repository.BudgetRepository
 import com.moneytrack.insights.budget.BudgetWarningChecker
 import com.moneytrack.insights.budget.BudgetWarningText
@@ -24,6 +27,7 @@ import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,7 +40,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class InsightBanner(
     val key: String,
@@ -77,6 +80,7 @@ class HomeInsightsViewModel @Inject constructor(
     private val draftRepository: PaymentDraftRepository,
     private val statementGenerator: MonthlyStatementGenerator,
     private val currencyFormatter: CurrencyFormatter,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
 
     private val dismissedWarnings = MutableStateFlow<Set<String>>(emptySet())
@@ -111,14 +115,17 @@ class HomeInsightsViewModel @Inject constructor(
 
     fun dismissWarning(key: String) {
         dismissedWarnings.update { it + key }
+        analytics.logEvent(Events.insightDismissed("budget_warning"))
     }
 
     fun dismissSummary() {
         viewModelScope.launch { settingsRepository.dismissSummary() }
+        analytics.logEvent(Events.insightDismissed("monthly_summary"))
     }
 
     fun dismissDraft(id: String) {
         viewModelScope.launch { draftRepository.remove(id) }
+        analytics.logEvent(Events.insightDismissed("payment_alert"))
     }
 
     private fun summaryFor(settings: InsightsSettings, state: SummaryState) =
