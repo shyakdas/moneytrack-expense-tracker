@@ -584,6 +584,7 @@ class ExpenseViewModelTest {
         paymentMethod = PaymentMethod.CARD,
     )
 
+    @Suppress("LongParameterList")
     private fun createViewModel(
         expenseRepository: FakeExpenseRepository,
         categoryRepository: FakeCategoryRepository = FakeCategoryRepository(),
