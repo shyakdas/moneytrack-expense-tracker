@@ -5,6 +5,7 @@ package com.moneytrack.insights.presentation
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.crash.FirebaseCrashReporter
 import com.moneytrack.insights.monthly.MonthlyStatementGenerator
 import com.moneytrack.insights.monthly.StatementText
 import com.moneytrack.locale.CurrencyFormatter
@@ -12,12 +13,12 @@ import com.moneytrack.transaction.domain.model.TransactionRecordType
 import com.moneytrack.transaction.domain.repository.TransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class StatementListItem(
     val monthKey: String,
@@ -56,6 +57,7 @@ class StatementsViewModel @Inject constructor(
 
     private suspend fun load() {
         runCatching { statementGenerator.catchUp() }
+            .onFailure { FirebaseCrashReporter.recordNonFatal(it, where = "statements_screen") }
         val saved = statementGenerator.savedStatements()
         val oldest = saved.lastOrNull()?.month
         val records = oldest?.let { transactionRepository.getTransactionsFrom(it.previous().startEpochMillis) }

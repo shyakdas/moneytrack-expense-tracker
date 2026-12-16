@@ -4,6 +4,7 @@ package com.moneytrack.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.moneytrack.crash.FirebaseCrashReporter
 import com.moneytrack.locale.CurrencyFormatter
 import com.moneytrack.profile.domain.model.ExportDataType
 import com.moneytrack.profile.domain.model.ExportDateRange
@@ -58,7 +59,8 @@ class ExportDataViewModel @Inject constructor(
                 }
             }.onSuccess { payload ->
                 _events.emit(ExportDataEvent.RequestDocumentCreation(payload))
-            }.onFailure {
+            }.onFailure { error ->
+                FirebaseCrashReporter.recordNonFatal(error, where = "export_build")
                 _uiState.update { it.copy(isExporting = false) }
             }
         }

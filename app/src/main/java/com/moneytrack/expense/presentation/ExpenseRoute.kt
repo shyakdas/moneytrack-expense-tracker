@@ -18,6 +18,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.moneytrack.R
+import com.moneytrack.crash.FirebaseCrashReporter
 import com.moneytrack.expense.scheduler.RecurringExpenseScheduler
 import com.moneytrack.insights.receipt.ReceiptScanner
 import kotlinx.coroutines.CancellationException
@@ -99,6 +100,7 @@ private fun rememberReceiptScan(viewModel: ExpenseViewModel): (() -> Unit)? {
                 throw cancelled
             } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
                 Log.w(RECEIPT_SCAN_TAG, "Receipt scan failed", error)
+                FirebaseCrashReporter.recordNonFatal(error, where = "receipt_scan")
                 Toast.makeText(context, R.string.receipt_scan_failed, Toast.LENGTH_LONG).show()
             }
         }

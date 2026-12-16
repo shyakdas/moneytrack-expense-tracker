@@ -9,6 +9,7 @@ import com.moneytrack.announcement.domain.Announcement
 import com.moneytrack.announcement.domain.AnnouncementConfig
 import com.moneytrack.announcement.domain.DismissedAnnouncementRepository
 import com.moneytrack.announcement.domain.ReadAnnouncementUseCase
+import com.moneytrack.crash.FirebaseCrashReporter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -53,6 +54,7 @@ class AnnouncementViewModel @Inject constructor(
                 throw exception
             } catch (exception: Exception) {
                 Log.w(LOG_TAG, "Could not save the closed announcement", exception)
+                FirebaseCrashReporter.recordNonFatal(exception, where = "announcement_dismiss")
             }
         }
     }
