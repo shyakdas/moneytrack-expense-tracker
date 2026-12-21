@@ -1,2 +1,10 @@
+• Log a screen view per screen and an event per action.
+• Add firebase performance traces.
+• Open screens from verified App Links.
+• Report caught errors and keep release traces readable.
+• Read A/B test variants from Remote Config.
+• Show a banner set from Remote Config.
+• Ask for a Play rating after saving expenses.
+• Receive Firebase Cloud Messaging update news.
+• Add force and soft update.
 • Use 16 KB safe native libraries for DataStore and graphics path.
-• Give MoneyTrack's AI features one clear AI look (2.0).
