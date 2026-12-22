@@ -1,251 +1,179 @@
 <!-- Copyright (c) 2026 shyakdas -->
 
-# MoneyTrack
-
-[![PR Checks](https://github.com/shyakdas/moneytrack-expense-tracker/actions/workflows/pr-quality-checks.yml/badge.svg)](https://github.com/shyakdas/moneytrack-expense-tracker/actions)
-[![Nightly Build](https://github.com/shyakdas/moneytrack-expense-tracker/actions/workflows/nightly.yml/badge.svg)](https://github.com/shyakdas/moneytrack-expense-tracker/actions)
-[![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen)](https://github.com/shyakdas/moneytrack-expense-tracker/security/dependabot)
-[![Coverage](https://codecov.io/gh/shyakdas/moneytrack-expense-tracker/branch/main/graph/badge.svg)](https://codecov.io/gh/shyakdas/moneytrack-expense-tracker)
-
-MoneyTrack is a privacy-first Android expense tracker focused on local-first money management.
-It is being built as a clean, modern Jetpack Compose application with offline storage, app lock, onboarding, recurring expense support, and a reusable design system.
-
-## Project Overview
-
-MoneyTrack is for users who want:
-- local data storage instead of cloud-first finance apps
-- a simple budget and expense workflow
-- PIN protection and privacy-focused behavior
-- modern Android architecture and test coverage
-
-Current implemented flows include:
-- onboarding
-- PIN setup and PIN authentication
-- budget setup and dashboard summary
-- expense entry with attachments and recurring scheduling
-- transaction history
-- reminder and notification groundwork
-
-## Google Play
-
 <p align="center">
-  <img src="docs/store/feature-graphic.png" alt="MoneyTrack: money clarity, every day" width="720">
+  <img src="store-listing/feature-graphic-1024x500.png" alt="MoneyTrack: your AI money helper. Scan receipts, add by voice, smart budget alerts." width="100%">
 </p>
 
-### Promo video
+<p align="center">
+  <b>Say it, snap it, or let the payment alert do it.</b><br>
+  A private expense tracker that always shows what is left to spend this month. No account, no ads.
+</p>
 
-[![Watch the MoneyTrack promo video on YouTube](docs/store/promo-video-thumbnail.jpg)](https://youtu.be/5Dxtl82MQwc)
+<p align="center">
+  <a href="https://github.com/shyakdas/moneytrack-expense-tracker/actions/workflows/pr-quality-checks.yml"><img alt="PR checks" src="https://github.com/shyakdas/moneytrack-expense-tracker/actions/workflows/pr-quality-checks.yml/badge.svg"></a>
+  <a href="https://github.com/shyakdas/moneytrack-expense-tracker/actions/workflows/nightly.yml"><img alt="Nightly build" src="https://github.com/shyakdas/moneytrack-expense-tracker/actions/workflows/nightly.yml/badge.svg"></a>
+  <a href="https://codecov.io/gh/shyakdas/moneytrack-expense-tracker"><img alt="Coverage" src="https://codecov.io/gh/shyakdas/moneytrack-expense-tracker/branch/main/graph/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
-A 30-second tour of MoneyTrack: [watch it on YouTube](https://youtu.be/5Dxtl82MQwc).
+<p align="center">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.3-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack-Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white">
+  <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
+  <img alt="23 languages" src="https://img.shields.io/badge/Languages-23-6C4DDB?style=flat-square">
+</p>
 
-### Store screenshots
+<p align="center">
+  <a href="#three-ways-to-add-a-spend">How it works</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#what-stays-on-your-phone">Privacy</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-is-built">How it is built</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-| | | | |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/store/01-know-whats-left.png" alt="Know what's left to spend" width="200"> | <img src="docs/store/02-add-by-voice.png" alt="Add spends by voice in 23 languages" width="200"> | <img src="docs/store/03-log-in-seconds.png" alt="Log a spend in seconds" width="200"> | <img src="docs/store/04-monthly-budget.png" alt="Set a monthly budget" width="200"> |
-| Know what's left to spend | Add spends by voice in 23 languages | Log a spend in seconds | Set a monthly budget |
-| <img src="docs/store/05-pdf-export.png" alt="Export a PDF or CSV" width="200"> | <img src="docs/store/06-app-lock.png" alt="Lock it with PIN or fingerprint" width="200"> | <img src="docs/store/07-reminders.png" alt="A gentle nudge to log spends" width="200"> | <img src="docs/store/08-private.png" alt="No account. No ads." width="200"> |
-| Export a PDF or CSV | PIN or fingerprint lock | Gentle reminders | No account. No ads. |
+> [!NOTE]
+> Version 2.0.2 for Android is in closed testing on Google Play. The iPhone app and the web page in this repo are early: today they only show the shared voice parser at work.
 
-The store art in [`docs/store`](docs/store) is built from the app's Paparazzi screenshots, alongside the Play Store [app icon](docs/store/app-icon.png).
+## Three ways to add a spend
 
-## Tech Stack
+<table>
+<tr>
+<td width="50%"><a href="https://youtu.be/5Dxtl82MQwc"><img src="docs/store/promo-video-thumbnail.jpg" alt="Watch the 30-second MoneyTrack video on YouTube"></a></td>
+<td valign="top">
 
-- Kotlin
-- Jetpack Compose
-- Material 3
-- Navigation Compose
-- Hilt
-- Room
-- DataStore
-- Firebase Remote Config
-- Paparazzi
-- ktlint
-- detekt
-- Jacoco
-- GitHub Actions
+- **Say it.** "Spent 250 on lunch with GPay yesterday" becomes an amount, category, payment method and date.
+- **Snap it.** Point at a bill and the amount, shop and date are read for you.
+- **Let it come to you.** UPI and card payment notifications become drafts you add in one tap.
 
-Android configuration:
-- `compileSdk = 36`
-- `targetSdk = 36`
-- `minSdk = 24`
+You check it and save. That's all.
 
-## Architecture
+[▶ Watch the 30-second video](https://youtu.be/5Dxtl82MQwc)
 
-MoneyTrack follows a feature-first structure with clear separation between presentation, domain, and data layers.
+</td>
+</tr>
+</table>
 
-Modules:
-- `:app`
-- `:DesignSystem`
+## Screenshots
 
-App package structure:
+<table>
+<tr>
+<td width="33%"><img src="store-listing/screenshots/01-ai-receipt-scan.png" alt="Snap a receipt and the amount, shop and date are filled in"></td>
+<td width="33%"><img src="store-listing/screenshots/02-ai-voice-entry.png" alt="Add spends by voice in 23 languages"></td>
+<td width="33%"><img src="store-listing/screenshots/03-ai-payment-drafts.png" alt="Payment alerts become draft expenses"></td>
+</tr>
+<tr>
+<td width="33%"><img src="store-listing/screenshots/04-ai-smart-alerts.png" alt="A heads-up before you overspend"></td>
+<td width="33%"><img src="store-listing/screenshots/06-monthly-budget.png" alt="Set a monthly budget"></td>
+<td width="33%"><img src="store-listing/screenshots/07-pdf-export.png" alt="Export a PDF or CSV"></td>
+</tr>
+</table>
 
-```text
-com.moneytrack
-├── data
-├── expense
-│   ├── data
-│   ├── domain
-│   ├── presentation
-│   └── scheduler
-├── home
-│   ├── data
-│   ├── domain
-│   └── presentation
-├── onboarding
-│   ├── data
-│   ├── domain
-│   └── presentation
-├── pinauth
-├── pinsetup
-├── reminder
-│   ├── data
-│   ├── domain
-│   ├── notification
-│   └── presentation
-├── security
-│   ├── data
-│   ├── domain
-│   └── di
-├── startup
-├── transaction
-│   ├── data
-│   ├── domain
-│   └── presentation
-└── navigation
-```
+## Features
 
-High-level boundaries:
-- `presentation`: Compose UI, route wiring, ViewModels
-- `domain`: use cases and feature models
-- `data`: repositories, local persistence, integrations
-- `DesignSystem`: shared components, tokens, navigation bars, cards, form controls
+**Know what's left**
+- A monthly budget, what is left of it, and a daily amount that keeps you on track
+- Spending by category and the last 7 days at a glance
+- A warning when you are ahead of your budget's pace, or one category is well above your usual
+- A review of last month on the 1st
 
-## Setup
+**Add spends quickly**
+- Voice in 23 languages, also from a home screen widget and a Quick Settings tile
+- Receipt scan, payment alert drafts, or typing it in
+- Repeating expenses, attachments and your own categories
 
-### Requirements
+**Yours to keep**
+- Export a PDF statement or a CSV file
+- PIN or fingerprint lock
+- Reminders to log your spends
+- Light and dark themes, 23 app languages and your own currency
 
-- Android Studio latest stable
-- JDK 11
-- Android SDK 36
+<details>
+<summary><b>The 23 languages</b></summary>
 
-### Clone
+English, Hindi, Bengali, Kannada, Marathi, Telugu, Tamil, Gujarati, Urdu, Malayalam, Odia, Punjabi, Assamese, Spanish, French, German, Portuguese, Russian, Arabic, Chinese, Japanese, Korean and Turkish.
+
+</details>
+
+## What stays on your phone
+
+There are no MoneyTrack servers. Your expenses are stored in a database on your phone.
+
+| | Where it happens |
+| --- | --- |
+| Expenses and budgets | On your phone |
+| Reading a receipt | On your phone, with ML Kit |
+| Reading payment alerts | On your phone. Off until you turn it on, and one-time codes are ignored |
+| Budget warnings and the monthly review | On your phone, from your own numbers |
+| Turning speech into text | Your phone's speech service, which may use Google's servers when it can't work offline |
+| App statistics, crash reports and settings | Firebase. Never your amounts, notes or receipts, and statistics and crash reports can be turned off in Settings. See the [event list](docs/analytics-events.md) |
+
+## Run it
+
+You need JDK 21 and the latest stable Android Studio.
 
 ```bash
 git clone https://github.com/shyakdas/moneytrack-expense-tracker.git
 cd moneytrack-expense-tracker
-```
-
-### Firebase Config
-
-The project already uses flavor-based Firebase config files:
-- `app/src/dev/google-services.json`
-- `app/src/prod/google-services.json`
-
-If you use your own Firebase projects, replace those files with your own configs.
-
-### Open in Android Studio
-
-1. Open the project folder
-2. Sync Gradle
-3. Select the `devDebug` variant for local work
-4. Run the app on an emulator or device
-
-### Build from Terminal
-
-```bash
 ./gradlew :app:assembleDevDebug
 ```
 
-## Running Tests
+In Android Studio, pick the `devDebug` variant. To use your own Firebase projects, replace `app/src/dev/google-services.json` and `app/src/prod/google-services.json`.
 
-### Static Analysis
+**iPhone** (Apple Silicon Mac, Xcode 16 or newer): follow [iosApp/README.md](iosApp/README.md).
 
-```bash
-./gradlew :app:ktlintCheck :app:detekt :app:lintDevDebug
+**Web**: `./gradlew :webApp:wasmJsBrowserDistribution` builds a static page where you can type a sentence and see the expense it becomes.
+
+Tests, CI and releases are in the [development guide](docs/development.md).
+
+## How it is built
+
+The Android app is Jetpack Compose with one folder per feature, split into `presentation`, `domain` and `data`. The parts that understand language and money are plain Kotlin in `shared`, so the phone, the iPhone app and the browser all run the same code.
+
+```mermaid
+flowchart LR
+    V[Voice] --> VP[VoiceExpenseParser]
+    R[Receipt photo] --> ML[ML Kit text] --> RP[ReceiptTextParser]
+    N[Payment alert] --> PP[PaymentAlertParser]
+    subgraph shared["shared (Kotlin Multiplatform)"]
+        VP
+        RP
+        PP
+        B[BudgetCoach]
+    end
+    VP --> C[You check and save]
+    RP --> C
+    PP --> C
+    C --> DB[(Room, on your phone)]
+    DB --> B --> W[Budget warnings]
 ```
 
-### Unit Tests
+| Module | What is in it |
+| --- | --- |
+| `app` | The Android app: screens, Room database, reminders, widget and tile |
+| `shared` | Voice, receipt and payment alert parsers, budget warnings and the monthly review |
+| `designsystem` | Theme, cards, form controls and navigation bars |
+| `iosApp` | A first iPhone screen on the shared parser, with a Shortcuts and Siri action |
+| `webApp` | The shared parser in the browser, through WebAssembly |
 
-```bash
-./gradlew :app:testDevDebugUnitTest
-```
+**Built with** Kotlin, Jetpack Compose, Material 3, Hilt, Room, DataStore, ML Kit and Firebase. **Checked with** ktlint, detekt, Paparazzi, Jacoco and Maestro.
 
-### UI Test Compilation
-
-```bash
-./gradlew :app:compileDevDebugAndroidTestKotlin
-```
-
-### Screenshot Tests
-
-Record snapshots:
-
-```bash
-./gradlew :app:recordPaparazziDevDebug
-```
-
-Verify snapshots:
-
-```bash
-./gradlew :app:verifyPaparazziDevDebug
-```
-
-### Coverage
-
-```bash
-./gradlew :app:jacocoTestReport
-```
-
-## CI
-
-GitHub Actions in this repository run:
-- PR quality checks
-- nightly validation
-- APK build on main
-- PR rule validation
-
-Workflows:
-- `.github/workflows/pr-quality-checks.yml`
-- `.github/workflows/nightly.yml`
-- `.github/workflows/build-apk-main.yml`
-- `.github/workflows/pr-rules.yml`
-- `.github/workflows/regression.yml`
-- `.github/workflows/deploy.yml`
-
-## Releasing
-
-Ship with **Actions > Deploy to Google Play** (or the Deploy buttons on the
-[releases dashboard](https://shyakdas.github.io/releases/)): closed testing cuts `release/x.y`, runs
-the regression suite, uploads the signed prod bundle and tags `vX.Y.Z`; production promotes the
-closed testing build after your approval. See [docs/releasing.md](docs/releasing.md).
-
-## Contributing
-
-Contributions are welcome, but consistency matters.
-
-Before opening a PR:
-- keep architecture boundaries intact
-- add or update tests for behavior changes
-- keep lint, detekt, and snapshot verification green
-- include screenshots for visible UI changes
-
-Project contribution docs:
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- [SECURITY.md](SECURITY.md)
+> [!TIP]
+> Start with [`VoiceExpenseParser`](shared/src/commonMain/kotlin/com/moneytrack/voice/parser/VoiceExpenseParser.kt). It turns a spoken sentence in any of the 23 languages into an expense using word lists and rules, with no language model and no network call.
 
 ## Roadmap
 
-Planned and in-progress areas:
-- richer transaction filters and reporting
-- budget insights and category analytics
-- settings and reminder customization
-- more complete recurring expense management
-- broader UI and screenshot coverage across all flows
-- hardening for public open source collaboration
+- [x] Receipt scan, payment alert drafts and smart budget alerts
+- [x] Voice parser shared by Android, iPhone and the web
+- [ ] Production release on Google Play
+- [ ] Home, Activity and Add expense on iPhone
+- [ ] Database and repositories moved into `shared`
+
+## Contributing
+
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Please report security problems as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
-This project is licensed under the MIT License.
-See the [LICENSE](LICENSE) file for details.
+[MIT](LICENSE) © 2026 shyakdas
